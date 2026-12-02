@@ -1,0 +1,105 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createApp } from '../server/server.mjs';
+import * as classic from '../server/games/classic-slot.mjs';
+
+async function boot() {
+  const { server, db } = createApp({ dbFile: ':memory:', adminEmail: 'admin@casino.test' });
+  await new Promise(r => server.listen(0, r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const client = () => {
+    let cookie = '';
+    return async (path, data, headers = { 'X-Casino': '1' }) => {
+      const r = await fetch(base + path, { method: data ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', Cookie: cookie, ...headers }, body: data ? JSON.stringify(data) : undefined });
+      const sc = r.headers.get('set-cookie'); if (sc) cookie = sc.split(';')[0];
+      return { status: r.status, body: await r.json().catch(() => null) };
+    };
+  };
+  return { server, db, client };
+}
+
+test('registo, depósito, ronda, levantamento e administração', async () => {
+  const { server, client } = await boot();
+  try {
+    const p = client(), admin = client();
+    assert.equal((await p('/api/register', { email: 'ana@x.pt', name: 'Ana', password: 'curta', adult: true })).status, 400);
+    assert.equal((await p('/api/register', { email: 'ana@x.pt', name: 'Ana', password: 'segredo123' })).status, 400, 'sem +18');
+    const reg = await p('/api/register', { email: 'ana@x.pt', name: 'Ana', password: 'segredo123', adult: true });
+    assert.equal(reg.status, 200); assert.equal(reg.body.user.balance, 0); assert.equal(reg.body.user.isAdmin, false);
+    assert.equal((await p('/api/register', { email: 'ANA@x.pt', name: 'Ana', password: 'segredo123', adult: true })).status, 400, 'email repetido');
+
+    // CSRF: sem cabeçalho próprio, recusado.
+    assert.equal((await p('/api/deposit', { amount: 2000, method: 'mbway' }, {})).status, 403);
+    assert.equal((await p('/api/deposit', { amount: 100, method: 'mbway' })).status, 400, 'abaixo do mínimo');
+    assert.equal((await p('/api/deposit', { amount: 2000.5, method: 'mbway' })).status, 400, 'não inteiro');
+    assert.equal((await p('/api/deposit', { amount: 2000, method: 'mbway' })).body.balance, 2000);
+
+    // Ronda idempotente: o mesmo roundId não cobra duas vezes.
+    const s1 = await p('/api/games/classic-slot/spin', { bet: 100, roundId: 'teste-ronda-001' });
+    assert.equal(s1.status, 200);
+    assert.equal(s1.body.balance, 2000 - 100 + s1.body.win);
+    const s2 = await p('/api/games/classic-slot/spin', { bet: 100, roundId: 'teste-ronda-001' });
+    assert.equal(s2.body.balance, s1.body.balance); assert.equal(s2.body.replay, true);
+    assert.equal((await p('/api/games/classic-slot/spin', { bet: 123, roundId: 'teste-ronda-002' })).status, 400, 'aposta fora da tabela');
+    assert.equal((await p('/api/games/classic-slot/spin', { bet: 1000000, roundId: 'teste-ronda-003' })).status, 400);
+
+    const before = (await p('/api/wallet')).body.user.balance;
+    assert.equal((await p('/api/withdraw', { amount: before + 1, method: 'mbway' })).status, 400, 'mais do que o saldo');
+    const w = await p('/api/withdraw', { amount: 1000, method: 'mbway' });
+    assert.equal(w.body.balance, before - 1000);
+    assert.equal((await p(`/api/admin/overview`)).status, 403);
+
+    await admin('/api/register', { email: 'admin@casino.test', name: 'Admin', password: 'segredo123', adult: true });
+    const ov = await admin('/api/admin/overview');
+    assert.equal(ov.body.pending.length, 1);
+    assert.equal((await admin(`/api/admin/withdrawals/${w.body.id}`, { approve: false })).body.status, 'rejected');
+    assert.equal((await p('/api/wallet')).body.user.balance, before, 'recusado volta ao saldo');
+    assert.equal((await admin(`/api/admin/withdrawals/${w.body.id}`, { approve: true })).status, 400, 'não decide duas vezes');
+
+    // Autoexclusão bloqueia depósitos e jogo.
+    await p('/api/limits', { excludeDays: 1 });
+    assert.equal((await p('/api/deposit', { amount: 1000, method: 'mbway' })).status, 400);
+    assert.equal((await p('/api/games/classic-slot/spin', { bet: 10, roundId: 'teste-ronda-004' })).status, 400);
+
+    await p('/api/logout', {});
+    assert.equal((await p('/api/wallet')).status, 401);
+    assert.equal((await p('/api/login', { email: 'ana@x.pt', password: 'errada123' })).status, 400);
+    assert.equal((await p('/api/login', { email: 'ana@x.pt', password: 'segredo123' })).status, 200);
+  } finally { server.close(); }
+});
+
+test('limite pessoal de depósito', async () => {
+  const { server, client } = await boot();
+  try {
+    const p = client();
+    await p('/api/register', { email: 'rui@x.pt', name: 'Rui', password: 'segredo123', adult: true });
+    await p('/api/limits', { dailyDepositLimit: 3000 });
+    assert.equal((await p('/api/deposit', { amount: 2000, method: 'cartao' })).status, 200);
+    assert.equal((await p('/api/deposit', { amount: 2000, method: 'cartao' })).status, 400);
+    assert.equal((await p('/api/deposit', { amount: 1000, method: 'cartao' })).status, 200);
+  } finally { server.close(); }
+});
+
+test('o saldo nunca fica negativo nem diverge do livro-razão', async () => {
+  const { server, db, client } = await boot();
+  try {
+    const p = client();
+    await p('/api/register', { email: 'z@x.pt', name: 'Zé', password: 'segredo123', adult: true });
+    await p('/api/deposit', { amount: 1000, method: 'mbway' });
+    const runs = await Promise.all(Array.from({ length: 40 }, (_, i) => p('/api/games/classic-slot/spin', { bet: 200, roundId: `paralelo-${String(i).padStart(4, '0')}` })));
+    assert.ok(runs.some(r => r.status === 200));
+    const u = db.prepare('SELECT balance FROM users WHERE email = ?').get('z@x.pt');
+    const sum = db.prepare('SELECT SUM(amount) s FROM transactions t JOIN users u ON u.id = t.user_id WHERE u.email = ?').get('z@x.pt').s;
+    assert.ok(u.balance >= 0); assert.equal(u.balance, sum);
+  } finally { server.close(); }
+});
+
+test('Classic Slot: RTP teórico e simulado coincidem (~90,5%)', () => {
+  const rtp = classic.theoreticalRtp();
+  assert.ok(Math.abs(rtp - 0.9047) < 0.001);
+  let bet = 0, win = 0;
+  for (let i = 0; i < 300000; i++) { win += classic.play(100).win; bet += 100; }
+  assert.ok(Math.abs(win / bet - rtp) < 0.02, `simulado ${win / bet}`);
+  const jackpot = classic.evaluate([['jackpot', 'jackpot', 'jackpot'], ['jackpot', 'jackpot', 'jackpot'], ['jackpot', 'jackpot', 'jackpot']], 1000);
+  assert.equal(jackpot.win, 5 * 200 * 200); // 5 linhas × 200× × 2,00 por linha
+});

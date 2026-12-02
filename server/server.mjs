@@ -1,0 +1,140 @@
+// Casino — servidor HTTP sem dependências (Node 22.13+).
+// Créditos fictícios: não processa pagamentos reais.
+import { createServer } from 'node:http';
+import { readFile, stat } from 'node:fs/promises';
+import { join, normalize, extname, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { openDb } from './db.mjs';
+import * as auth from './auth.mjs';
+import * as wallet from './wallet.mjs';
+import * as classic from './games/classic-slot.mjs';
+import { GAMES } from './games/catalog.mjs';
+
+const ROOT = dirname(fileURLToPath(import.meta.url));
+const PUBLIC = join(ROOT, '..', 'public');
+const COOKIE = 'casino_sid';
+const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.json': 'application/json', '.ico': 'image/x-icon', '.mp3': 'audio/mpeg' };
+
+export function createApp({ dbFile = process.env.CASINO_DB || join(ROOT, '..', 'data', 'casino.db'), adminEmail = process.env.CASINO_ADMIN_EMAIL, secureCookie = process.env.NODE_ENV === 'production' } = {}) {
+  const db = openDb(dbFile);
+  const attempts = new Map(); // limitador simples de tentativas de login por IP
+
+  const send = (res, status, body, headers = {}) => {
+    res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers });
+    res.end(JSON.stringify(body));
+  };
+  const cookies = req => Object.fromEntries((req.headers.cookie || '').split(';').map(c => c.trim().split('=')).filter(p => p.length === 2));
+  const setCookie = (value, maxAge) => `${COOKIE}=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${secureCookie ? '; Secure' : ''}`;
+
+  async function body(req) {
+    let size = 0; const chunks = [];
+    for await (const c of req) { size += c.length; if (size > 16384) throw new wallet.WalletError('size', 'Pedido demasiado grande.'); chunks.push(c); }
+    try { return chunks.length ? JSON.parse(Buffer.concat(chunks).toString()) : {}; }
+    catch { throw new wallet.WalletError('json', 'JSON inválido.'); }
+  }
+
+  const publicUser = u => u && ({ id: u.id, name: u.name, email: u.email, balance: u.balance, isAdmin: !!u.is_admin, dailyDepositLimit: u.daily_deposit_limit, excludedUntil: wallet.isExcluded(u) ? u.excluded_until : null });
+
+  async function api(req, res, path) {
+    // Proteção CSRF: todos os POST precisam do cabeçalho próprio (um site
+    // externo não o consegue enviar sem CORS, que não está ativo).
+    if (req.method === 'POST' && req.headers['x-casino'] !== '1') return send(res, 403, { error: 'Pedido recusado.' });
+    const token = cookies(req)[COOKIE];
+    const me = auth.sessionUser(db, token);
+    const need = () => { if (!me) throw new wallet.WalletError('auth', 'Inicia sessão primeiro.'); return me; };
+    const route = `${req.method} ${path}`;
+    let m;
+
+    if (route === 'GET /api/me') return send(res, 200, { user: publicUser(me) });
+    if (route === 'GET /api/games') return send(res, 200, { games: GAMES });
+
+    if (route === 'POST /api/register' || route === 'POST /api/login') {
+      const ip = req.socket.remoteAddress;
+      const a = attempts.get(ip) || { n: 0, t: Date.now() };
+      if (Date.now() - a.t > 15 * 60e3) { a.n = 0; a.t = Date.now(); }
+      if (++a.n > 20) return send(res, 429, { error: 'Demasiadas tentativas. Tenta daqui a 15 minutos.' });
+      attempts.set(ip, a);
+      const b = await body(req);
+      const id = route.endsWith('register') ? auth.register(db, b, adminEmail) : auth.login(db, b.email, b.password);
+      const s = auth.createSession(db, id);
+      return send(res, 200, { user: publicUser(db.prepare('SELECT * FROM users WHERE id = ?').get(id)) }, { 'Set-Cookie': setCookie(s.token, s.maxAge) });
+    }
+    if (route === 'POST /api/logout') { auth.destroySession(db, token); return send(res, 200, { ok: true }, { 'Set-Cookie': setCookie('', 0) }); }
+
+    if (route === 'GET /api/wallet') {
+      const u = need();
+      return send(res, 200, {
+        user: publicUser(u),
+        history: wallet.history(db, u.id, 100),
+        withdrawals: db.prepare('SELECT * FROM withdrawals WHERE user_id = ? ORDER BY id DESC LIMIT 20').all(u.id),
+        depositedToday: wallet.depositedToday(db, u.id),
+        limits: wallet.LIMITS,
+      });
+    }
+    if (route === 'POST /api/deposit') { const u = need(); const b = await body(req); return send(res, 200, { balance: wallet.deposit(db, u.id, b.amount, b.method) }); }
+    if (route === 'POST /api/withdraw') { const u = need(); const b = await body(req); return send(res, 200, wallet.requestWithdrawal(db, u.id, b.amount, b.method)); }
+    if (req.method === 'POST' && (m = path.match(/^\/api\/withdraw\/(\d+)\/cancel$/))) { const u = need(); wallet.cancelWithdrawal(db, u.id, Number(m[1])); return send(res, 200, { ok: true }); }
+    if (route === 'POST /api/limits') { const u = need(); wallet.setLimits(db, u.id, await body(req)); return send(res, 200, { ok: true }); }
+
+    if (route === 'POST /api/games/classic-slot/spin') {
+      const u = need(); const b = await body(req);
+      return send(res, 200, wallet.playRound(db, u.id, classic.id, b.roundId, b.bet, bet => classic.play(bet)));
+    }
+
+    if (path.startsWith('/api/admin/')) {
+      const u = need();
+      if (!u.is_admin) return send(res, 403, { error: 'Só para administradores.' });
+      if (route === 'GET /api/admin/overview') {
+        const sum = k => db.prepare('SELECT COALESCE(SUM(amount),0) s FROM transactions WHERE kind = ?').get(k).s;
+        return send(res, 200, {
+          users: db.prepare('SELECT id, name, email, balance, created_at FROM users ORDER BY id DESC LIMIT 200').all(),
+          pending: db.prepare(`SELECT w.*, u.name, u.email FROM withdrawals w JOIN users u ON u.id = w.user_id WHERE w.status = 'pending' ORDER BY w.id`).all(),
+          totals: { deposits: sum('deposit'), bets: -sum('bet'), wins: sum('win'), balances: db.prepare('SELECT COALESCE(SUM(balance),0) s FROM users').get().s },
+          games: db.prepare('SELECT game, COUNT(*) rounds, SUM(bet) bet, SUM(win) win FROM rounds GROUP BY game').all(),
+        });
+      }
+      if (req.method === 'POST' && (m = path.match(/^\/api\/admin\/withdrawals\/(\d+)$/))) {
+        const b = await body(req);
+        return send(res, 200, { status: wallet.decideWithdrawal(db, Number(m[1]), b.approve === true) });
+      }
+    }
+    return send(res, 404, { error: 'Não encontrado.' });
+  }
+
+  async function serveStatic(req, res, path) {
+    if (path.endsWith('/')) path += 'index.html';
+    const file = normalize(join(PUBLIC, decodeURIComponent(path)));
+    if (!file.startsWith(PUBLIC)) { res.writeHead(403); return res.end(); }
+    try {
+      if (!(await stat(file)).isFile()) throw 0;
+      res.writeHead(200, {
+        'Content-Type': MIME[extname(file)] || 'application/octet-stream',
+        'X-Content-Type-Options': 'nosniff',
+        'Referrer-Policy': 'same-origin',
+        'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self' https://hunderburn39-beep.github.io; frame-ancestors 'self'",
+      });
+      res.end(await readFile(file));
+    } catch {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('Página não encontrada');
+    }
+  }
+
+  const server = createServer(async (req, res) => {
+    const path = new URL(req.url, 'http://x').pathname;
+    try {
+      if (path.startsWith('/api/')) return await api(req, res, path);
+      if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
+      return await serveStatic(req, res, path);
+    } catch (e) {
+      if (e instanceof wallet.WalletError || e.code === 'bet') return send(res, e.code === 'auth' ? 401 : 400, { error: e.message, code: e.code });
+      console.error(e);
+      return send(res, 500, { error: 'Erro interno.' });
+    }
+  });
+  return { server, db };
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const port = Number(process.env.PORT || 3000);
+  createApp().server.listen(port, () => console.log(`Casino em http://localhost:${port}`));
+}

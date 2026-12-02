@@ -1,0 +1,83 @@
+// Base de dados SQLite (node:sqlite, sem dependências externas).
+// Todos os montantes são inteiros em cêntimos de crédito fictício.
+import { DatabaseSync } from 'node:sqlite';
+import { mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
+
+export function openDb(file) {
+  if (file !== ':memory:') mkdirSync(dirname(file), { recursive: true });
+  const db = new DatabaseSync(file);
+  db.exec(`
+    PRAGMA journal_mode = WAL;
+    PRAGMA foreign_keys = ON;
+    PRAGMA busy_timeout = 5000;
+
+    CREATE TABLE IF NOT EXISTS users (
+      id INTEGER PRIMARY KEY,
+      email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+      name TEXT NOT NULL,
+      pass_hash TEXT NOT NULL,
+      is_admin INTEGER NOT NULL DEFAULT 0,
+      balance INTEGER NOT NULL DEFAULT 0 CHECK (balance >= 0),
+      daily_deposit_limit INTEGER,           -- NULL = sem limite pessoal
+      excluded_until TEXT,                   -- autoexclusão (ISO)
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS sessions (
+      token_hash TEXT PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      expires_at TEXT NOT NULL
+    );
+
+    -- Livro-razão: cada movimento de saldo fica registado aqui.
+    CREATE TABLE IF NOT EXISTS transactions (
+      id INTEGER PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id),
+      kind TEXT NOT NULL CHECK (kind IN ('deposit','withdrawal','withdrawal_refund','bet','win','bonus','adjust')),
+      amount INTEGER NOT NULL,               -- positivo entra, negativo sai
+      balance_after INTEGER NOT NULL,
+      ref TEXT,                              -- ronda, pedido de levantamento, etc.
+      note TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE INDEX IF NOT EXISTS tx_user ON transactions(user_id, id DESC);
+
+    CREATE TABLE IF NOT EXISTS withdrawals (
+      id INTEGER PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id),
+      amount INTEGER NOT NULL CHECK (amount > 0),
+      method TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','rejected','cancelled')),
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      decided_at TEXT
+    );
+
+    -- Rondas de jogo calculadas no servidor.
+    CREATE TABLE IF NOT EXISTS rounds (
+      id INTEGER PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id),
+      game TEXT NOT NULL,
+      client_round_id TEXT NOT NULL,
+      bet INTEGER NOT NULL,
+      win INTEGER NOT NULL,
+      result TEXT NOT NULL,                  -- JSON com grelha e linhas
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      UNIQUE (user_id, client_round_id)
+    );
+  `);
+  return db;
+}
+
+// Executa fn dentro de uma transação exclusiva (evita corridas no saldo).
+export function tx(db, fn) {
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const out = fn();
+    db.exec('COMMIT');
+    return out;
+  } catch (e) {
+    db.exec('ROLLBACK');
+    throw e;
+  }
+}

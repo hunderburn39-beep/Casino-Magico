@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A minha conta — Casino Mágico</title><link rel="stylesheet" href="/css/app.css"></head>
+<body>
+<header id="top" class="top"></header>
+<main id="main" hidden>
+  <h1>Olá, <span id="name"></span></h1>
+  <p class="muted">Saldo disponível: <b id="balBig" style="color:var(--text)"></b></p>
+
+  <div class="cols">
+    <form class="panel" id="depositar">
+      <h2 style="margin-top:0">Depositar</h2>
+      <p class="muted" style="margin:0">Simulado: nenhum pagamento real é feito.</p>
+      <label>Montante (créditos)</label>
+      <input name="amount" type="number" min="5" max="1000" step="0.01" value="20" inputmode="decimal">
+      <div class="chips"><button type="button" class="btn small" data-v="10">10</button><button type="button" class="btn small" data-v="20">20</button><button type="button" class="btn small" data-v="50">50</button><button type="button" class="btn small" data-v="100">100</button></div>
+      <label>Método</label>
+      <select name="method"><option value="mbway">MB WAY (simulado)</option><option value="multibanco">Referência Multibanco (simulado)</option><option value="cartao">Cartão (simulado)</option></select>
+      <p class="muted" id="depInfo" style="font-size:13px"></p>
+      <button class="btn gold" style="width:100%">Depositar</button>
+    </form>
+
+    <form class="panel" id="levantar">
+      <h2 style="margin-top:0">Levantar</h2>
+      <p class="muted" style="margin:0">O pedido fica pendente até ser aprovado na administração. Podes cancelá-lo antes disso.</p>
+      <label>Montante (créditos)</label>
+      <input name="amount" type="number" min="10" step="0.01" value="10" inputmode="decimal">
+      <label>Método</label>
+      <select name="method"><option value="transferencia">Transferência bancária (simulado)</option><option value="mbway">MB WAY (simulado)</option></select>
+      <div style="height:14px"></div>
+      <button class="btn" style="width:100%">Pedir levantamento</button>
+      <div id="wList" style="margin-top:12px"></div>
+    </form>
+  </div>
+
+  <h2>Movimentos</h2>
+  <div class="panel" style="overflow-x:auto"><table><thead><tr><th>Data</th><th>Tipo</th><th>Detalhe</th><th class="num">Montante</th><th class="num">Saldo</th></tr></thead><tbody id="hist"></tbody></table></div>
+
+  <h2>Jogo responsável</h2>
+  <div class="cols">
+    <form class="panel" id="limite">
+      <label>Limite pessoal de depósito em 24 h (créditos)</label>
+      <input name="limit" type="number" min="5" step="1" placeholder="Sem limite pessoal">
+      <div style="height:10px"></div>
+      <button class="btn" style="width:100%">Guardar limite</button>
+    </form>
+    <form class="panel" id="pausa">
+      <label>Pausa (autoexclusão): bloqueia depósitos e jogo</label>
+      <select name="days"><option value="1">24 horas</option><option value="7">7 dias</option><option value="30">30 dias</option><option value="180">6 meses</option></select>
+      <p class="muted" id="exclInfo" style="font-size:13px"></p>
+      <button class="btn" style="width:100%">Ativar pausa</button>
+    </form>
+  </div>
+  <div style="margin-top:20px;text-align:center"><button class="btn ghost" id="logout">Terminar sessão</button></div>
+</main>
+<script src="/js/app.js"></script>
+<script>
+const KIND = { deposit: 'Depósito', withdrawal: 'Levantamento', withdrawal_refund: 'Devolução', bet: 'Aposta', win: 'Prémio', bonus: 'Bónus', adjust: 'Ajuste' };
+const STATUS = { pending: 'Pendente', approved: 'Aprovado', rejected: 'Recusado', cancelled: 'Cancelado' };
+const toCents = v => Math.round(Number(String(v).replace(',', '.')) * 100);
+
+async function load() {
+  const user = await renderTop();
+  if (!user) { openAuth('login'); return; }
+  const w = await api('/api/wallet');
+  $('#main').hidden = false;
+  $('#name').textContent = w.user.name;
+  $('#balBig').textContent = fmt(w.user.balance);
+  const cap = Math.min(w.limits.siteDailyDeposit, w.user.dailyDepositLimit ?? Infinity);
+  $('#depInfo').textContent = `Depositado nas últimas 24 h: ${fmt(w.depositedToday)} de ${fmt(cap)}.`;
+  $('#limite [name=limit]').value = w.user.dailyDepositLimit ? w.user.dailyDepositLimit / 100 : '';
+  $('#exclInfo').textContent = w.user.excludedUntil ? `Pausa ativa até ${new Date(w.user.excludedUntil).toLocaleString('pt-PT')}.` : '';
+  $('#hist').innerHTML = w.history.map(h => `<tr><td>${new Date(h.created_at + 'Z').toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' })}</td>
+    <td>${KIND[h.kind] || h.kind}</td><td class="muted">${esc(h.note || '')}</td>
+    <td class="num ${h.amount > 0 ? 'pos' : 'neg'}">${h.amount > 0 ? '+' : ''}${fmt(h.amount)}</td><td class="num">${fmt(h.balance_after)}</td></tr>`).join('')
+    || '<tr><td colspan="5" class="muted">Ainda sem movimentos.</td></tr>';
+  $('#wList').innerHTML = w.withdrawals.length ? `<table>${w.withdrawals.map(x => `<tr><td>#${x.id}</td><td class="num">${fmt(x.amount)}</td><td>${STATUS[x.status]}</td>
+    <td>${x.status === 'pending' ? `<button type="button" class="btn small ghost" data-cancel="${x.id}">Cancelar</button>` : ''}</td></tr>`).join('')}</table>` : '';
+  document.querySelectorAll('[data-cancel]').forEach(b => b.onclick = () => run(() => api(`/api/withdraw/${b.dataset.cancel}/cancel`, {}), 'Levantamento cancelado.'));
+}
+
+async function run(fn, ok) {
+  try { await fn(); toast(ok); await load(); } catch (e) { toast(e.message, true); }
+}
+
+document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => $('#depositar [name=amount]').value = b.dataset.v);
+$('#depositar').onsubmit = e => { e.preventDefault(); const f = new FormData(e.target);
+  run(() => api('/api/deposit', { amount: toCents(f.get('amount')), method: f.get('method') }), 'Depósito creditado.'); };
+$('#levantar').onsubmit = e => { e.preventDefault(); const f = new FormData(e.target);
+  run(() => api('/api/withdraw', { amount: toCents(f.get('amount')), method: f.get('method') }), 'Pedido de levantamento enviado.'); };
+$('#limite').onsubmit = e => { e.preventDefault(); const v = new FormData(e.target).get('limit');
+  run(() => api('/api/limits', { dailyDepositLimit: v ? toCents(v) : null }), 'Limite guardado.'); };
+$('#pausa').onsubmit = e => { e.preventDefault(); const d = Number(new FormData(e.target).get('days'));
+  if (confirm(`Bloquear depósitos e jogo durante ${d === 180 ? '6 meses' : d + ' dia(s)'}? Não dá para desfazer.`))
+    run(() => api('/api/limits', { excludeDays: d }), 'Pausa ativada.'); };
+$('#logout').onclick = async () => { await api('/api/logout', {}); location.href = '/'; };
+load().then(() => { if (location.hash === '#depositar') $('#depositar [name=amount]')?.focus(); });
+</script>
+</body></html>

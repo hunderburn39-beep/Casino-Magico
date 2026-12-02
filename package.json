@@ -1,0 +1,12 @@
+{
+  "name": "casino-magico",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Casino de créditos fictícios com as slots do Jardim Mágico",
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node server/server.mjs",
+    "test": "node --test tests/*.test.mjs"
+  }
+}

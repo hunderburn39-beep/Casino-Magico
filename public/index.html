@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Casino Mágico — Slots</title><link rel="stylesheet" href="/css/app.css"></head>
+<body>
+<header id="top" class="top"></header>
+<main>
+  <section class="hero" id="hero">
+    <h1>Slots originais do Jardim Mágico</h1>
+    <p>Cria conta, deposita créditos fictícios e joga. Os jogos com o selo <b>Conta</b> usam o teu saldo e são calculados no servidor.</p>
+    <div id="heroCta"></div>
+  </section>
+  <h2>Ligados à tua conta</h2>
+  <div class="grid" id="wallet"></div>
+  <h2>Em modo demo <span class="muted" style="font-size:13px;font-weight:400">· créditos próprios do jogo, ainda não ligados ao saldo</span></h2>
+  <div class="grid" id="demo"></div>
+  <p class="note">Plataforma de entretenimento com créditos fictícios, sem valor monetário. Não há pagamentos nem prémios reais. +18.</p>
+</main>
+<script src="/js/app.js"></script>
+<script>
+(async () => {
+  const user = await renderTop();
+  $('#heroCta').innerHTML = user
+    ? `<a class="btn gold" href="/jogar.html?id=classic-slot">Jogar Classic Slot</a>`
+    : `<button class="btn gold" onclick="openAuth('register')">Criar conta grátis</button>`;
+  const { games } = await api('/api/games');
+  const card = g => `<a class="card" style="--c:${g.color}" href="/jogar.html?id=${encodeURIComponent(g.id)}">
+      <span class="tag ${g.mode === 'wallet' ? 'live' : ''}">${g.mode === 'wallet' ? 'Conta' : 'Demo'}</span>
+      <div class="art">${esc(g.art)}</div>
+      <div class="info"><b>${esc(g.name)}</b><small>${esc(g.theme)}${g.rtp ? ` · RTP ${g.rtp}%` : ''}</small></div></a>`;
+  $('#wallet').innerHTML = games.filter(g => g.mode === 'wallet').map(card).join('');
+  $('#demo').innerHTML = games.filter(g => g.mode === 'demo').map(card).join('');
+})();
+</script>
+</body></html>
