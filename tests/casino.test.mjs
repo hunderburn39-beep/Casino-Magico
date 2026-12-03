@@ -162,3 +162,21 @@ test('Reactor Rush e Halloween: saldo do jogo = saldo da conta = livro-razão', 
     assert.equal(st.state.balance, u.balance);
   } finally { server.close(); }
 });
+
+test('Raspadinha: emissão no servidor, fundo de 60% e livro-razão', async () => {
+  const rasp = await import('../server/games/raspadinha.mjs');
+  const { server, db, client } = await boot();
+  try {
+    const p = client();
+    const reg = await p('/api/register', { email: 'rp@x.pt', name: 'Rp', password: 'segredo123', adult: true });
+    await p('/api/deposit', { amount: 100000, method: 'mbway' });
+    assert.equal((await p('/api/games/raspadinha-100x/buy', { bet: 300 })).status, 400);
+    let paid = 0;
+    for (let i = 0; i < 400; i++) { const r = rasp.buy(db, reg.body.user.id, { bet: 100 }); paid += r.ticket.prize; }
+    assert.ok(paid <= 400 * 60, 'nunca paga mais do que o fundo (60%)');
+    const st = await p('/api/games/raspadinha-100x/state');
+    assert.ok(st.body.tickets['100'].uid);
+    const u = db.prepare('SELECT balance FROM users WHERE id = ?').get(reg.body.user.id);
+    assert.equal(u.balance, 100000 - 40000 + paid);
+  } finally { server.close(); }
+});

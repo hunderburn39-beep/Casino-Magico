@@ -1,0 +1,496 @@
+/* Raspadinha 10X / 20X / 50X / 100X
+   Temas fixos por modalidade, sem afetar os gestos de raspagem.
+   Mantém o quadrado premiado vermelho e os fogos vermelho/dourado. */
+
+body[data-mode="10"]{
+  --game-sky:#167bcb; --game-middle:#104782; --game-bottom:#05162f;
+  --game-highlight:#68d6ff; --game-bright:#d7f6ff;
+  --game-accent:#2ba9f0; --game-depth:#0d3a71; --game-dark:#081d3e;
+  --game-ticket-1:#194d85; --game-ticket-2:#102d58; --game-ticket-3:#071930;
+  --game-ink:#092648; --game-status:#0c2a4f;
+  --game-festival-1:#1761aa; --game-festival-2:#071a40;
+}
+body[data-mode="20"]{
+  --game-sky:#218d66; --game-middle:#126447; --game-bottom:#041f1e;
+  --game-highlight:#62e5a8; --game-bright:#d7ffe8;
+  --game-accent:#3dd59c; --game-depth:#0c7155; --game-dark:#082b28;
+  --game-ticket-1:#176b51; --game-ticket-2:#0c4639; --game-ticket-3:#082622;
+  --game-ink:#07382c; --game-status:#0b3a31;
+  --game-festival-1:#207958; --game-festival-2:#082e2c;
+}
+body[data-mode="50"]{
+  --game-sky:#8853cb; --game-middle:#472384; --game-bottom:#150d35;
+  --game-highlight:#d1a8ff; --game-bright:#f5e3ff;
+  --game-accent:#ab6ff3; --game-depth:#562995; --game-dark:#20113b;
+  --game-ticket-1:#683ca8; --game-ticket-2:#382161; --game-ticket-3:#160e32;
+  --game-ink:#281244; --game-status:#30194f;
+  --game-festival-1:#7139ae; --game-festival-2:#1b0f3e;
+}
+body[data-mode="100"]{
+  --game-sky:#a8293a; --game-middle:#72192e; --game-bottom:#260916;
+  --game-highlight:#ffd774; --game-bright:#fff3ca;
+  --game-accent:#f3b340; --game-depth:#9b2537; --game-dark:#400d23;
+  --game-ticket-1:#982644; --game-ticket-2:#641b36; --game-ticket-3:#2d0b22;
+  --game-ink:#4b171c; --game-status:#521328;
+  --game-festival-1:#ae313b; --game-festival-2:#39101f;
+}
+
+/* Fundo do ecrã sem deslocamentos, texturas em luzes suaves. */
+body[data-mode]{
+  background:
+    radial-gradient(ellipse at 50% 5%, color-mix(in srgb,var(--game-highlight) 36%,transparent) 0%,transparent 46%),
+    radial-gradient(ellipse at 0% 54%,color-mix(in srgb,var(--game-accent) 19%,transparent),transparent 57%),
+    radial-gradient(ellipse at 100% 88%,color-mix(in srgb,var(--game-accent) 26%,transparent),transparent 55%),
+    linear-gradient(163deg,var(--game-sky) 0%,var(--game-middle) 39%,var(--game-bottom) 100%);
+  background-attachment:fixed;
+}
+body[data-mode]::before{
+  background-image:
+    radial-gradient(circle,var(--game-highlight) 1px,transparent 1.8px),
+    radial-gradient(circle,var(--game-bright) .7px,transparent 1.5px),
+    linear-gradient(125deg,transparent 46%,color-mix(in srgb,var(--game-highlight) 10%,transparent) 50%,transparent 54%);
+  background-size:95px 103px,149px 143px,100% 100%;
+  opacity:.23;
+}
+
+/* Cabeçalho, logótipo e barra de saldo. */
+body[data-mode] header{
+  background:
+    radial-gradient(ellipse at 50% -75%,color-mix(in srgb,var(--game-bright) 35%,transparent),transparent 72%),
+    linear-gradient(180deg,var(--game-ticket-1),var(--game-dark) 78%);
+  border-bottom:2px solid var(--game-highlight);
+  box-shadow:0 4px 0 var(--game-depth),0 10px 24px #0009,inset 0 -2px color-mix(in srgb,var(--game-bright) 30%,transparent);
+}
+body[data-mode] .logo{
+  background:linear-gradient(145deg,var(--game-bright),var(--game-highlight) 35%,var(--game-depth) 70%,var(--game-highlight));
+  color:var(--game-ink);
+  border-color:var(--game-bright);
+  box-shadow:0 4px 0 var(--game-dark),0 0 19px color-mix(in srgb,var(--game-highlight) 55%,transparent),inset 0 0 0 2px var(--game-depth);
+  text-shadow:0 1px var(--game-bright),1px 2px var(--game-depth);
+}
+body[data-mode] .brand{
+  background:linear-gradient(180deg,#fff 5%,var(--game-bright) 50%,var(--game-highlight) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:0 2px 12px color-mix(in srgb,var(--game-highlight) 20%,transparent);
+}
+body[data-mode] .brand small{color:var(--game-bright);-webkit-text-fill-color:var(--game-bright)}
+body[data-mode] .summary,body[data-mode] .stake-bar{
+  border-color:color-mix(in srgb,var(--game-highlight) 85%,#fff 15%);
+  background:linear-gradient(132deg,var(--game-ticket-2),var(--game-dark) 74%);
+  box-shadow:0 3px 12px #0006,inset 0 1px color-mix(in srgb,var(--game-bright) 25%,transparent);
+}
+body[data-mode] .summary::before{background:linear-gradient(var(--game-bright),var(--game-accent))}
+body[data-mode] .summary strong{color:var(--game-bright);text-shadow:0 0 10px color-mix(in srgb,var(--game-highlight) 65%,transparent)}
+body[data-mode] .summary button,body[data-mode] .summary .admin-trigger{
+  border-color:var(--game-highlight);
+  color:var(--game-bright);
+  background:linear-gradient(180deg,var(--game-depth),var(--game-dark));
+}
+body[data-mode] .stake-bar .mode-choice{
+  border-color:color-mix(in srgb,var(--game-highlight) 35%,#7a7359);
+  background:linear-gradient(160deg,var(--game-ticket-1),var(--game-dark));
+}
+body[data-mode] .stake-bar .mode-choice strong{color:var(--game-bright)}
+body[data-mode] .stake-bar .mode-choice span{color:var(--game-highlight)}
+body[data-mode] .stake-bar .mode-choice.selected{
+  background:linear-gradient(180deg,var(--game-bright),var(--game-highlight) 50%,var(--game-accent));
+  border:2px solid #fff7d6;
+  box-shadow:0 0 14px color-mix(in srgb,var(--game-highlight) 75%,transparent),inset 0 1px #ffffff8c;
+}
+body[data-mode] .stake-bar .mode-choice.selected strong,
+body[data-mode] .stake-bar .mode-choice.selected span{color:var(--game-ink)}
+
+/* Bilhete, textos, fundo dos números e destaque da modalidade. */
+body[data-mode] .ticket{
+  background:
+    radial-gradient(ellipse at 50% -5%,color-mix(in srgb,var(--game-highlight) 36%,transparent),transparent 38%),
+    radial-gradient(ellipse at 105% 72%,color-mix(in srgb,var(--game-accent) 22%,transparent),transparent 48%),
+    repeating-linear-gradient(145deg,transparent 0 38px,color-mix(in srgb,var(--game-bright) 3%,transparent) 38px 39px),
+    linear-gradient(148deg,var(--game-ticket-1) 0%,var(--game-ticket-2) 41%,var(--game-ticket-3) 100%);
+  border-color:var(--game-highlight);
+  box-shadow:0 12px 24px #000a,0 0 25px color-mix(in srgb,var(--game-accent) 34%,transparent),inset 0 0 0 2px color-mix(in srgb,var(--game-bright) 30%,transparent);
+}
+body[data-mode] .ticket::before{border-color:color-mix(in srgb,var(--game-highlight) 45%,transparent)}
+body[data-mode] .ticket::after{color:var(--game-bright);text-shadow:0 0 14px var(--game-highlight)}
+body[data-mode] .ticket h2{color:var(--game-bright);text-shadow:0 2px var(--game-dark),0 0 10px var(--game-highlight)}
+body[data-mode] .ticket h2::before,body[data-mode] .ticket h2::after{background:linear-gradient(90deg,transparent,var(--game-highlight))}
+body[data-mode] .tickettop span:first-child{color:var(--game-bright)}
+body[data-mode] .tickettop span:last-child{
+  border-color:var(--game-bright);
+  background:linear-gradient(140deg,var(--game-bright),var(--game-accent) 58%,var(--game-depth));
+  color:var(--game-ink);
+  box-shadow:0 2px var(--game-dark),inset 0 1px #fff9;
+}
+body[data-mode] .play .cell:not(.winning):not(.instant-symbol){
+  border-color:color-mix(in srgb,var(--game-highlight) 75%,#fff 25%);
+  background:radial-gradient(circle at 48% 15%,color-mix(in srgb,var(--game-highlight) 20%,transparent),transparent 68%),
+    linear-gradient(145deg,var(--game-ticket-1),var(--game-ticket-3));
+}
+body[data-mode] .lucky .cell{
+  border-color:var(--game-highlight);
+  background:linear-gradient(145deg,var(--game-ticket-1),var(--game-ticket-2) 74%);
+}
+body[data-mode] .play .cell:not(.winning) small{color:var(--game-bright)}
+body[data-mode] .play .cell.instant-symbol:not(.revealed){
+  border-color:var(--game-highlight);
+  background:linear-gradient(148deg,var(--game-ticket-1),var(--game-ticket-3));
+}
+/* IMPORTANTE: correspondências vencedoras continuam vermelhas/douradas,
+   independentemente da modalidade escolhida. */
+body[data-mode] .play .cell.winning.revealed{
+  border-color:#ffe37e;
+  background:radial-gradient(ellipse at 35% 10%,#ff9c66,#e01a38 57%,#7c0b24);
+  box-shadow:0 0 0 2px #ffe48a,0 0 17px #ff4246,0 0 26px #ffd95e,inset 0 0 13px #ffd66a;
+}
+body[data-mode] .play .cell.winning.revealed b,
+body[data-mode] .play .cell.winning.revealed small{color:#fff7da}
+body[data-mode] .play .cell.instant-symbol.winning.revealed{background:radial-gradient(circle at 35% 10%,#ff9b62,#e01e41 55%,#760d25)}
+
+/* Botões de compra, raspar tudo e avisos do jogo. */
+body[data-mode] #new{
+  background:linear-gradient(180deg,var(--game-bright),var(--game-highlight) 43%,var(--game-accent));
+  color:var(--game-ink);
+  border-color:var(--game-bright);
+  text-shadow:0 1px #ffffff7a;
+  box-shadow:0 5px var(--game-depth),0 8px 18px #0008,inset 0 2px #fff8;
+}
+body[data-mode] #reveal{
+  background:linear-gradient(180deg,var(--game-ticket-1),var(--game-depth) 48%,var(--game-dark));
+  border-color:var(--game-highlight);
+  color:var(--game-bright);
+  box-shadow:0 5px var(--game-dark),0 8px 18px #0007,inset 0 1px color-mix(in srgb,var(--game-bright) 35%,transparent);
+}
+body[data-mode] #status{
+  background:linear-gradient(90deg,var(--game-dark),var(--game-status),var(--game-dark));
+  border-color:color-mix(in srgb,var(--game-highlight) 50%,transparent);
+  color:var(--game-bright);
+}
+
+/* Celebração: moldura, fundo, logótipo, título e botão de continuar mudam.
+   Os quatro fogos permanecem vermelho e dourado. */
+body[data-mode] .celebration-overlay{
+  background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--game-accent) 38%,transparent),transparent 58%),#020510eb;
+}
+body[data-mode] .celebration-stage{
+  border-color:var(--game-bright);
+  background:
+    radial-gradient(ellipse at 50% 15%,color-mix(in srgb,var(--game-highlight) 35%,transparent),transparent 55%),
+    linear-gradient(165deg,var(--game-festival-1),var(--game-festival-2) 76%);
+  box-shadow:0 0 0 4px var(--game-depth),0 0 43px color-mix(in srgb,var(--game-accent) 55%,transparent),inset 0 0 35px color-mix(in srgb,var(--game-highlight) 27%,transparent);
+}
+body[data-mode] .celebration-stage::before{
+  border-color:var(--game-highlight);
+  box-shadow:0 0 16px color-mix(in srgb,var(--game-highlight) 70%,transparent),inset 0 0 38px color-mix(in srgb,var(--game-accent) 20%,transparent);
+}
+body[data-mode] .celebration-brand{color:var(--game-bright);text-shadow:0 0 14px var(--game-highlight)}
+body[data-mode] .celebration-brand strong{
+  background:linear-gradient(#fff,var(--game-bright),var(--game-highlight));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 0 var(--game-depth));
+}
+body[data-mode] .celebration-title,
+body[data-mode] .celebration-subtitle{color:var(--game-bright);text-shadow:0 2px var(--game-depth),0 0 12px var(--game-highlight)}
+body[data-mode] .celebration-amount{color:#fff4ac;text-shadow:0 2px #a82015,0 0 14px #ed2d27,0 0 28px #ffca46}
+body[data-mode] #celebration-close{
+  border-color:var(--game-bright);
+  color:var(--game-ink);
+  background:linear-gradient(180deg,var(--game-bright),var(--game-highlight),var(--game-accent));
+  box-shadow:0 5px var(--game-depth),0 0 19px color-mix(in srgb,var(--game-accent) 60%,transparent);
+  text-shadow:none;
+}
+
+/* Harmonizar o painel de administração e a carteira com o tema selecionado. */
+body[data-mode] .scratch-admin-panel{
+  border-color:var(--game-highlight);
+  background:linear-gradient(145deg,var(--game-ticket-1),var(--game-ticket-3) 74%);
+  box-shadow:0 0 29px color-mix(in srgb,var(--game-highlight) 40%,transparent);
+}
+body[data-mode] .scratch-admin-panel h2,
+body[data-mode] .scratch-admin-panel h3{color:var(--game-bright)}
+body[data-mode] .scratch-admin-total,
+body[data-mode] .scratch-admin-tools,
+body[data-mode] .scratch-commission-form{border-color:var(--game-highlight)}
+body[data-mode] .scratch-admin-card,
+body[data-mode] .scratch-commission-card{
+  border-color:color-mix(in srgb,var(--game-highlight) 65%,#aaa 35%);
+  background:linear-gradient(140deg,var(--game-ticket-1),var(--game-ticket-3));
+}
+body[data-mode] .scratch-admin button:not(.scratch-admin-x):not(.scratch-admin-remove){
+  background:linear-gradient(var(--game-bright),var(--game-highlight));
+  color:var(--game-ink);
+  border-color:var(--game-bright);
+}
+body[data-mode] .wallet-panel{border-color:var(--game-highlight)}
+
+
+/* CENARIOS DINAMICOS V2
+   Quatro ambientes animados sem videos, imagens externas nem JavaScript.
+   Todas as camadas sao decorativas e nao interceptam o toque na raspadinha. */
+body[data-mode] .scratch-ambience{
+  position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+  isolation:isolate;contain:layout paint;
+}
+body[data-mode] .scratch-ambience>span{
+  position:absolute;display:block;pointer-events:none;
+  transform:translate3d(0,0,0);
+}
+body[data-mode] .ambience-haze{
+  inset:-38%;
+  background:
+    radial-gradient(ellipse at 24% 32%,color-mix(in srgb,var(--game-highlight) 43%,transparent),transparent 33%),
+    radial-gradient(ellipse at 82% 67%,color-mix(in srgb,var(--game-accent) 52%,transparent),transparent 35%),
+    radial-gradient(ellipse at 45% 84%,color-mix(in srgb,var(--game-bright) 17%,transparent),transparent 29%);
+  filter:blur(30px);
+  opacity:.53;
+  animation:ambienceBreathe 17s ease-in-out infinite alternate;
+}
+body[data-mode] .ambience-particles{
+  inset:-25%;
+  background-repeat:repeat;
+  opacity:.34;
+  animation:ambienceFloat 24s linear infinite;
+}
+body[data-mode] .ambience-trails{
+  inset:-30%;
+  opacity:.20;
+  background-repeat:repeat;
+  animation:ambienceSweep 20s ease-in-out infinite alternate;
+}
+
+/* 10X: azul tropical, reflexos de agua e bolhas luminosas. */
+body[data-mode="10"] .ambience-particles{
+  background-image:
+    radial-gradient(circle,#b5faff 0 1.5px,transparent 2.4px),
+    radial-gradient(circle,#62baffc9 0 2.4px,transparent 4px),
+    radial-gradient(circle,transparent 4px,#d7f9ff66 5px,transparent 6px);
+  background-size:83px 109px,173px 157px,209px 233px;
+  animation-duration:25s;
+}
+body[data-mode="10"] .ambience-trails{
+  background:
+    repeating-radial-gradient(ellipse at 30% 65%,transparent 0 25px,#a5e8ff39 27px 28px,transparent 30px 63px),
+    linear-gradient(125deg,transparent 40%,#b8edff35 49%,transparent 57%);
+  background-size:610px 500px,100% 100%;
+  animation-duration:23s;
+}
+
+/* 20X: verde esmeralda, pirilampos dourados e brilho de floresta. */
+body[data-mode="20"] .ambience-particles{
+  background-image:
+    radial-gradient(circle,#d6ffd7 0 1.3px,transparent 3px),
+    radial-gradient(circle,#edff9c 0 2px,transparent 5px),
+    radial-gradient(circle,#64ffe599 0 1.2px,transparent 3px);
+  background-size:107px 143px,191px 179px,77px 211px;
+  animation-duration:30s;animation-direction:reverse;
+}
+body[data-mode="20"] .ambience-trails{
+  background:
+    repeating-radial-gradient(ellipse at 7% 108%,transparent 0 55px,#b1ffd42e 57px 59px,transparent 62px 106px),
+    linear-gradient(137deg,transparent 32%,#c6ffbd38 52%,transparent 70%);
+  background-size:630px 660px,100% 100%;
+  animation-duration:27s;
+}
+
+/* 50X: purpura, constelacoes e poeira de estrelas. */
+body[data-mode="50"] .ambience-particles{
+  background-image:
+    radial-gradient(circle,#f9eaff 0 1.5px,transparent 2.6px),
+    radial-gradient(circle,#d6a5ff 0 1px,transparent 2px),
+    radial-gradient(circle,#ffc4e899 0 2px,transparent 4px);
+  background-size:93px 119px,131px 157px,207px 183px;
+  animation-duration:36s;
+}
+body[data-mode="50"] .ambience-trails{
+  background-image:
+    linear-gradient(125deg,transparent 0 45%,#f0c1ff55 49%,transparent 51% 100%),
+    repeating-linear-gradient(147deg,transparent 0 105px,#b988ff28 106px 107px,transparent 108px 193px);
+  background-size:310px 520px,100% 100%;
+  animation-duration:31s;
+}
+
+/* 100X: vermelho imperial com particulas douradas em suspensao. */
+body[data-mode="100"] .ambience-particles{
+  background-image:
+    radial-gradient(ellipse,#ffe8a4 0 1.4px,transparent 3.5px),
+    radial-gradient(ellipse,#ffc76d 0 2.1px,transparent 5px),
+    radial-gradient(circle,#ff9f7688 0 1.5px,transparent 4px);
+  background-size:97px 137px,167px 229px,61px 173px;
+  animation-duration:19s;animation-direction:reverse;
+}
+body[data-mode="100"] .ambience-trails{
+  background:
+    conic-gradient(from 0deg at 50% 56%,transparent 0deg,#ffc26825 9deg,transparent 17deg 48deg,#ffc26817 58deg,transparent 70deg 112deg,#ffe89e27 124deg,transparent 136deg 360deg);
+  background-size:100% 100%;
+  animation-duration:25s;
+}
+body[data-mode="100"] .ambience-haze{opacity:.63;animation-duration:13s}
+
+/* Brilho no proprio bilhete: sempre ATRAS das casas e da pelicula. */
+body[data-mode] .ticket{
+  background-size:160% 150%,145% 145%,auto,auto;
+  animation:ticketAmbientShift 19s ease-in-out infinite alternate;
+}
+body[data-mode] .ticket::before{
+  background-image:
+    linear-gradient(115deg,transparent 0%,transparent 41%,
+      color-mix(in srgb,var(--game-bright) 12%,transparent) 49%,
+      transparent 57%,transparent 100%);
+  background-size:240% 100%;
+  background-repeat:no-repeat;
+  background-position:115% 0;
+  animation:ticketFoilGlint 13s ease-in-out infinite;
+}
+body[data-mode] .ticket::after{
+  animation:ticketEmblemGlow 7s ease-in-out infinite alternate;
+}
+@keyframes ambienceBreathe{
+  from{transform:translate3d(-6%,-3%,0) scale(1);opacity:.37}
+  to{transform:translate3d(5%,5%,0) scale(1.1);opacity:.66}
+}
+@keyframes ambienceFloat{
+  from{transform:translate3d(-3%,7%,0)}
+  to{transform:translate3d(6%,-9%,0)}
+}
+@keyframes ambienceSweep{
+  from{transform:translate3d(-9%,-5%,0) rotate(-3deg);opacity:.13}
+  to{transform:translate3d(8%,6%,0) rotate(3deg);opacity:.27}
+}
+@keyframes ticketAmbientShift{
+  from{background-position:0% 0%,100% 90%,0 0,0 0}
+  to{background-position:100% 75%,0% 25%,0 0,0 0}
+}
+@keyframes ticketFoilGlint{
+  0%,33%,100%{background-position:115% 0}
+  53%,64%{background-position:-100% 0}
+}
+@keyframes ticketEmblemGlow{
+  from{opacity:.25;filter:brightness(.85)}
+  to{opacity:.68;filter:brightness(1.22)}
+}
+
+/* iPhone / acessibilidade: menos composicao e movimento quando solicitado. */
+@media(prefers-reduced-motion:reduce){
+  body[data-mode] .scratch-ambience>span,
+  body[data-mode] .ticket,
+  body[data-mode] .ticket::before,
+  body[data-mode] .ticket::after{animation:none!important}
+  body[data-mode] .ambience-trails{opacity:.10}
+}
+
+
+/* PALETAS OFICIAIS 2026 - A/B
+ * Adaptacao cromatica das frentes de bilhete, sem reproduzir arte original.
+ * Fotografias Santa Casa: jogo 659 10X (rosa/amarelo), jogo 667 20X
+ * (magenta/verde), jogo 669 50X (amarelo/lilas), jogo 677 100X
+ * (turquesa/coral). Cada bilhete usa variante A ou B persistente.
+ */
+body[data-mode="10"][data-ticket-color="a"]{
+  --orig-top:#ff2a93;--orig-middle:#f81172;--orig-bottom:#bc0756;
+  --orig-stroke:#fff18d;--orig-label:#fff9e7;--orig-shadow:#560a34;
+  --game-sky:#fb178c;--game-middle:#ab0d64;--game-bottom:#330c35;
+  --game-highlight:#ffdf3d;--game-accent:#ff5eaa;--game-bright:#fff2c2;
+  --game-ticket-1:#fa258b;--game-ticket-2:#d71677;--game-ticket-3:#85154c;
+  --game-depth:#83133f;--game-dark:#400a30;--game-ink:#3c1237;
+}
+body[data-mode="10"][data-ticket-color="b"]{
+  --orig-top:#ffe81b;--orig-middle:#ffce05;--orig-bottom:#d88b00;
+  --orig-stroke:#fa3695;--orig-label:#312100;
+  --game-sky:#f9d51d;--game-middle:#b56b12;--game-bottom:#35200b;
+  --game-highlight:#f62b91;--game-accent:#fda533;--game-bright:#fff9d0;
+  --game-ticket-1:#ffe532;--game-ticket-2:#ffba0b;--game-ticket-3:#ae6804;
+  --game-depth:#9f5809;--game-dark:#412909;--game-ink:#312100;
+}
+body[data-mode="20"][data-ticket-color="a"]{
+  --orig-top:#ff2b9d;--orig-middle:#ee137d;--orig-bottom:#b40065;
+  --orig-stroke:#9fe936;--orig-label:#fff9ed;--orig-shadow:#4f0737;
+  --game-sky:#fa2588;--game-middle:#ae0c63;--game-bottom:#360b32;
+  --game-highlight:#59e0f6;--game-accent:#ff65b1;--game-bright:#ffe8fa;
+  --game-ticket-1:#ff3ea8;--game-ticket-2:#ed1486;--game-ticket-3:#9a0c59;
+  --game-depth:#8a125a;--game-dark:#3d0b39;--game-ink:#310a35;
+}
+body[data-mode="20"][data-ticket-color="b"]{
+  --orig-top:#b0f314;--orig-middle:#7ade0b;--orig-bottom:#398b16;
+  --orig-stroke:#fbd92b;--orig-label:#1b2a0a;
+  --game-sky:#87da26;--game-middle:#387f29;--game-bottom:#12321b;
+  --game-highlight:#ffe641;--game-accent:#9cf259;--game-bright:#f2ffbb;
+  --game-ticket-1:#b1ee35;--game-ticket-2:#68c519;--game-ticket-3:#31791c;
+  --game-depth:#315e18;--game-dark:#19351b;--game-ink:#1d3212;
+}
+body[data-mode="50"][data-ticket-color="a"]{
+  --orig-top:#fff235;--orig-middle:#f7d32c;--orig-bottom:#cb9b00;
+  --orig-stroke:#9ada3d;--orig-label:#33220a;
+  --game-sky:#ffdf2d;--game-middle:#ae800d;--game-bottom:#33250e;
+  --game-highlight:#a0f03c;--game-accent:#ffbd18;--game-bright:#fffacc;
+  --game-ticket-1:#ffe54a;--game-ticket-2:#f7c930;--game-ticket-3:#a67a0b;
+  --game-depth:#8c650e;--game-dark:#3d3011;--game-ink:#3b2c10;
+}
+body[data-mode="50"][data-ticket-color="b"]{
+  --orig-top:#e2c5ff;--orig-middle:#b39bd6;--orig-bottom:#8061ad;
+  --orig-stroke:#a1df4b;--orig-label:#27163d;
+  --game-sky:#c3a3e4;--game-middle:#6a4a9a;--game-bottom:#28173f;
+  --game-highlight:#d6ff5c;--game-accent:#cb9aff;--game-bright:#f3ddff;
+  --game-ticket-1:#d8baf5;--game-ticket-2:#a685ce;--game-ticket-3:#684b9c;
+  --game-depth:#5d3c84;--game-dark:#28173f;--game-ink:#2a1642;
+}
+body[data-mode="100"][data-ticket-color="a"]{
+  --orig-top:#27e4df;--orig-middle:#13c7cb;--orig-bottom:#087a91;
+  --orig-stroke:#ffed60;--orig-label:#043340;
+  --game-sky:#1fd0d6;--game-middle:#117c91;--game-bottom:#082d45;
+  --game-highlight:#ffdd4b;--game-accent:#34eded;--game-bright:#e1ffff;
+  --game-ticket-1:#28dedf;--game-ticket-2:#13b7c9;--game-ticket-3:#11778f;
+  --game-depth:#0b6272;--game-dark:#073044;--game-ink:#073745;
+}
+body[data-mode="100"][data-ticket-color="b"]{
+  --orig-top:#ffc6ad;--orig-middle:#f4a19b;--orig-bottom:#cd657b;
+  --orig-stroke:#ffe465;--orig-label:#4d172e;
+  --game-sky:#f6aea8;--game-middle:#ad536b;--game-bottom:#401a38;
+  --game-highlight:#ffe568;--game-accent:#ffbe7b;--game-bright:#fff1d7;
+  --game-ticket-1:#ffc3b1;--game-ticket-2:#ec9a9e;--game-ticket-3:#b05a78;
+  --game-depth:#973b59;--game-dark:#422037;--game-ink:#451a31;
+}
+/* Pre-visualizacao na primeira cor para quem entra antes de comprar. */
+body[data-mode="10"]:not([data-ticket-color]){--orig-top:#ff2a93;--orig-middle:#f81172;--orig-bottom:#bc0756;--orig-stroke:#fff18d;--orig-label:#290a31}
+body[data-mode="20"]:not([data-ticket-color]){--orig-top:#ff2b9d;--orig-middle:#ee137d;--orig-bottom:#b40065;--orig-stroke:#9fe936;--orig-label:#2b092e}
+body[data-mode="50"]:not([data-ticket-color]){--orig-top:#fff235;--orig-middle:#f7d32c;--orig-bottom:#cb9b00;--orig-stroke:#9ada3d;--orig-label:#33220a}
+body[data-mode="100"]:not([data-ticket-color]){--orig-top:#27e4df;--orig-middle:#13c7cb;--orig-bottom:#087a91;--orig-stroke:#ffed60;--orig-label:#043340}
+
+/* Cores de papel e pequenas riscas das frentes de 2026.
+ * A textura movimenta-se discretamente, sem cobrir numeros ou estrelas. */
+body[data-mode] .ticket{
+  background:
+    radial-gradient(ellipse at 50% -18%,#ffffffb2,transparent 46%),
+    repeating-linear-gradient(0deg,#fff4 0 1px,transparent 2px 21px),
+    radial-gradient(ellipse at 90% 75%,color-mix(in srgb,var(--orig-stroke) 32%,transparent),transparent 48%),
+    linear-gradient(145deg,var(--orig-top),var(--orig-middle) 48%,var(--orig-bottom));
+  background-size:160% 150%,100% 100%,145% 145%,100% 100%;
+  border-color:var(--orig-stroke);
+  box-shadow:0 10px 24px #0009,0 0 22px color-mix(in srgb,var(--orig-top) 50%,transparent),
+    inset 0 0 0 2px #fff8;
+}
+body[data-mode] .ticket::before{
+  border-color:#ffffff9c;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--orig-stroke) 55%,transparent);
+}
+body[data-mode] .ticket h2{
+  color:var(--orig-label);
+  text-shadow:0 1px 2px var(--orig-shadow,#ffffff99),0 0 10px #ffffff52;
+}
+body[data-mode] .ticket h2::before,body[data-mode] .ticket h2::after{
+  background:linear-gradient(90deg,transparent,var(--orig-label));
+}
+body[data-mode] .tickettop span:first-child{
+  color:var(--orig-label);
+  text-shadow:0 1px 2px var(--orig-shadow,#ffffff99);
+}
+body[data-mode] .ticket-identification,
+body[data-mode] .ticket-identification strong{
+  color:var(--orig-label);
+  text-shadow:0 1px 2px var(--orig-shadow,#ffffff99);
+}
+body[data-mode] .ticket-identification{border-top-color:color-mix(in srgb,var(--orig-label) 36%,transparent)}
+/* Estrelas e casas continuam contrastadas sobre os fundos fortes. */
+body[data-mode] .lucky .cell,
+body[data-mode] .play .cell:not(.winning){
+  box-shadow:0 1px 3px #0007,inset 0 1px 2px #fff4;
+}
+body[data-mode] .ticket .cell canvas{touch-action:none}

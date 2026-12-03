@@ -1,0 +1,1929 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#090f29">
+<title>Raspadinha 10X — Edição Premium</title>
+<style>
+:root{color-scheme:dark;--gold:#ffd34a;--blue:#0b3268;--light:#fff2b8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{position:fixed;inset:0;width:100%;height:100%;height:100dvh;margin:0;overflow:hidden;overscroll-behavior:none;touch-action:none}
+body{background:radial-gradient(ellipse at 50% 18%,#1767a6 0,#0a2a62 45%,#05132e 100%);color:#fff;font:600 15px/1.2 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button{appearance:none;border:0;font:inherit;cursor:pointer;touch-action:manipulation;-webkit-touch-callout:none}
+header{height:65px;display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 14px;background:linear-gradient(160deg,#d57a0d 0%,#ffcc3c 35%,#fff19b 50%,#d9840a 90%);box-shadow:0 4px 12px #0005;color:#092754}
+.logo{font-size:clamp(30px,8vw,42px);font-weight:1000;line-height:1;text-shadow:1px 2px #fff6}
+.brand{font-weight:950;font-size:clamp(18px,5vw,26px);line-height:.97;letter-spacing:.7px}
+.brand small{display:block;font-size:11px;letter-spacing:1.8px;margin-top:3px}
+main{width:min(100%,460px);height:calc(100dvh - 65px);margin:0 auto;padding:9px 12px max(9px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;min-height:0;overflow:hidden}
+.summary{display:flex;align-items:center;justify-content:space-between;background:#05182ac9;border:1px solid #7ab3f45e;padding:8px 12px;border-radius:12px;flex:none}
+.summary strong{color:#ffe77e;font-size:19px;font-variant-numeric:tabular-nums}
+.summary button{background:#183e65;color:#fff;border:1px solid #7eafca70;border-radius:8px;padding:6px 9px;font-size:12px}
+.ticket{background:linear-gradient(130deg,#ffa515,#ffdd4b 37%,#e89716 100%);border:4px solid #fff0a4;border-radius:18px;color:#0a315c;display:flex;flex:1;min-height:0;flex-direction:column;padding:8px;box-shadow:0 5px 16px #0007,inset 0 0 15px #fff6}
+.tickettop{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:900;padding:0 2px 3px}
+.tickettop span:last-child{background:#103a6a;color:#fff7bf;padding:4px 8px;border-radius:14px}
+h2{font-size:clamp(11px,3.3vw,15px);margin:5px 0 6px;text-align:center;letter-spacing:.6px;font-weight:1000}
+.numgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;touch-action:none;min-width:0}
+.lucky{height:clamp(43px,9vh,72px);flex:none}
+.play{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));flex:1;min-height:0}
+.cell{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;border-radius:8px;border:2px solid #c7861b;background:linear-gradient(160deg,#fff6cd,#fff3a2);color:#0b3563;box-shadow:inset 0 1px 4px #fff,0 1px 3px #7d480a70}
+.cell b{font-size:clamp(18px,5vw,26px);line-height:1.05}
+.cell small{font-weight:900;font-size:clamp(9px,2.4vw,12px);margin-top:3px;white-space:nowrap}
+.cell.winning{background:linear-gradient(140deg,#ff8888 0%,#f12125 45%,#a7000b 100%);border:2px solid #ffcb43;color:#fff8dc;box-shadow:inset 0 0 8px #ffdb8380,0 0 10px #ffdb6990;isolation:isolate}
+.cell.winning b,.cell.winning small{color:#fff8d9;text-shadow:0 1px 2px #520000,0 0 5px #ffe67c}
+.cell.winning.revealed{box-shadow:inset 0 0 12px #ffeb90,0 0 14px #ffd13d,0 0 22px #ffa614}
+.cell.winning.flash-win{animation:prizeFlash .75s ease-in-out 6 alternate}
+@keyframes prizeFlash{
+  from{filter:brightness(1);box-shadow:inset 0 0 7px #ffc44c,0 0 7px #ffb829}
+  to{filter:brightness(1.5);box-shadow:inset 0 0 18px #fff09d,0 0 18px #ffdc37,0 0 28px #ffd13d}
+}
+@media(prefers-reduced-motion:reduce){.cell.winning.flash-win{animation:none}}
+.cell canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.actions{display:flex;gap:8px;flex:none}
+.actions button{border-radius:10px;padding:12px 8px;min-height:46px;font-size:clamp(11px,3.1vw,14px);font-weight:950}
+#new{background:linear-gradient(#ffe46c,#ffb718);color:#17395f;flex:1.45;box-shadow:0 3px #b47800}
+#reveal{background:#e2edff;color:#123967;flex:.8;box-shadow:0 3px #8695ad}
+#status{margin:0;min-height:35px;text-align:center;display:grid;place-items:center;border-radius:9px;background:#03162ea8;color:#fff8c6;font-size:13px;padding:5px;flex:none}
+footer{text-align:center;color:#b5c9e1;font-size:10px;line-height:1.2;flex:none}
+@media(max-height:700px){header{height:53px}.logo{font-size:29px}.brand{font-size:18px}main{height:calc(100dvh - 53px);padding-top:5px;gap:5px}.lucky{height:43px}h2{margin:2px 0 4px}.actions button{min-height:40px;padding:7px}.ticket{padding:5px}.summary{padding:5px 9px}#status{min-height:27px}footer{font-size:9px}}
+
+/* Celebração: quatro lançamentos de fogos, com prémio sempre ao centro. */
+.celebration-overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;pointer-events:none;overflow:hidden;isolation:isolate}
+.celebration-overlay[hidden]{display:none!important}
+.celebration-overlay::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at center,#240d0180 0%,#0106169c 78%);animation:celebrationFade .22s ease-out}
+.celebration-stage{position:relative;width:min(100%,500px);height:270px;display:flex;align-items:center;justify-content:center}
+.celebration-center{position:relative;z-index:4;text-align:center;padding:12px 4px;filter:drop-shadow(0 4px 8px #180000)}
+.celebration-title{font-weight:1000;letter-spacing:1.6px;color:#fff1b1;font-size:clamp(21px,6vw,31px);text-shadow:0 2px 2px #780000,0 0 14px #ffb92e}
+.celebration-amount{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:clamp(42px,11vw,64px);font-weight:1000;color:#ffe881;-webkit-text-stroke:1px #e77c0c;text-shadow:0 2px #8d1200,0 0 9px #f44322,0 0 25px #ffcf45;animation:prizeBounce .55s ease-out both}
+.celebration-fireworks{position:absolute;top:50%;width:1px;height:1px;z-index:2}
+.celebration-fireworks.left{left:14%}
+.celebration-fireworks.right{right:14%}
+.firework-spark{position:absolute;left:0;top:0;width:7px;height:7px;border-radius:50%;background:#ffe36a;box-shadow:0 0 9px 3px #ffc12e;opacity:0;animation:fireworkBurst 1.06s cubic-bezier(.15,.4,.42,1) forwards;will-change:transform,opacity}
+.firework-spark.red{background:#ff4545;box-shadow:0 0 10px 3px #ff1818}
+.firework-core{position:absolute;width:26px;height:26px;border-radius:50%;left:-13px;top:-13px;background:#fff6c5;box-shadow:0 0 20px 10px #ffa824;animation:fireworkCore .75s ease-out forwards;pointer-events:none}
+@keyframes fireworkBurst{0%{transform:translate(0,0) scale(.2);opacity:1}35%{opacity:1}100%{transform:translate(var(--x),var(--y)) scale(.08);opacity:0}}
+@keyframes fireworkCore{0%{opacity:1;transform:scale(.2)}100%{opacity:0;transform:scale(3)}}
+@keyframes prizeBounce{0%{transform:scale(.5);opacity:0}65%{transform:scale(1.13);opacity:1}100%{transform:scale(1)}}
+@keyframes celebrationFade{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.celebration-amount{animation:none}.firework-spark,.firework-core{animation-duration:.15s}}
+
+
+.celebration-overlay{pointer-events:auto;background:radial-gradient(ellipse at center,#1a235d99,#030817e8 75%);backdrop-filter:blur(5px)}
+.celebration-stage{width:min(95vw,500px);height:min(75dvh,560px);border:3px solid #ffc64b;border-radius:24px;background:radial-gradient(ellipse at 50% 40%,#1a376d 0%,#070e29 72%);box-shadow:0 0 40px #ffb31c88,inset 0 0 50px #244fb7a0;flex-direction:column;overflow:hidden}
+.celebration-stage:before{content:"";position:absolute;inset:6px;border:2px solid #d92b60;border-radius:18px;box-shadow:0 0 18px #ff276d,0 0 35px #195bff inset;pointer-events:none}
+.celebration-stage:after{content:"";position:absolute;bottom:60px;width:85%;height:25px;border-radius:50%;background:#ffbb22;filter:blur(20px);opacity:.65}
+.celebration-center{width:100%;padding:12px;z-index:5}
+.celebration-brand{font-weight:1000;font-size:clamp(20px,6vw,30px);color:#eaf5ff;text-shadow:0 0 12px #55aaff;letter-spacing:1px;margin-bottom:26px}
+.celebration-brand strong{display:block;font-size:clamp(50px,17vw,90px);line-height:.9;color:#ffd34d;text-shadow:0 3px #a32500,0 0 18px #ff4a19}
+.celebration-title{font-size:clamp(27px,8vw,44px);color:#ffd652;text-shadow:0 3px #a62600,0 0 20px #fa5525}
+.celebration-subtitle{font-size:clamp(18px,5vw,28px);font-weight:1000;color:#f3f8ff;margin:12px 0}
+.celebration-amount{font-size:clamp(38px,10vw,61px);white-space:nowrap}
+.celebration-fireworks.left{left:20%;top:34%}.celebration-fireworks.right{right:20%;top:34%}
+#celebration-close{position:absolute;z-index:8;bottom:24px;left:50%;transform:translateX(-50%);border:2px solid #ffe27e;border-radius:28px;background:linear-gradient(#e72c40,#8c061d);box-shadow:0 5px 0 #5e0715,0 0 18px #ff8d34;color:white;padding:12px 32px;font-weight:1000;font-size:17px;white-space:nowrap}
+
+/* V3.1 | Edição Premium — cenário fixo e interface 9:16 */
+:root{--gold:#f9c755;--gold2:#fff2ae;--ruby:#d31d4b;--night:#060b1e}
+html,body{background:#050a1b}
+body{
+  color:#fff5d4;
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:
+    radial-gradient(circle at 50% 10%,#73482462 0 1%,transparent 37%),
+    radial-gradient(ellipse at 15% 47%,#0d4174 0,transparent 55%),
+    radial-gradient(ellipse at 85% 92%,#431845 0,transparent 54%),
+    linear-gradient(150deg,#0b1735 0%,#060d24 45%,#050717 100%);
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.55;
+  background-image:
+    radial-gradient(circle,#d9bb71 1px,transparent 1.9px),
+    radial-gradient(circle,#8a91c8 .8px,transparent 1.7px),
+    linear-gradient(125deg,transparent 46%,#e5b45308 50%,transparent 54%);
+  background-size:87px 91px,137px 133px,100% 100%;
+  background-position:11px 17px,49px 66px,0 0;
+}
+header{
+  position:relative;z-index:1;height:74px;overflow:hidden;gap:15px;
+  background:
+    radial-gradient(ellipse at 50% -140%,#f9db7e88,transparent 95%),
+    linear-gradient(180deg,#263859 0%,#0b1531 45%,#080e25 100%);
+  border-bottom:2px solid #f9c65a;
+  box-shadow:0 5px 0 #6a3a18,0 10px 28px #0009, inset 0 -2px #ffe9a833;
+  color:#ffe9ab;
+}
+header::before,header::after{content:"✦";position:absolute;top:24px;color:#ecc46980;font-size:23px}
+header::before{left:8%}header::after{right:8%}
+.logo{
+  position:relative;width:68px;height:57px;border-radius:18px 18px 25px 25px;
+  display:grid;place-items:center;flex:none;
+  background:linear-gradient(145deg,#fff8c9,#e5aa27 34%,#94500e 61%,#ffe189 90%);
+  border:2px solid #fff3b0;box-shadow:0 4px #683511,0 0 18px #ffcb5270,inset 0 0 0 3px #784113;
+  color:#441c16;font-style:italic;font-size:31px!important;letter-spacing:-2px;
+  text-shadow:0 1px #fff1a9,1px 2px #85470a;
+  transform:rotate(-6deg);
+}
+.brand{font-weight:1000;font-size:clamp(19px,5.7vw,27px);letter-spacing:1.2px;
+  background:linear-gradient(#fffce8 0%,#ffdf6e 48%,#db9e22 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:0 3px 12px #ffd16e21;
+}
+.brand small{font-size:10px;letter-spacing:4px;color:#f2d497;-webkit-text-fill-color:#f2d497;text-shadow:none;margin-top:5px}
+main{position:relative;z-index:1;height:calc(100dvh - 74px);width:min(100%,480px);gap:9px;padding:12px 11px max(10px,env(safe-area-inset-bottom))}
+.summary{
+  min-height:54px;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#192948,#0a132b 70%);
+  border:1.5px solid #b89449;border-radius:14px;
+  box-shadow:0 3px 12px #0007,inset 0 1px #fff4;
+  padding:8px 12px;
+  font-size:11px;letter-spacing:1.4px;font-weight:950;color:#adbbd2;
+}
+.summary::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(#fff5ab,#bc731c)}
+.summary strong{display:block;font-size:clamp(19px,5vw,25px);line-height:1.05;margin-top:4px;letter-spacing:0;color:#fff3bc;text-shadow:0 2px 9px #ffbd4366}
+.summary button{align-self:center;background:linear-gradient(180deg,#344868,#16243e);border:1px solid #bd9a59;border-radius:22px;color:#ffe9ac;padding:10px 12px;font-size:11px;font-weight:850;box-shadow:inset 0 1px #ffffff29}
+.ticket{
+  position:relative;isolation:isolate;overflow:hidden;
+  border:3px solid #e3b152;border-radius:19px;color:#fff0bd;
+  padding:10px 10px 12px;gap:0;
+  background:
+    radial-gradient(ellipse at 50% -5%,#b7415b7c,transparent 40%),
+    radial-gradient(ellipse at 110% 70%,#174675,transparent 50%),
+    linear-gradient(143deg,#361936 0%,#15172f 32%,#07172e 70%,#160d26 100%);
+  box-shadow:0 12px 24px #000a,0 0 24px #c3833166,inset 0 0 0 2px #fff4b442,inset 0 0 22px #e39d1c40;
+}
+.ticket::before{
+  content:"";position:absolute;inset:5px;border:1px solid #ffe4a44d;
+  border-radius:12px;pointer-events:none;z-index:0;
+}
+.ticket::after{
+  content:"✦";position:absolute;top:42px;left:50%;transform:translateX(-50%);
+  color:#ffdf85;opacity:.55;font-size:31px;text-shadow:0 0 14px #fcae29;
+  pointer-events:none;z-index:0;
+}
+.ticket>*{position:relative;z-index:1}
+.tickettop{min-height:38px;padding:0 2px 4px;gap:7px;align-items:center;color:#fff0c4;font-size:11px;letter-spacing:.6px}
+.tickettop span:first-child{max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e0b768;text-shadow:0 1px 2px #000}
+.tickettop span:last-child{
+  border:1px solid #ffe7a2;border-radius:8px;
+  padding:6px 9px;background:linear-gradient(150deg,#e9b956 0%,#8d4114 53%,#f1bf5c 100%);
+  color:#fff8d9;font-weight:1000;letter-spacing:0;
+  box-shadow:0 2px 0 #4e1a0b,0 0 12px #ffc44b47,inset 0 1px #fff8c7;
+  white-space:nowrap;
+}
+.ticket h2{
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  color:#ffe5a1;font-size:clamp(11px,3.05vw,15px);
+  letter-spacing:1.5px;font-weight:1000;text-shadow:0 2px #351012,0 0 8px #fbb65355;
+  margin:7px 0 7px;
+}
+.ticket h2::before,.ticket h2::after{content:"";width:16%;height:1px;background:linear-gradient(90deg,transparent,#eec76f)}
+.ticket h2::after{transform:rotate(180deg)}
+.numgrid{gap:6px}
+.lucky{height:clamp(49px,8.2vh,71px)}
+.play{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));min-height:0;flex:1}
+.cell{
+  border:1.5px solid #cfa65d;border-radius:10px;
+  background:
+    radial-gradient(ellipse at 50% 0%,#ffffff23,transparent 52%),
+    linear-gradient(140deg,#243b63 0%,#0e213f 65%,#11142f);
+  box-shadow:inset 0 2px 1px #fff3,inset 0 -3px #02051488,0 2px 0 #4c2a17,0 0 7px #deb25644;
+  color:#fff3c5;
+}
+.cell::before{content:"";position:absolute;inset:3px;border:1px solid #ffdc7738;border-radius:6px;pointer-events:none}
+.lucky .cell{
+  border-color:#ffe1a1;
+  background:radial-gradient(circle at 50% 25%,#833a6b,#381a47 70%,#21122c);
+  box-shadow:inset 0 2px #ffe6bd4d,0 2px 0 #5e3164,0 0 12px #df6cb840;
+}
+.cell b{font-size:clamp(18px,4.9vw,26px);letter-spacing:.3px;text-shadow:0 1px 1px #0009,0 0 10px #ffe39738}
+.cell small{color:#ffe2a0;font-size:clamp(9px,2.45vw,12px);margin-top:4px;text-shadow:0 1px 2px #000}
+.cell.winning{
+  border:2px solid #ffdc63;
+  background:radial-gradient(ellipse at 50% 10%,#ff8a60,#eb183b 58%,#800822);
+  color:#fff7c8;
+  box-shadow:0 0 0 1px #ffdc63,0 0 13px #e73345,inset 0 0 16px #fff1a84d;
+}
+.cell.winning b{font-weight:1000}
+.cell.winning.revealed{box-shadow:0 0 0 2px #ffe696,0 0 15px #ff3f30,0 0 26px #ffe065,inset 0 0 12px #ffbc6e}
+.cell canvas{border-radius:8px}
+.actions{gap:9px}
+.actions button{
+  position:relative;overflow:hidden;
+  min-height:56px;padding:9px 8px;border-radius:12px;
+  font-size:clamp(11px,3vw,14px);letter-spacing:.1px;
+  border:1.5px solid #ffdd89;
+  text-shadow:0 1px 1px #0006;
+  transition:filter .12s ease,transform .12s ease;
+}
+.actions button:active{transform:translateY(3px);filter:brightness(1.08)}
+#new{
+  color:#fff7d1;
+  background:linear-gradient(180deg,#fd5c74 0%,#b9133f 50%,#770825 100%);
+  box-shadow:0 5px 0 #50081a,0 7px 17px #0009,inset 0 2px #fff5;
+}
+#reveal{
+  color:#fff0bf;
+  background:linear-gradient(180deg,#365b86 0%,#132b55 52%,#091832 100%);
+  border-color:#91b4d7;box-shadow:0 5px 0 #061328,0 7px 17px #0008,inset 0 2px #fff4;
+}
+#status{min-height:38px;border-radius:11px;background:linear-gradient(90deg,#120c24c9,#38214aaf,#0d1b2fcb);border:1px solid #b28d565e;color:#ffebb4;font-size:12px;line-height:1.3;padding:6px 10px}
+footer{color:#a1a9bb;font-size:9px;line-height:1.3;padding:2px 0}
+.celebration-overlay{
+  background:
+    radial-gradient(ellipse at 50% 28%,#a92e5988,transparent 50%),
+    radial-gradient(ellipse at 50% 96%,#9e4c1488,transparent 50%),
+    #030713ed;
+}
+.celebration-stage{
+  border:4px solid #ffd772;border-radius:25px;
+  background:
+    radial-gradient(ellipse at 50% 20%,#873342 0,transparent 57%),
+    repeating-linear-gradient(145deg,transparent 0 32px,#ffffff05 32px 33px),
+    linear-gradient(165deg,#261331,#07172d 67%,#260c27);
+  box-shadow:0 0 0 4px #652c21,0 0 45px #ffba5180,inset 0 0 35px #a448425c;
+}
+.celebration-stage::before{border-color:#ffdf84;box-shadow:0 0 15px #ffca66,inset 0 0 40px #ffba3226}
+.celebration-brand{color:#ffe9ae;letter-spacing:2px;text-shadow:0 0 20px #ffcd67}
+.celebration-brand strong{font-style:italic;background:linear-gradient(#fffde9,#ffda49,#c17318);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #7d351c)}
+.celebration-title{color:#ffeeb4}
+.celebration-amount{color:#fff5b9;text-shadow:0 2px #8d1200,0 0 16px #ff3622,0 0 33px #ffd959}
+#celebration-close{border:2px solid #ffefb5;background:linear-gradient(#ff6274,#be183b 55%,#670c28);box-shadow:0 5px 0 #500b20,0 0 22px #d6373e;color:#fff6ce}
+@media(max-height:740px){
+  header{height:56px}.logo{width:53px;height:43px;font-size:25px!important;border-radius:12px}
+  .brand{font-size:18px}.brand small{font-size:8px;letter-spacing:3px}
+  header::before,header::after{top:16px}
+  main{height:calc(100dvh - 56px);padding:5px 9px max(5px,env(safe-area-inset-bottom));gap:5px}
+  .summary{min-height:43px;padding:5px 10px}.summary strong{font-size:17px;margin-top:2px}
+  .summary button{padding:6px 10px}
+  .ticket{padding:6px 7px;border-width:2px}
+  .tickettop{min-height:27px;font-size:9px;padding-bottom:0}.tickettop span:last-child{padding:4px 6px}
+  .ticket h2{margin:3px 0 4px;font-size:11px}
+  .lucky{height:40px}.numgrid{gap:4px}.cell{border-radius:6px}.cell b{font-size:17px}.cell small{font-size:9px;margin-top:1px}
+  .actions button{min-height:42px;padding:6px 4px}#status{min-height:27px;padding:3px 5px;font-size:10px}footer{font-size:8px}
+}
+@media(max-width:360px){.numgrid{gap:4px}.tickettop span:last-child{font-size:10px}.actions button{font-size:11px}.ticket h2{letter-spacing:.5px}}
+@media(prefers-reduced-motion:reduce){.actions button{transition:none}}
+
+
+.stake-bar{flex:none;min-height:40px;display:flex;align-items:center;justify-content:center;gap:8px;padding:4px 9px;border:1px solid #d5a54e;border-radius:12px;background:linear-gradient(115deg,#101b35,#30213d 55%,#101a32);box-shadow:inset 0 1px #fff3,0 3px 12px #0005}
+.stake-label{font-size:10px;letter-spacing:1.3px;font-weight:1000;color:#f2d293}
+.stake-bar button{flex:none;width:30px;height:29px;border:1px solid #fff0ac;border-radius:9px;color:#fff4bf;background:linear-gradient(#a65b34,#6a2732);font-size:23px;line-height:1;box-shadow:0 2px #3c1726}
+.stake-bar button:disabled{opacity:.35;box-shadow:none}
+#bet-value{text-align:center;min-width:47px;font-size:19px;color:#fff3b7;text-shadow:0 0 12px #ffb84683;font-variant-numeric:tabular-nums}
+.stake-mult{margin-left:auto;font-size:10px;font-weight:1000;color:#e7c582;white-space:nowrap}.stake-mult b{color:#fff4a9;font-size:16px}
+@media(max-height:740px){.stake-bar{min-height:33px;padding:2px 7px;gap:6px}.stake-bar button{height:24px;width:27px;font-size:19px}.stake-mult{font-size:9px}.stake-mult b{font-size:13px}#bet-value{font-size:16px}}
+@media(max-width:355px){.stake-bar{gap:4px;padding-inline:5px}.stake-label{font-size:9px}.stake-mult{font-size:9px}}
+/* Camada permanente: mantém o gesto ativo mesmo após revelar uma casa. */
+#scratch-layer{position:absolute;inset:0;z-index:20;touch-action:none;cursor:crosshair;background:transparent;pointer-events:auto;-webkit-user-select:none;user-select:none}
+
+/* Carteira fictícia: balão premium, fixo, sem permitir deslocar o jogo. */
+.wallet-trigger{
+  display:flex!important;flex-direction:column;align-items:flex-start!important;text-align:left;
+  background:transparent!important;border:0!important;padding:0 4px!important;
+  box-shadow:none!important;border-radius:0!important;min-width:0;gap:1px;
+  color:#dce4f6!important;position:relative;
+}
+.wallet-trigger:focus-visible{outline:2px solid #ffe08b;outline-offset:3px;border-radius:4px!important}
+.wallet-caption{display:flex;align-items:center;gap:7px;font-size:11px;letter-spacing:1.2px;font-weight:900}
+.wallet-arrow{font-size:19px;color:#ffe7a0;line-height:12px}
+.wallet-trigger strong{font-size:clamp(19px,5vw,25px)!important;color:#ffe48f!important;text-shadow:0 0 12px #f8b94c88}
+.wallet-modal{position:fixed;inset:0;z-index:1600;display:flex;justify-content:center;align-items:center;overflow:hidden;padding:15px max(14px,env(safe-area-inset-right)) max(15px,env(safe-area-inset-bottom))}
+.wallet-modal[hidden]{display:none!important}
+.wallet-shade{position:absolute;inset:0;background:#030715dc;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.wallet-panel{
+  position:relative;isolation:isolate;width:min(95vw,410px);max-height:calc(100dvh - 30px);
+  overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  background:radial-gradient(ellipse at 50% 2%,#77415d 0,transparent 48%),linear-gradient(155deg,#152748 0%,#080d25 50%,#1b0e2e 100%);
+  border:3px solid #f2c76b;border-radius:24px;
+  box-shadow:0 0 0 3px #7c3c21,0 0 32px #e6a44872,inset 0 0 34px #c58e312f;
+  padding:22px 19px 17px;
+}
+.wallet-panel::before{content:"";position:absolute;inset:7px;border:1px solid #f9dc8d65;border-radius:17px;pointer-events:none;z-index:-1}
+.wallet-panel::after{content:"◆";position:absolute;top:-2px;left:18px;color:#f5cd75;font-size:15px;opacity:.9}
+.wallet-close{position:absolute;top:10px;right:12px;width:36px;height:36px;border:1px solid #f0be5a;border-radius:50%;background:linear-gradient(#623953,#271a37);color:#ffe9ad;font-size:28px;line-height:1}
+.wallet-emblem{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;border:3px solid #fff1bb;background:linear-gradient(135deg,#ffed9d,#c88425 50%,#744014);box-shadow:0 4px 0 #693817,0 0 22px #f8ca5070,inset 0 0 0 3px #a86824;color:#512618;font-size:34px;font-weight:1000;text-shadow:0 1px #fff3bf}
+.wallet-panel h2{margin:0;font-size:clamp(19px,6vw,24px);letter-spacing:2px;color:#ffebae;text-shadow:0 2px 1px #562d24}
+.wallet-kicker{font-size:10px;letter-spacing:2.5px;color:#c5b6cc;margin:0 0 3px}
+.wallet-balance-label{font-size:10px;letter-spacing:1.8px;color:#e0c889}
+.wallet-balance{font-size:clamp(29px,8vw,39px);font-weight:1000;color:#fff1b2;font-variant-numeric:tabular-nums;text-shadow:0 0 18px #f3ac4a77;margin-bottom:6px}
+.wallet-tabs{display:flex;width:100%;gap:7px;padding:4px;background:#050f25b8;border:1px solid #a9834d;border-radius:13px}
+.wallet-tabs button{flex:1;min-width:0;padding:12px 3px;border-radius:9px;color:#b5c8dc;background:transparent;font-size:clamp(10px,2.8vw,12px);font-weight:950}
+.wallet-tabs button.selected{background:linear-gradient(#ffe59a,#b56c26);box-shadow:inset 0 1px #fffae6,0 2px #69371d;color:#301c27;text-shadow:0 1px #fff8b050}
+.wallet-amount-label{align-self:flex-start;margin-top:5px;font-size:11px;font-weight:900;color:#ffe3a0;letter-spacing:1.2px}
+.wallet-input-row{width:100%;display:flex;align-items:center;gap:5px;min-height:50px;border:1.5px solid #e4b958;border-radius:12px;background:#06142f;box-shadow:inset 0 1px 9px #0008}
+.wallet-input-row input{flex:1;min-width:0;width:100%;border:0;outline:none;background:transparent;color:#fff6ce;font-size:23px;font-weight:850;line-height:1.1;text-align:right;padding:11px 4px 11px 12px;-webkit-user-select:text;user-select:text;touch-action:manipulation;caret-color:#ffe28a}
+.wallet-input-row:focus-within{border-color:#fff2c4;box-shadow:0 0 0 2px #f6bd583d}
+.wallet-input-row span{font-size:20px;color:#ffda7d;font-weight:900;padding-right:14px}
+.wallet-quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;width:100%}
+.wallet-quick button{padding:10px 2px;border:1px solid #b59459;background:linear-gradient(#273d62,#12223e);color:#ffe7ae;border-radius:9px;font-size:12px;font-weight:900}
+#wallet-confirm{margin-top:4px;width:100%;min-height:50px;border:2px solid #ffdb83;border-radius:13px;background:linear-gradient(#ff6b77,#c51d43 52%,#771333);box-shadow:0 4px #4f0b29,inset 0 2px #ffb5a6;color:#fff2d0;font-size:14px;font-weight:1000;letter-spacing:.8px}
+#wallet-confirm:active{transform:translateY(3px);box-shadow:0 1px #4f0b29}
+.wallet-note{margin:7px 0 0;min-height:22px;color:#c7c4d2;font-size:11px;line-height:1.35;text-align:center}
+@media(max-height:690px){.wallet-panel{padding:12px 15px 11px;gap:5px}.wallet-emblem{height:44px;width:44px;font-size:27px}.wallet-balance{font-size:29px;margin-bottom:0}.wallet-tabs button{padding:8px 2px}.wallet-input-row{min-height:43px}.wallet-input-row input{padding:7px}.wallet-quick button{padding:7px 2px}#wallet-confirm{min-height:42px}}
+.celebration-breakdown{font-size:clamp(13px,3.6vw,16px);font-weight:900;color:#ffe49f;text-shadow:0 2px #381428,0 0 8px #ffb52c;max-width:90%;line-height:1.45;margin:12px auto 0;overflow-wrap:anywhere}
+
+/* V3.8 — 5 estrelas douradas + 16 medalhões redondos (opção 2). */
+.lucky .cell {
+  border:none;
+  border-radius:0;
+  clip-path:polygon(50% 0%,61.5% 30%,97% 32%,70% 53%,79% 89%,50% 71%,21% 89%,30% 53%,3% 32%,38.5% 30%);
+  -webkit-clip-path:polygon(50% 0%,61.5% 30%,97% 32%,70% 53%,79% 89%,50% 71%,21% 89%,30% 53%,3% 32%,38.5% 30%);
+  background:radial-gradient(circle at 40% 25%,#fff9c8 0%,#ffd56d 29%,#de9325 62%,#85410e 100%);
+  box-shadow:inset 0 2px 6px #fff6b6,inset 0 -6px 9px #763c13;
+  color:#4f2208;
+}
+.lucky .cell::before {
+  inset:0;
+  border:none;
+  border-radius:0;
+  background:linear-gradient(155deg,#fff8cd50,transparent 46%,#84420f40 100%);
+}
+.lucky .cell b {
+  position:relative;
+  z-index:1;
+  color:#542807;
+  font-weight:1000;
+  font-size:clamp(17px,4.8vw,24px);
+  text-shadow:0 1px 1px #fff8bf,0 0 5px #fff1ab;
+}
+.lucky .cell canvas {border-radius:0}
+.play .cell {
+  border-radius:50%;
+  aspect-ratio:1/1;
+  height:min(100%,76px);
+  width:auto;
+  max-width:100%;
+  justify-self:center;
+  align-self:center;
+  border:2px solid #ffe1a0;
+  background:radial-gradient(circle at 32% 22%,#7e8eb0 0%,#30466d 26%,#172543 65%,#080f27 100%);
+  box-shadow:inset 0 3px 5px #ffffff66,inset 0 -5px 8px #030a1b,0 2px 0 #a96e24,0 0 9px #e4b45f55;
+}
+.play .cell::before {inset:3px;border-radius:50%;border:1px solid #fff3b76b}
+.play .cell canvas{border-radius:50%}
+.play .cell.winning {
+  border:2px solid #ffe69c;
+  background:radial-gradient(circle at 35% 20%,#ff957c 0%,#ef204d 42%,#9b0d2d 75%,#590d25);
+  box-shadow:inset 0 2px 9px #ffe6a6aa,0 0 14px #f0344f,0 0 20px #ffd56c88;
+}
+.play .cell.winning.revealed {
+  box-shadow:0 0 0 2px #ffeab0,0 0 14px #ff3b46,0 0 24px #ffd56c,inset 0 0 13px #ffbd74;
+}
+@media(max-height:740px){
+  .play .cell {height:min(100%,61px)}
+  .lucky .cell b {font-size:clamp(15px,4vw,21px)}
+}
+
+
+/* Revelação cinematográfica: os medalhões vencedores pulsam por cima da grelha. */
+.play .cell.win-pop{
+  position:relative;
+  z-index:35;
+  transform-origin:center center;
+  animation:coinPrizePulse .64s cubic-bezier(.22,.85,.27,1.1) 2 both!important;
+  will-change:transform,filter;
+  overflow:visible;
+}
+.play .cell.winning.win-pop{
+  box-shadow:0 0 0 3px #fff5c0,0 0 19px 5px #ff4c3a,0 0 36px 10px #ffd35b,inset 0 0 18px #fff0a0!important;
+}
+@keyframes coinPrizePulse{
+  0%{transform:scale(1);filter:brightness(1)}
+  24%{transform:scale(1.27);filter:brightness(1.7)}
+  49%{transform:scale(.98);filter:brightness(1.05)}
+  72%{transform:scale(1.34);filter:brightness(1.9)}
+  100%{transform:scale(1);filter:brightness(1)}
+}
+#reveal:disabled{opacity:.72;cursor:progress;filter:saturate(.85)}
+@media(prefers-reduced-motion:reduce){.play .cell.win-pop{animation:none!important}}
+
+/* V4.1 — reparação da ocultação das 5 estrelas no Safari/iPhone.
+   Os algarismos têm z-index 1; a película DEVE estar por cima. */
+.lucky .cell{isolation:isolate}
+.lucky .cell b{position:relative;z-index:1}
+.lucky .cell::before{z-index:0}
+.lucky .cell canvas{
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  opacity:1!important;
+  z-index:5!important;
+  border-radius:0!important;
+  pointer-events:none;
+}
+.lucky .cell:not(.revealed) b{z-index:1}
+
+
+/* Medalhões com números e prémios em euros ou símbolos instantâneos de multiplicador. */
+.play .cell b{line-height:1}
+.play .cell small{
+  font-size:clamp(10px,2.7vw,13px);
+  margin-top:2px;
+  line-height:1;
+  font-weight:1000;
+  color:#ffdd8c;
+}
+.play .cell .prize-value{
+  display:block;
+  font-size:clamp(8px,2.15vw,10px);
+  line-height:1.05;
+  color:#f8dba3;
+  font-weight:850;
+  margin-top:2px;
+  white-space:nowrap;
+  text-shadow:0 1px 2px #000a;
+}
+.play .cell.winning .prize-value,.play .cell.winning small{color:#fff5c7}
+
+/* Símbolo instantâneo: sem número, só o multiplicador em destaque. */
+.play .cell.instant-symbol {
+  border:2px solid #ffdb78;
+  background:radial-gradient(circle at 38% 25%,#936442 0%,#532d46 33%,#211a40 70%,#0b1333 100%);
+  box-shadow:inset 0 3px 7px #ffe19b66,inset 0 -5px 10px #05091f,0 0 11px #ffc25f5c;
+}
+.play .cell.instant-symbol b {
+  font-size:clamp(23px,6.5vw,35px);
+  line-height:1;
+  font-weight:1000;
+  color:#ffe18c;
+  text-shadow:0 2px 2px #521428,0 0 10px #ffae4b;
+}
+.play .cell.instant-symbol.winning{
+  background:radial-gradient(circle at 40% 15%,#ff966d,#dc1742 54%,#750d26);
+}
+.play .cell.instant-symbol.winning b{color:#fff5c3;text-shadow:0 0 12px #fff0a9}
+/* Mesmo aspeto nas casas ainda tapadas, para não denunciar os prémios. */
+.play .cell.instant-symbol:not(.revealed){
+  border:2px solid #ffe1a0;
+  background:radial-gradient(circle at 32% 22%,#7e8eb0 0%,#30466d 26%,#172543 65%,#080f27 100%);
+  box-shadow:inset 0 3px 5px #ffffff66,inset 0 -5px 8px #030a1b,0 2px 0 #a96e24,0 0 9px #e4b45f55;
+}
+
+/* 4 modalidades: escolha clara, cada logótipo com uma paleta própria. */
+.stake-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:5px 7px;min-height:54px}
+.stake-bar .mode-choice{
+  width:100%;min-width:0;height:auto;min-height:44px;padding:4px 2px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  background:linear-gradient(150deg,#263653,#0a1731);border:1px solid #9b835c;border-radius:10px;
+  box-shadow:inset 0 1px #fff2,0 2px #0005;color:#c9d2e0;line-height:1.05;
+}
+.stake-bar .mode-choice strong{font-size:clamp(13px,4vw,18px);font-weight:1000;color:#f0dca1}
+.stake-bar .mode-choice span{font-size:clamp(10px,2.8vw,13px);color:#e4d5b5;font-weight:850}
+.stake-bar .mode-choice.selected{border:2px solid #fff1b6;background:linear-gradient(#dfb263,#844425);box-shadow:inset 0 2px #fff7cf88,0 0 12px #ffc45b77}
+.stake-bar .mode-choice.selected strong,.stake-bar .mode-choice.selected span{color:#291b2e}
+.stake-bar .mode-choice:focus-visible{outline:2px solid #fff9da;outline-offset:2px}
+body[data-mode="10"] header{background:linear-gradient(112deg,#6a3927,#d98d49 38%,#ffe0a6 52%,#8a4a29)}
+body[data-mode="20"] header{background:linear-gradient(112deg,#193d74,#388bb3 38%,#b6eafb 52%,#225a91)}
+body[data-mode="50"] header{background:linear-gradient(112deg,#3d265e,#9863be 38%,#eed0ff 52%,#59318c)}
+body[data-mode="100"] header{background:linear-gradient(112deg,#865018,#ffcb54 38%,#fff1a1 52%,#a95c16)}
+body[data-mode="10"] .logo{background:linear-gradient(#ffdda1,#9e4f26);color:#fff3cb}
+body[data-mode="20"] .logo{background:linear-gradient(#d6f5ff,#1862a6);color:#fff}
+body[data-mode="50"] .logo{background:linear-gradient(#f1cbff,#7d3ba4);color:#fff}
+body[data-mode="100"] .logo{background:linear-gradient(#fff7c4,#bd7021);color:#fff6c9}
+body[data-mode="10"] .ticket{border-color:#e5a366}
+body[data-mode="20"] .ticket{border-color:#99d8ff}
+body[data-mode="50"] .ticket{border-color:#dbacff}
+body[data-mode="100"] .ticket{border-color:#fff0a4}
+@media(max-height:740px){.stake-bar{min-height:44px;padding:3px 6px;gap:4px}.stake-bar .mode-choice{min-height:37px;padding:2px}}
+
+/* Etiqueta do canto superior direito: sempre legível em iPhone,
+   sem deslocar o bilhete e com indicação de modalidade futura. */
+.tickettop{min-width:0}
+#ticket-top-prize{
+  flex:0 1 auto;
+  max-width:62%;
+  min-width:0;
+  white-space:nowrap;
+  text-align:center;
+  font-size:clamp(9px,2.5vw,12px);
+  letter-spacing:-.15px;
+  font-variant-numeric:tabular-nums;
+  line-height:1.1;
+  padding:6px 8px;
+  overflow:hidden;
+  text-overflow:clip;
+}
+#ticket-top-prize[data-next="true"]::before{
+  content:"PRÓXIMA ";
+  font-size:.82em;
+  letter-spacing:0;
+}
+@media(max-width:365px){
+  #ticket-top-prize{max-width:65%;padding:5px 5px;font-size:clamp(9px,2.7vw,11px)}
+  #ticket-top-prize[data-next="true"]::before{content:"⇢ "}
+}
+
+
+/* Grelhas por emissão: estrelas e números conforme plano de referência. */
+.lucky[data-count="1"]{width:min(90px,26%);align-self:center;grid-template-columns:1fr}
+.lucky[data-count="2"]{width:min(195px,52%);align-self:center;grid-template-columns:repeat(2,minmax(0,1fr))}
+.lucky[data-count="5"]{width:100%;grid-template-columns:repeat(5,minmax(0,1fr))}
+.play[data-count="5"],.play[data-count="10"],.play[data-count="15"],.play[data-count="20"]{
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:5px;
+}
+.play[data-count="5"]{grid-template-rows:1fr;flex:1;max-height:165px;margin:auto 0}
+.play[data-count="10"]{grid-template-rows:repeat(2,minmax(0,1fr));flex:1;max-height:280px;margin:auto 0}
+.play[data-count="15"]{grid-template-rows:repeat(3,minmax(0,1fr));flex:1}
+.play[data-count="20"]{grid-template-rows:repeat(4,minmax(0,1fr));flex:1}
+.play[data-count="16"]{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}
+.play .cell.instant-symbol small{
+  position:relative;z-index:1;font-size:clamp(9px,2.25vw,12px);
+  color:#fff2b5;text-shadow:0 1px 2px #000;
+}
+@media(max-height:650px){
+  .play[data-count="5"]{max-height:105px}
+  .play[data-count="10"]{max-height:165px}
+}
+
+
+/* Bilhetes de referência: grelhas reais 10X (1+5), 20X (2+10),
+   50X (5+15) e 100X (5+20). Os símbolos visuais são originais da simulação. */
+.lucky[data-count="1"]{grid-template-columns:1fr;width:26%;min-width:76px;max-width:96px;align-self:center}
+.lucky[data-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr));width:52%;max-width:195px;align-self:center}
+.lucky[data-count="5"]{grid-template-columns:repeat(5,minmax(0,1fr));width:100%;align-self:stretch}
+.play[data-count="5"]{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:1fr;flex:1;max-height:150px;margin:auto 0}
+.play[data-count="10"]{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));flex:1;max-height:275px;margin:auto 0}
+.play[data-count="15"]{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));flex:1}
+.play[data-count="20"]{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));flex:1}
+body[data-ticket-status="preview"] .preview-cell{
+  border-color:var(--game-highlight,#ffe0a0);
+  background:radial-gradient(circle at 30% 15%,#fff8d44a,transparent 50%),linear-gradient(140deg,#e7c176,#a76d2c 68%,#f6e2a0);
+  box-shadow:inset 0 0 0 2px #fff5bf7a,0 2px 5px #0005;
+  color:#fff4d6;text-shadow:0 1px 2px #78440d,0 0 8px #c78a20;
+}
+body[data-ticket-status="preview"] .preview-cell b{font-size:clamp(27px,7.3vw,43px);line-height:.9}
+body[data-ticket-status="preview"] .preview-cell small{font-size:clamp(8px,2.4vw,11px);color:#5a3217}
+body[data-ticket-status="preview"] .lucky .preview-cell{border-radius:40% 40% 45% 45%;background:radial-gradient(circle at 38% 25%,#fffbe2,#d2a057 65%,#86531d)}
+body[data-ticket-status="started"] .lucky .cell{border-radius:40% 40% 45% 45%}
+body[data-ticket-status="started"] .lucky .cell canvas{border-radius:40% 40% 45% 45%!important}
+.play[data-count="20"] .cell b,.play[data-count="15"] .cell b{font-size:clamp(16px,4.8vw,23px)}
+.play[data-count="20"] .cell small,.play[data-count="15"] .cell small{font-size:clamp(8px,2.18vw,11px)}
+.play[data-count="20"] .cell.instant-symbol b{font-size:clamp(19px,5vw,26px)}
+@media(max-height:680px){
+  .play[data-count="5"]{max-height:95px}
+  .play[data-count="10"]{max-height:175px}
+  .lucky[data-count="1"],.lucky[data-count="2"]{max-height:43px}
+}
+
+
+/* Identificação no canto INFERIOR ESQUERDO do bilhete, fora das casas raspáveis.
+   Número oficial do JOGO + número local da SIMULAÇÃO: não é código de validação. */
+.ticket-identification{
+  z-index:22!important;
+  position:relative;
+  pointer-events:none;
+  flex:none;
+  align-self:stretch;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  align-items:flex-start;
+  min-height:27px;
+  max-width:100%;
+  margin:3px 0 0;
+  padding:3px 7px 2px;
+  border-top:1px solid color-mix(in srgb,var(--game-highlight,#ffdb85) 55%,transparent);
+  text-align:left;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+  overflow:hidden;
+  font-size:clamp(8px,2.1vw,10px);
+  font-weight:850;
+  letter-spacing:.1px;
+  line-height:1.25;
+  color:var(--game-bright,#ffe8b1);
+  text-shadow:0 1px 2px #000c;
+}
+.ticket-identification strong{display:block;font-size:clamp(9px,2.45vw,11px);font-weight:1000;color:var(--game-highlight,#ffdb85)}
+@media(max-height:680px){
+  .ticket-identification{min-height:21px;padding:1px 5px;font-size:8px;line-height:1.1;margin-top:1px}
+  .ticket-identification strong{font-size:9px}
+}
+
+</style>
+
+<link rel="stylesheet" href="./theme.css">
+</head>
+<body data-mode="10">
+<div class="scratch-ambience" aria-hidden="true">
+  <span class="ambience-haze"></span>
+  <span class="ambience-particles"></span>
+  <span class="ambience-trails"></span>
+</div>
+<header><div class="logo" id="logo-mult">10X</div><div class="brand">O DINHEIRO<small>RASPADINHA <span id="header-mode">10X</span></small></div></header>
+<main>
+  <div class="summary"><button id="wallet-open" type="button" class="wallet-trigger" aria-haspopup="dialog" aria-controls="wallet-modal" aria-label="Abrir saldo para depósito ou levantamento"><span class="wallet-caption">SALDO <span class="wallet-arrow">⌄</span></span><strong id="balance">100,00 €</strong></button><button id="sound" type="button" aria-label="Desligar som">🔊 Som ligado</button><button id="scratch-admin-open" class="admin-trigger" type="button" aria-haspopup="dialog" aria-controls="scratch-admin-modal">⚙ ADMIN</button></div>
+  <div class="stake-bar" role="group" aria-label="Escolher modalidade de raspadinha">
+  <button type="button" class="mode-choice selected" data-mode-bet="100" aria-pressed="true"><strong>10X</strong><span>1 €</span></button>
+  <button type="button" class="mode-choice" data-mode-bet="200" aria-pressed="false"><strong>20X</strong><span>2 €</span></button>
+  <button type="button" class="mode-choice" data-mode-bet="500" aria-pressed="false"><strong>50X</strong><span>5 €</span></button>
+  <button type="button" class="mode-choice" data-mode-bet="1000" aria-pressed="false"><strong>100X</strong><span>10 €</span></button>
+</div>
+  <section class="ticket" aria-label="Bilhete de raspadinha">
+    <div class="tickettop"><span id="ticketid">BILHETE Nº 1</span><span id="ticket-top-prize">1 € – 10 €</span></div>
+    <h2 id="lucky-heading">NÚMEROS DA SORTE</h2>
+    <div class="numgrid lucky" id="lucky"></div>
+    <h2>OS TEUS NÚMEROS</h2>
+    <div class="numgrid play" id="play"></div>
+    <div id="ticket-identification" class="ticket-identification" aria-label="Identificação do bilhete">
+      <span id="ticket-identification-game">JOGO N.º 659 · SÉRIE 01</span>
+      <strong id="ticket-identification-number">BILHETE — AGUARDA COMPRA</strong>
+    </div>
+    <div id="scratch-layer" aria-label="Desliza o dedo para raspar as casas" role="group"></div>
+  </section>
+  <div class="actions"><button id="new" type="button">NOVA RASPADINHA · 1 €</button><button id="reveal" type="button">RASPAR TUDO</button></div>
+  <p id="status" role="status" aria-live="polite"></p>
+  <footer>Jogo recreativo. Numeração própria, não emitida pela Santa Casa. Sem pagamentos reais.</footer>
+</main>
+
+<div class="wallet-modal" id="wallet-modal" role="dialog" aria-modal="true" aria-labelledby="wallet-title" aria-hidden="true" hidden>
+  <div class="wallet-shade" id="wallet-shade"></div>
+  <section class="wallet-panel">
+    <button id="wallet-close" type="button" class="wallet-close" aria-label="Fechar janela de saldo">×</button>
+    <div class="wallet-emblem" aria-hidden="true">€</div>
+    <h2 id="wallet-title">A MINHA CARTEIRA</h2>
+    <p class="wallet-kicker">CRÉDITOS DE TESTE</p>
+    <div class="wallet-balance-label">SALDO DISPONÍVEL</div>
+    <div class="wallet-balance" id="wallet-balance">100,00 €</div>
+    <div class="wallet-tabs" role="group" aria-label="Operação de saldo">
+      <button type="button" id="wallet-deposit" class="selected" aria-pressed="true">＋ DEPÓSITO</button>
+      <button type="button" id="wallet-withdraw" aria-pressed="false">− LEVANTAMENTO</button>
+    </div>
+    <label class="wallet-amount-label" for="wallet-amount">VALOR DA OPERAÇÃO</label>
+    <div class="wallet-input-row"><input id="wallet-amount" type="text" inputmode="decimal" enterkeyhint="done" value="10" aria-describedby="wallet-note" autocomplete="off" maxlength="10"><span>€</span></div>
+    <div class="wallet-quick" aria-label="Valores rápidos">
+      <button type="button" data-wallet-value="5">5 €</button>
+      <button type="button" data-wallet-value="10">10 €</button>
+      <button type="button" data-wallet-value="20">20 €</button>
+      <button type="button" data-wallet-value="50">50 €</button>
+    </div>
+    <button id="wallet-confirm" type="button">CONFIRMAR DEPÓSITO</button>
+    <p class="wallet-note" id="wallet-note" role="status" aria-live="polite">Apenas créditos fictícios. Sem dinheiro real.</p>
+  </section>
+</div>
+
+
+<div id="scratch-admin-modal" class="scratch-admin" role="dialog" aria-modal="true" aria-labelledby="scratch-admin-title" aria-hidden="true" hidden>
+  <section id="scratch-admin-panel" class="scratch-admin-panel">
+    <button id="scratch-admin-close" class="scratch-admin-x" type="button" aria-label="Fechar administração">×</button>
+    <h2 id="scratch-admin-title">⚙ Administração</h2>
+    <div id="scratch-admin-login">
+      <p>Consulta os fundos e resultados de cada raspadinha.</p>
+      <form id="scratch-admin-login-form">
+        <label for="scratch-admin-pin">Código de administrador</label>
+        <input id="scratch-admin-pin" type="password" inputmode="numeric" maxlength="5" required autocomplete="off" placeholder="•••••">
+        <button type="submit">ENTRAR</button>
+      </form>
+      <p id="scratch-admin-error" class="scratch-admin-error" role="alert"></p>
+    </div>
+    <div id="scratch-admin-view" hidden>
+      <div class="scratch-admin-total">LUCRO ACUMULADO (VENDAS − PRÉMIOS PAGOS)<strong id="scratch-admin-total">0,00 €</strong></div>
+      <div class="scratch-admin-loss" id="scratch-admin-loss" hidden>PREJUÍZO ACUMULADO <strong id="scratch-admin-loss-amount">0,00 €</strong></div>
+      <div class="scratch-admin-cards" id="scratch-admin-cards"></div>
+      <section class="scratch-fund-settings" aria-labelledby="scratch-fund-title">
+        <h3 id="scratch-fund-title">⚙️ Fundo de prémios ajustável</h3>
+        <p>Escolhe a percentagem das <strong>novas vendas</strong> que fica reservada para prémios em cada raspadinha. Inicial: <strong>60%</strong>. Ajustável entre <strong>10% e 100%</strong>, de 1 em 1%. Os prémios já emitidos e o fundo acumulado mantêm-se intactos.</p>
+        <form id="scratch-fund-form" class="scratch-fund-form">
+          <div class="scratch-fund-inputs">
+            <label for="scratch-fund-10">10X · 1 € <input id="scratch-fund-10" type="number" min="10" max="100" step="1" inputmode="numeric" value="60" required><span>%</span></label>
+            <label for="scratch-fund-20">20X · 2 € <input id="scratch-fund-20" type="number" min="10" max="100" step="1" inputmode="numeric" value="60" required><span>%</span></label>
+            <label for="scratch-fund-50">50X · 5 € <input id="scratch-fund-50" type="number" min="10" max="100" step="1" inputmode="numeric" value="60" required><span>%</span></label>
+            <label for="scratch-fund-100">100X · 10 € <input id="scratch-fund-100" type="number" min="10" max="100" step="1" inputmode="numeric" value="60" required><span>%</span></label>
+          </div>
+          <button type="submit" id="scratch-fund-save">GUARDAR PERCENTAGENS</button>
+        </form>
+        <p id="scratch-fund-note" role="status" aria-live="polite">A configuração é local a este navegador. Não altera resultados de bilhetes já comprados.</p>
+      </section>
+      <section class="scratch-admin-reset-section" aria-labelledby="scratch-reset-title">
+        <h3 id="scratch-reset-title">♻️ Reiniciar contadores e tiragens</h3>
+        <p>Em cada cartão podes iniciar uma nova série, repor a sua tiragem completa e limpar só os contadores dessa raspadinha.</p>
+        <p><strong>REPOSIÇÃO TOTAL:</strong> coloca a zero os quatro cartões, saldo da carteira, vendas, lucro, levantamentos e históricos. Apaga os bilhetes em curso. As próximas quatro tiragens começam do bilhete n.º 00000001.</p>
+        <button type="button" id="scratch-reset-all">REPOR TUDO A ZERO · NOVAS TIRAGENS</button>
+        <p id="scratch-reset-note" aria-live="polite"></p>
+      </section>
+      <section class="scratch-plans-section" aria-labelledby="scratch-plans-heading">
+        <h3 id="scratch-plans-heading">📋 Tabelas oficiais de referência</h3>
+        <p>As quantidades abaixo são da Santa Casa, mas este jogo só emite prémios que o fundo automático (percentagem ajustável por raspadinha) pode pagar. Por isso, as probabilidades e o retorno deste jogo são diferentes dos oficiais.</p>
+        <label for="scratch-plans-mode">Escolhe uma emissão</label>
+        <select id="scratch-plans-mode" aria-label="Emissão da raspadinha">
+          <option value="10">10X · Jogo 659</option>
+          <option value="20">20X · Jogo 667</option>
+          <option value="50">50X · Jogo 669</option>
+          <option value="100">100X · Jogo 677</option>
+        </select>
+        <div id="scratch-plans-summary" class="scratch-plans-summary"></div>
+        <div class="scratch-plans-scroll">
+          <table class="scratch-plans-table">
+            <thead><tr><th>Prémio</th><th>Bilhetes</th><th>1 em</th></tr></thead>
+            <tbody id="scratch-plans-tbody"></tbody>
+          </table>
+        </div>
+        <a id="scratch-plans-source" class="scratch-plans-source" href="https://www.jogossantacasa.pt/web/JogarLotInst/" target="_blank" rel="noopener noreferrer">Ver tabela original da Santa Casa</a>
+        <p class="scratch-plans-notice">Tiragem fechada e independente por modalidade, guardada neste navegador: cada compra retira um bilhete da respetiva emissão, mesmo sem prémio. Os cofres não limitam os prémios. Os símbolos e a composição visual dos bilhetes são ilustrativos, não reproduções dos bilhetes físicos.</p>
+      </section>
+
+      <section class="scratch-commission-section" aria-labelledby="scratch-commission-title">
+        <h3 id="scratch-commission-title">Divisão do lucro — Comerciante e Dono do Jogo</h3>
+        <p><strong>Fundo de prémios:</strong> a percentagem definida para cada raspadinha (60% por defeito) fica protegida automaticamente. Nunca se emite um novo bilhete com prémio superior ao saldo de prémios disponível. Não existe reserva extra de 10% nem carregamento manual de fundo.</p>
+        <p><strong>Lucro contabilístico = vendas − prémios pagos.</strong> Mas só é possível repartir o lucro que sobra depois de proteger o fundo e os prémios já atribuídos. A divisão entre comerciante e dono do jogo é independente da percentagem escolhida para o fundo de prémios.</p>
+        <div id="scratch-profit-summary" class="scratch-profit-summary" aria-live="polite">
+          <div>Vendas <strong id="scratch-profit-sales">0,00 €</strong></div>
+          <div>Prémios pagos <strong id="scratch-profit-paid">0,00 €</strong></div>
+          <div>Por pagar <strong id="scratch-profit-pending">0,00 €</strong></div>
+          <div>Lucro líquido <strong id="scratch-profit-net">0,00 €</strong></div>
+          <div id="scratch-profit-loss-row" hidden>Prejuízo acumulado <strong id="scratch-profit-loss">0,00 €</strong></div>
+          <div>Lucro disponível para divisão <strong id="scratch-profit-distributable">0,00 €</strong></div>
+        </div>
+        <form id="scratch-commission-form" class="scratch-commission-form">
+          <label for="scratch-commission-merchant">Comerciante (%)</label>
+          <input id="scratch-commission-merchant" type="number" min="0" max="100" step="1" value="60" inputmode="numeric">
+          <label for="scratch-commission-technician">Dono do Jogo (%)</label>
+          <input id="scratch-commission-technician" type="number" min="0" max="100" step="1" value="40" inputmode="numeric">
+          <button type="submit" id="scratch-commission-save">GRAVAR 60% / 40%</button>
+        </form>
+        <p id="scratch-commission-note" role="status">As percentagens repartem o lucro disponível; os levantamentos já registados são descontados.</p>
+        <div class="scratch-commission-cards">
+          <div class="scratch-commission-card" id="scratch-commission-merchant-card">
+            <h4>🏪 Comerciante <span id="scratch-commission-merchant-rate">60%</span></h4>
+            <div class="scratch-commission-stat">Quota do lucro <strong id="scratch-commission-merchant-earned">0,00 €</strong></div>
+            <div class="scratch-commission-stat">Já levantado <strong id="scratch-commission-merchant-withdrawn">0,00 €</strong></div>
+            <div class="scratch-commission-available">Disponível para levantar <strong id="scratch-commission-merchant-available">0,00 €</strong></div>
+            <label for="scratch-commission-merchant-amount">Valor a levantar (€)</label>
+            <input id="scratch-commission-merchant-amount" type="text" inputmode="decimal" placeholder="0,00" maxlength="11">
+            <button type="button" id="scratch-commission-merchant-withdraw">LEVANTAR COMERCIANTE</button>
+          </div>
+          <div class="scratch-commission-card" id="scratch-commission-technician-card">
+            <h4>👑 Dono do Jogo <span id="scratch-commission-technician-rate">40%</span></h4>
+            <div class="scratch-commission-stat">Quota do lucro <strong id="scratch-commission-technician-earned">0,00 €</strong></div>
+            <div class="scratch-commission-stat">Já levantado <strong id="scratch-commission-technician-withdrawn">0,00 €</strong></div>
+            <div class="scratch-commission-available">Disponível para levantar <strong id="scratch-commission-technician-available">0,00 €</strong></div>
+            <label for="scratch-commission-technician-amount">Valor a levantar (€)</label>
+            <input id="scratch-commission-technician-amount" type="text" inputmode="decimal" placeholder="0,00" maxlength="11">
+            <button type="button" id="scratch-commission-technician-withdraw">LEVANTAR DONO DO JOGO</button>
+          </div>
+        </div>
+        <p id="scratch-commission-withdraw-note" role="status"></p>
+        <h4>Últimos levantamentos</h4>
+        <div id="scratch-commission-history" class="scratch-commission-history">Ainda não há levantamentos.</div>
+        <p>Os levantamentos são movimentos de créditos de teste, não transferências bancárias. O histórico antigo mantém os valores acumulados antes da mudança da divisão.</p>
+      </section>
+
+      <p>Os prémios são definidos pela tiragem de cada modalidade e não dependem de cofres. Os valores são créditos recreativos locais; a proteção por PIN no navegador não é autenticação segura.</p>
+      <button id="scratch-admin-logout" class="scratch-admin-logout" type="button">SAIR DA ADMINISTRAÇÃO</button>
+    </div>
+  </section>
+</div>
+
+<div id="celebration" class="celebration-overlay" aria-hidden="true" hidden>
+  <div class="celebration-stage">
+    <div class="celebration-fireworks left" id="fireworks-left"></div>
+    <div class="celebration-center">
+      <div class="celebration-brand">RASPADINHA <strong id="celebration-logo-mult">10X</strong></div><div class="celebration-title">PARABÉNS!</div><div class="celebration-subtitle" id="celebration-subtitle">GANHASTE</div>
+      <div class="celebration-amount" id="celebration-amount">0 €</div>
+      <div class="celebration-breakdown" id="celebration-breakdown"></div>
+    </div>
+    <div class="celebration-fireworks right" id="fireworks-right"></div><button id="celebration-close" type="button">CONTINUAR ▶</button>
+  </div>
+</div>
+<audio id="fireworks-audio" preload="auto" src="./Fireworks.mp3"></audio>
+<script src="./santa-plans.js"></script>
+<script>
+"use strict";
+// 4 raspadinhas fixas: 10X/1 €, 20X/2 €, 50X/5 € e 100X/10 €; valores em cêntimos.
+// Lucro bruto do jogo = vendas - prémios pagos; não há reserva fixa nem comissões por venda.
+// Chave antiga mantida para preservar saldos de sessões anteriores.
+const KEY="raspadinha100x_v3_10eur";
+const COUNTERS_EPOCH="new-draw-2026-11-12-v1";
+const DEFAULT_PRIZE_FUND_PERCENT=60; // Taxa inicial, personalizável no ADMIN.
+const MIN_PRIZE_FUND_PERCENT=10;
+const MAX_PRIZE_FUND_PERCENT=100;
+function initPrizeFundRates(saved){
+  if(!saved.prizeFundRates||typeof saved.prizeFundRates!=="object"||
+    Array.isArray(saved.prizeFundRates))saved.prizeFundRates={};
+  for(const mode of CARD_MODES){
+    const key=String(mode.mult);
+    const value=saved.prizeFundRates[key];
+    if(!Number.isInteger(value)||value<MIN_PRIZE_FUND_PERCENT||
+      value>MAX_PRIZE_FUND_PERCENT)
+      saved.prizeFundRates[key]=DEFAULT_PRIZE_FUND_PERCENT;
+  }
+}
+function prizeFundRate(mult){
+  return state.prizeFundRates[String(mult)]??DEFAULT_PRIZE_FUND_PERCENT;
+}
+const CARD_MODES=[
+  {mult:10,bet:100},
+  {mult:20,bet:200},
+  {mult:50,bet:500},
+  {mult:100,bet:1000}
+];
+const BET_LEVELS=CARD_MODES.map(mode=>mode.bet);
+const modeForBet=bet=>CARD_MODES.find(mode=>mode.bet===bet)||CARD_MODES[0];
+const officialPlan=bet=>window.SANTA_PLANS?.[String(modeForBet(bet).mult)]||null;
+const ticketTotalCells=t=>t.lucky.length+t.play.length;
+const ticketMaxAmount=t=>t.officialVersion===1&&officialPlan(ticketBet(t))
+  ?officialPlan(ticketBet(t)).maxPrize*100
+  :ticketBet(t)*maxForTicket(t);
+// Teto por bilhete = preço x multiplicador da modalidade.
+// Bilhetes já comprados mantêm o teto guardado no momento da compra.
+const maxForTicket=ticket=>{
+  if(ticket&&[10,20,50,100].includes(ticket.capMult))return ticket.capMult;
+  return ticket&&[10,20,50,100].includes(ticket.maxMult)?ticket.maxMult:100;
+};
+// Prémios instantâneos e números da sorte; cada modalidade usa apenas valores até ao seu teto.
+const PRIZES=[
+  {mult:2,weight:800},{mult:5,weight:165},{mult:10,weight:115},{mult:20,weight:49},
+  {mult:25,weight:24},{mult:50,weight:10},{mult:100,weight:2}
+];
+const el=id=>document.getElementById(id);
+const eur=c=>(c/100).toLocaleString("pt-PT",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
+const money=c=>(c/100).toLocaleString("pt-PT",{maximumFractionDigits:0})+" €";
+const randomInt=max=>Math.floor(Math.random()*max);
+function shuffle(items){for(let i=items.length-1;i>0;i--){const j=randomInt(i+1);[items[i],items[j]]=[items[j],items[i]]}return items}
+
+function freshOfficialStock(){
+  const stock={};
+  for(const [key,plan] of Object.entries(window.SANTA_PLANS||{})){
+    const left={0:plan.emission-plan.winningTickets};
+    for(const [euros,count] of plan.prizes)left[String(euros)]=count;
+    stock[key]={remaining:left,issued:0,series:1};
+  }
+  return stock;
+}
+function initOfficialStock(saved){
+  if(!saved.officialStock||typeof saved.officialStock!=="object")saved.officialStock={};
+  for(const [key,plan] of Object.entries(window.SANTA_PLANS||{})){
+    const existing=saved.officialStock[key];
+    if(existing&&existing.remaining&&Number.isSafeInteger(existing.issued)&&existing.issued>=0){
+      if(!Number.isSafeInteger(existing.series)||existing.series<1)existing.series=1;
+      continue;
+    }
+    saved.officialStock[key]=freshOfficialStock()[key];
+  }
+}
+function officialStockForPlan(plan){
+  return state.officialStock[String(modeForBet(plan.bet).mult)];
+}
+function officialTicketsLeft(plan){
+  const st=officialStockForPlan(plan);
+  if(!st||!st.remaining)return 0;
+  return Object.values(st.remaining).reduce((sum,count)=>
+    sum+(Number.isSafeInteger(count)&&count>0?count:0),0);
+}
+function pickOfficialPrize(plan,maxPrizeCents){
+  // Primeiro filtra o inventário para NÃO emitir um prémio que ultrapasse
+  // a percentagem acumulada e ainda livre da modalidade. Só depois sorteia.
+  // A filtragem muda as probabilidades e o RTP relativamente às tabelas
+  // da Santa Casa; estas são usadas apenas como limites de stock.
+  const st=officialStockForPlan(plan);
+  if(!st||!st.remaining||!Number.isSafeInteger(maxPrizeCents)||maxPrizeCents<0)return null;
+  const entries=Object.entries(st.remaining)
+    .filter(([euros,count])=>Number.isSafeInteger(count)&&count>0&&
+      Number.isSafeInteger(Number(euros))&&Number(euros)>=0&&
+      Number(euros)*100<=maxPrizeCents);
+  const total=entries.reduce((sum,[,count])=>sum+count,0);
+  if(total<=0)return null; // não cobrar se não existe bilhete comportável
+  let draw=Math.random()*total;
+  let picked=entries[entries.length-1][0];
+  for(const [euros,count] of entries){draw-=count;if(draw<0){picked=euros;break}}
+  st.remaining[picked]--;
+  st.issued++;
+  return Number(picked)*100;
+}
+function makeOfficialWinnings(prizeCents,plan){
+  if(!prizeCents)return [];
+  // A tabela oficial fixa os TOTAIS. A disposição de símbolos abaixo é
+  // ilustrativa, porque o verso não revela os bilhetes individualmente.
+  const totalEuros=prizeCents/100;
+  let parts=[prizeCents];
+  if(totalEuros<=100&&totalEuros>=4&&Math.random()<.38){
+    const option=[2,3,4].filter(n=>totalEuros%n===0&&n<=plan.playCount);
+    if(option.length){const n=option[randomInt(option.length)];parts=Array(n).fill(prizeCents/n)}
+  }
+  return parts.map(amount=>{
+    const multipliers=plan.multipliers.filter(m=>amount%(m*100)===0);
+    const useMultiplier=multipliers.length&&Math.random()<.48;
+    const mult=useMultiplier?multipliers[randomInt(multipliers.length)]:1;
+    return{amount,mult,type:useMultiplier?"instant":"match",baseAmount:amount/mult};
+  });
+}
+function blankPool(){return{available:0,sold:0,stakes:0,funded:0,awarded:0,paid:0,added:0,removed:0}}
+function fundContribution(bet){
+  return Math.floor(bet*prizeFundRate(modeForBet(bet).mult)/100);
+}
+function prizeFundRemaining(pool){
+  // Inclui como gasto o valor TOTAL de todos os bilhetes emitidos, mesmo
+  // que ainda não tenham sido raspados (prémio já reservado).
+  return Math.max(0,pool.funded-pool.awarded);
+}
+function initPools(saved){
+  if(!saved.pools||typeof saved.pools!=="object"||Array.isArray(saved.pools))saved.pools={};
+  const migrateLegacyFund=saved.prizeFundAccountingVersion!==2;
+  for(const mode of CARD_MODES){
+    const key=String(mode.mult),p=saved.pools[key];
+    if(!p||["available","sold","stakes","funded","awarded","paid","added","removed"].some(k=>!Number.isSafeInteger(p[k])||p[k]<0)){
+      saved.pools[key]=blankPool();continue;
+    }
+    if(migrateLegacyFund){
+      // Reconstrói uma única vez o antigo fundo fixo de 60% das vendas.
+      // Nas aberturas seguintes, preserva cada contribuição histórica:
+      // mudar a percentagem afeta APENAS as próximas compras.
+      const historical=Math.floor(p.stakes*DEFAULT_PRIZE_FUND_PERCENT/100);
+      if(!Number.isSafeInteger(historical)){saved.pools[key]=blankPool();continue}
+      p.funded=historical;
+      p.added=0;p.removed=0;
+    }
+    p.available=prizeFundRemaining(p);
+  }
+  saved.prizeFundAccountingVersion=2;
+}
+function modePool(mult){return state.pools[String(mult)]}
+function accountPaidWin(ticket,win){
+  if(ticket.poolVersion!==1)return;
+  modePool(ticket.maxMult).paid+=win.amount;
+  state.profitLedger.paid+=win.amount;
+}
+
+
+function initCommissions(saved){
+  // Mantém os nomes das chaves para compatibilidade com sessões anteriores.
+  // "technician" passa a representar o dono do jogo e "commissionSplit"
+  // passa a ser a percentagem do LUCRO, nunca uma taxa sobre vendas.
+  const share=saved.commissionSplit;
+  const merchant=share&&Number.isInteger(share.merchant)&&share.merchant>=0&&share.merchant<=100?share.merchant:60;
+  saved.commissionSplit={merchant,technician:100-merchant};
+  const withdrawn=saved.commissionWithdrawn;
+  if(!withdrawn||!Number.isSafeInteger(withdrawn.merchant)||!Number.isSafeInteger(withdrawn.technician)||
+     withdrawn.merchant<0||withdrawn.technician<0){
+    saved.commissionWithdrawn={merchant:0,technician:0};
+  }
+  if(!Array.isArray(saved.commissionHistory))saved.commissionHistory=[];
+  saved.commissionHistory=saved.commissionHistory.filter(entry=>entry&&
+    ["merchant","technician"].includes(entry.role)&&Number.isSafeInteger(entry.amount)&&entry.amount>0
+    &&typeof entry.at==="string").slice(-100);
+  // A reserva e comissões calculadas a cada venda deixam de existir.
+  // Valores levantados anteriormente ficam como adiantamentos ao lucro.
+  saved.reserve=0;
+  saved.merchant=0;
+  saved.technician=0;
+}
+function initProfitLedger(saved){
+  const ledger=saved.profitLedger;
+  if(ledger&&["sales","awarded","paid"].every(k=>Number.isSafeInteger(ledger[k])&&ledger[k]>=0)
+    &&ledger.paid<=ledger.awarded)return;
+  const pools=Object.values(saved.pools||{});
+  saved.profitLedger={
+    sales:pools.reduce((sum,p)=>sum+(p?.stakes||0),0),
+    awarded:pools.reduce((sum,p)=>sum+(p?.awarded||0),0),
+    paid:pools.reduce((sum,p)=>sum+(p?.paid||0),0)
+  };
+  // Dados antigos sem repartição por modalidade: não há como reconstruí-los.
+  saved.profitLedger.awarded=Math.max(saved.profitLedger.awarded,saved.profitLedger.paid);
+}
+function profitReport(){
+  const ledger=state.profitLedger;
+  const sales=ledger.sales,awarded=ledger.awarded,paid=ledger.paid;
+  const profit=sales-paid;
+  const netProfit=Math.max(0,profit);
+  const loss=Math.max(0,-profit);
+  const pending=Math.max(0,awarded-paid);
+  // A quota pode ser levantada apenas quando não existem prémios por pagar
+  // que a tornem indisponível, mesmo que o bilhete ainda não esteja raspado.
+  // A percentagem destinada a prémios e ainda livre NÃO é distribuída
+  // pelo comerciante/dono, mesmo enquanto ainda não houve vencedores.
+  const protectedPrizeFunds=Object.values(state.pools||{}).
+    reduce((sum,p)=>sum+prizeFundRemaining(p),0);
+  const distributable=Math.max(0,sales-Math.max(paid,awarded)-protectedPrizeFunds);
+  const merchantShare=Math.floor(distributable*state.commissionSplit.merchant/100);
+  const ownerShare=distributable-merchantShare;
+  const merchantWithdrawn=state.commissionWithdrawn.merchant;
+  const ownerWithdrawn=state.commissionWithdrawn.technician;
+  const overallAvailable=Math.max(0,distributable-merchantWithdrawn-ownerWithdrawn);
+  const merchantAvailable=Math.min(overallAvailable,Math.max(0,merchantShare-merchantWithdrawn));
+  const ownerAvailable=Math.min(overallAvailable,Math.max(0,ownerShare-ownerWithdrawn));
+  return {sales,awarded,paid,pending,profit,netProfit,loss,distributable,
+    protectedPrizeFunds,merchantShare,ownerShare,merchantAvailable,ownerAvailable,overallAvailable};
+}
+
+function initModeTickets(saved){
+  // Uma raspadinha comprada pode ficar em curso enquanto se consulta outra.
+  if(!saved.modeTickets||typeof saved.modeTickets!=="object"||Array.isArray(saved.modeTickets))
+    saved.modeTickets={};
+  if(saved.ticket){
+    if(!BET_LEVELS.includes(saved.ticket.bet))saved.ticket.bet=saved.bet;
+    saved.modeTickets[String(saved.ticket.bet)]=saved.ticket;
+  }
+  for(const bet of BET_LEVELS){
+    const t=saved.modeTickets[String(bet)];
+    if(!t||!Array.isArray(t.lucky)||!Array.isArray(t.play)||
+      !Array.isArray(t.revealed)||!Array.isArray(t.wins)||t.bet!==bet)
+      delete saved.modeTickets[String(bet)];
+  }
+  saved.ticket=saved.modeTickets[String(saved.bet)]||null;
+}
+function initTicketIdentification(saved){
+  for(const bet of BET_LEVELS){
+    const t=saved.modeTickets?.[String(bet)];
+    if(!t||t.officialVersion!==1||Number.isSafeInteger(t.simulatedTicketNumber))continue;
+    const plan=officialPlan(bet);
+    const issued=saved.officialStock?.[String(plan?.game===659?10:plan?.game===667?20:plan?.game===669?50:100)]?.issued;
+    // Só os bilhetes previamente criados por este motor recebem um número retroativo:
+    // o contador já representa o bilhete mais recente desta modalidade.
+    if(t.officialGame===plan?.game&&Number.isSafeInteger(issued)&&issued>0)
+      t.simulatedTicketNumber=issued;
+  }
+}
+function fresh(){
+  const freshState={balance:0,prizeBank:0,reserve:0,technician:0,merchant:0,cards:0,ticket:null,sound:true,bet:100,countersEpoch:COUNTERS_EPOCH};
+  initPrizeFundRates(freshState);initPools(freshState);initCommissions(freshState);initProfitLedger(freshState);initOfficialStock(freshState);initModeTickets(freshState);
+  initTicketIdentification(freshState);
+  return freshState;
+}
+// Preserva os prémios e o progresso dos bilhetes antigos com 20 casas.
+function migrateOldTicket(saved){
+  const t=saved.ticket;
+  if(t?.poolVersion===1)return;
+  if(!t||!Array.isArray(t.play)||![16,20].includes(t.play.length)||!Array.isArray(t.lucky)||t.lucky.length!==5)return;
+  // Bilhetes anteriores às modalidades tinham teto de 100X, independentemente da aposta.
+  if(![10,20,50,100].includes(t.maxMult))t.maxMult=100;
+  if(!Array.isArray(t.revealed))t.revealed=[];
+  const wonOutside=t.play.length===20&&t.prize>0&&Number.isInteger(t.winAt)&&t.winAt>=16&&t.winAt<20;
+  if(wonOutside){
+    const wasRevealed=t.revealed.includes("p"+t.winAt);
+    const candidates=Array.from({length:16},(_,i)=>i);
+    let target=candidates.find(i=>t.revealed.includes("p"+i)===wasRevealed);
+    if(target===undefined)target=15;
+    t.play[target]=t.play[t.winAt];
+    t.winAt=target;
+    if(wasRevealed&&!t.revealed.includes("p"+target))t.revealed.push("p"+target);
+    if(!wasRevealed)t.revealed=t.revealed.filter(k=>k!=="p"+target);
+  }
+  t.play=t.play.slice(0,16);
+  t.revealed=[...new Set(t.revealed.filter(k=>/^l[0-4]$/.test(k)||/^p(?:[0-9]|1[0-5])$/.test(k)))];
+  // Adaptação de bilhetes antigos: preserva o prémio já reservado e evita outro pagamento.
+  if(!Array.isArray(t.wins)){
+    t.wins=t.prize>0&&Number.isInteger(t.winAt)&&t.winAt>=0&&t.winAt<16
+      ?[{pos:t.winAt,amount:t.prize}]:[];
+  }
+  if(!Array.isArray(t.cellPrizes)||t.cellPrizes.length!==16){
+    const bet=BET_LEVELS.includes(t.bet)?t.bet:1000;
+    t.cellPrizes=Array.from({length:16},(_,i)=>{
+      const award=t.wins.find(w=>w.pos===i);
+      return award?award.amount:PRIZES[randomInt(PRIZES.length)].mult*bet;
+    });
+  }
+  // Os bilhetes de versões anteriores já foram pagos integralmente se terminados.
+  // Os novos guardam individualmente cada prémio creditado, impedindo pagamentos repetidos.
+  if(!Array.isArray(t.paidWins))t.paidWins=t.completed?t.wins.map(win=>win.pos):[];
+  if(t.revealed.length===21&&!t.completed){
+    t.completed=true;
+    saved.balance+=t.wins.filter(win=>!t.paidWins.includes(win.pos)).reduce((sum,win)=>sum+win.amount,0);
+    t.paidWins=t.wins.map(win=>win.pos); // sem créditos duplicados ao retomar um bilhete
+  }
+  try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(_){}
+}
+function load(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(KEY));
+    if(saved && ["balance","prizeBank","reserve","technician","merchant","cards"].every(k=>Number.isSafeInteger(saved[k]) && saved[k]>=0)){
+      // Reposição global solicitada: executa UMA VEZ neste navegador.
+      if(saved.countersEpoch!==COUNTERS_EPOCH){
+        const reset=fresh();
+        reset.sound=saved.sound!==false;
+        for(const key of Object.keys(reset.officialStock)){
+          const previous=saved.officialStock?.[key];
+          const oldSeries=Number.isSafeInteger(previous?.series)&&previous.series>0?previous.series:1;
+          reset.officialStock[key].series=oldSeries+1;
+        }
+        try{localStorage.setItem(KEY,JSON.stringify(reset))}catch(_){}
+        return reset;
+      }
+      saved.bet=BET_LEVELS.includes(saved.bet)?saved.bet:100;
+      migrateOldTicket(saved);initPrizeFundRates(saved);initPools(saved);initCommissions(saved);initProfitLedger(saved);
+      initOfficialStock(saved);initModeTickets(saved);initTicketIdentification(saved);
+      return saved;
+    }
+  }catch(_){}
+  return fresh();
+}
+let state=load(),scratchAudio=null,audioContext=null;
+/* Casino Mágico: bilhetes emitidos e pagos no servidor; saldo da conta. */
+function casinoCall(url,data){const x=new XMLHttpRequest();x.open(data?"POST":"GET",url,false);x.setRequestHeader("Content-Type","application/json");x.setRequestHeader("X-Casino","1");x.send(data?JSON.stringify(data):null);let j={};try{j=JSON.parse(x.responseText)}catch(_){}if(x.status!==200)throw Object.assign(new Error(j.error||"Sem ligação ao casino"),{status:x.status});return j}
+function casinoUnpaid(){let u=0;for(const t of Object.values(state.modeTickets||{})){if(!t||!t.uid||!Array.isArray(t.wins))continue;const paid=Array.isArray(t.paidWins)?t.paidWins:[];for(const w of t.wins)if(!paid.includes(w.pos))u+=w.amount}return u}
+let casinoOnline=false;
+function casinoSync(){
+  try{
+    const r=casinoCall("/api/games/raspadinha-100x/state");
+    state.modeTickets=state.modeTickets||{};
+    for(const mode of CARD_MODES){const k=String(mode.bet),srv=r.tickets[k],loc=state.modeTickets[k];
+      if(!srv){if(loc&&loc.uid)delete state.modeTickets[k];continue}
+      if(!loc||loc.uid!==srv.uid)state.modeTickets[k]=srv}
+    for(const k of Object.keys(state.modeTickets))if(!state.modeTickets[k]||!state.modeTickets[k].uid)delete state.modeTickets[k];
+    state.ticket=state.modeTickets[String(state.bet)]||null;
+    state.balance=Math.max(0,r.balance-casinoUnpaid());casinoOnline=true;
+  }catch(e){casinoOnline=false;state.balance=0;setTimeout(()=>status(e.status===401?"Inicia sessão no casino para jogar.":e.message),0)}
+}
+casinoSync();
+let casinoSent=null;setInterval(()=>{if(state.balance!==casinoSent&&window.parent!==window){casinoSent=state.balance;window.parent.postMessage({type:"casino:balance",balance:state.balance},location.origin)}},400);
+function save(){
+  if(state.ticket&&BET_LEVELS.includes(state.ticket.bet))
+    state.modeTickets[String(state.ticket.bet)]=state.ticket;
+  try{localStorage.setItem(KEY,JSON.stringify(state))}catch(_){}
+  if(typeof window.refreshScratchAdmin==="function")window.refreshScratchAdmin();
+}
+function resetScratchMode(mult){
+  const mode=CARD_MODES.find(m=>m.mult===Number(mult));
+  if(!mode||revealAllRunning)return false;
+  const key=String(mode.mult);
+  const previousSeries=state.officialStock?.[key]?.series||1;
+  const stock=freshOfficialStock()[key];
+  stock.series=previousSeries+1;
+  endScratch();stopScratchSound();clearCelebration();
+  const oldTicket=state.modeTickets[String(mode.bet)];
+  if(oldTicket&&!oldTicket.completed&&Array.isArray(oldTicket.wins)){
+    const credited=new Set(oldTicket.paidWins||[]);
+    const outstanding=oldTicket.wins.filter(win=>!credited.has(win.pos))
+      .reduce((sum,win)=>sum+win.amount,0);
+    state.profitLedger.awarded=Math.max(state.profitLedger.paid,
+      state.profitLedger.awarded-outstanding);
+  }
+  state.officialStock[key]=stock;             // nova tiragem, sem bilhetes vendidos
+  state.pools[key]=blankPool();                // apenas contadores locais a zero
+  // O lucro global e os levantamentos anteriores continuam contabilizados
+  // mesmo depois de reiniciar uma das quatro modalidades.
+  delete state.modeTickets[String(mode.bet)]; // elimina bilhete anterior desta modalidade
+  if(state.bet===mode.bet)state.ticket=null;
+  save();render();
+  status("Nova tiragem "+mode.mult+"X · série "+String(stock.series).padStart(2,"0")+
+    ". Contadores a zero. O próximo bilhete será 00000001.");
+  return true;
+}
+function resetScratchAll(){
+  if(revealAllRunning)return false;
+  const previous=state;
+  endScratch();stopScratchSound();clearCelebration();
+  const next=fresh();                           // saldo, comissões e históricos a zero
+  next.sound=previous.sound;
+  // Configurações do jogo não são contadores: preservar as percentagens.
+  next.prizeFundRates={...previous.prizeFundRates};
+  initPrizeFundRates(next);
+  for(const key of Object.keys(next.officialStock))
+    next.officialStock[key].series=(previous.officialStock?.[key]?.series||1)+1;
+  state=next;
+  save();render();
+  status("Reposição total concluída: todas as contas a zero. "+
+    "Quatro tiragens novas. Coloca créditos pela carteira para jogar.");
+  return true;
+}
+window.resetScratchMode=resetScratchMode;
+window.resetScratchAll=resetScratchAll;
+function status(msg){el("status").textContent=msg}
+function paintBalance(){el("balance").textContent=eur(state.balance);el("sound").textContent=state.sound?"🔊 Som ligado":"🔇 Som desligado";el("sound").setAttribute("aria-label",state.sound?"Desligar som":"Ligar som")}
+
+let walletOperation="deposit";
+function walletMessage(message){
+  el("wallet-note").textContent=message;
+}
+function openWallet(){
+  endScratch();
+  el("wallet-modal").hidden=false;
+  el("wallet-modal").setAttribute("aria-hidden","false");
+  el("wallet-balance").textContent=eur(state.balance);
+  el("wallet-amount").value="10";
+  setWalletOperation("deposit");
+  el("wallet-close").focus({preventScroll:true});
+}
+function closeWallet(){
+  el("wallet-modal").hidden=true;
+  el("wallet-modal").setAttribute("aria-hidden","true");
+  el("wallet-open").focus({preventScroll:true});
+}
+function setWalletOperation(op){
+  walletOperation=op;
+  const isDeposit=op==="deposit";
+  el("wallet-deposit").classList.toggle("selected",isDeposit);
+  el("wallet-withdraw").classList.toggle("selected",!isDeposit);
+  el("wallet-deposit").setAttribute("aria-pressed",String(isDeposit));
+  el("wallet-withdraw").setAttribute("aria-pressed",String(!isDeposit));
+  el("wallet-confirm").textContent=isDeposit?"CONFIRMAR DEPÓSITO":"CONFIRMAR LEVANTAMENTO";
+  walletMessage("Operação simulada com créditos fictícios. Sem dinheiro real.");
+}
+function walletAmountCents(){
+  const raw=el("wallet-amount").value.trim().replace(/\s/g,"").replace(",",".");
+  if(!/^\d{1,7}(?:\.\d{1,2})?$/.test(raw))return null;
+  const [euros,cents=""]=raw.split(".");
+  const amount=Number(euros)*100+Number(cents.padEnd(2,"0"));
+  return Number.isSafeInteger(amount)&&amount>=100?amount:null;
+}
+function confirmWallet(){
+  const amount=walletAmountCents();
+  if(amount===null){walletMessage("Introduz um valor válido de pelo menos 1 €.");return;}
+  if(walletOperation==="withdraw"){
+    if(amount>state.balance){walletMessage("Saldo insuficiente para este levantamento.");return;}
+    state.balance-=amount;
+    walletMessage("Levantamento de "+eur(amount)+" realizado em créditos de teste.");
+  }else{
+    if(state.balance+amount>Number.MAX_SAFE_INTEGER){walletMessage("Esse montante excede o limite permitido.");return;}
+    state.balance+=amount;
+    walletMessage("Depósito de "+eur(amount)+" realizado em créditos de teste.");
+  }
+  save();paintBalance();el("wallet-balance").textContent=eur(state.balance);
+  status("Saldo atualizado: "+eur(state.balance)+".");
+  el("wallet-amount").value="10";
+}
+el("wallet-open").addEventListener("click",()=>{(window.top||window).location.href="/conta.html#depositar"});
+el("wallet-close").addEventListener("click",closeWallet);
+el("wallet-shade").addEventListener("click",closeWallet);
+el("wallet-deposit").addEventListener("click",()=>setWalletOperation("deposit"));
+el("wallet-withdraw").addEventListener("click",()=>setWalletOperation("withdraw"));
+el("wallet-confirm").addEventListener("click",confirmWallet);
+document.querySelectorAll("[data-wallet-value]").forEach(button=>{
+  button.addEventListener("click",()=>{el("wallet-amount").value=button.dataset.walletValue;walletMessage("Operação simulada com créditos fictícios. Sem dinheiro real.");});
+});
+el("wallet-amount").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();confirmWallet();}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape" && !el("wallet-modal").hidden)closeWallet();});
+
+function updateTicketTopPrize(){
+  // O canto superior direito segue SEMPRE a modalidade escolhida.
+  // Um bilhete iniciado noutra modalidade continua com os seus próprios pagamentos.
+  const mode=modeForBet(state.bet);
+  const t=state.ticket;
+  const next=Boolean(t&&!t.completed&&ticketBet(t)!==mode.bet);
+  const corner=el("ticket-top-prize");
+  const label=money(mode.bet)+" – "+money(officialPlan(mode.bet)?.maxPrize*100||mode.bet*mode.mult);
+  corner.textContent=label;
+  corner.dataset.next=next?"true":"false";
+  corner.setAttribute("aria-label",
+    "Raspadinha "+mode.mult+"X: custa "+money(mode.bet)+", prémio máximo "+money(officialPlan(mode.bet)?.maxPrize*100||mode.bet*mode.mult)+
+    (next?". Este valor aplica-se ao próximo bilhete.":""));
+  corner.title=next?"Próximo bilhete: "+label:label;
+}
+function paintBet(){
+  const mode=modeForBet(state.bet);
+  document.body.dataset.mode=String(mode.mult);
+  document.title="Raspadinha "+mode.mult+"X — Edição Premium";
+  el("logo-mult").textContent=mode.mult+"X";
+  el("header-mode").textContent=mode.mult+"X";
+  el("celebration-logo-mult").textContent=mode.mult+"X";
+  el("new").textContent="NOVA RASPADINHA "+mode.mult+"X · "+money(mode.bet);
+  updateTicketTopPrize();
+  for(const button of document.querySelectorAll("[data-mode-bet]")){
+    const selected=Number(button.dataset.modeBet)===mode.bet;
+    button.classList.toggle("selected",selected);
+    button.setAttribute("aria-pressed",String(selected));
+  }
+}
+function selectCardMode(bet){
+  if(!BET_LEVELS.includes(bet)||revealAllRunning)return;
+  endScratch();
+  stopScratchSound();
+  if(state.ticket)state.modeTickets[String(state.ticket.bet)]=state.ticket;
+  state.bet=bet;
+  state.ticket=state.modeTickets[String(bet)]||null;
+  save();
+  render();
+  const mode=modeForBet(bet);
+  status(state.ticket
+    ?(state.ticket.completed
+      ?"Raspadinha "+mode.mult+"X concluída. Podes comprar outra."
+      :"Retomada raspadinha "+mode.mult+"X. Continua a raspar as "+ticketTotalCells(state.ticket)+" casas.")
+    :"Raspadinha "+mode.mult+"X: "+officialPlan(bet)?.luckyCount+" números da sorte e "+
+      officialPlan(bet)?.playCount+" casas. Carrega em NOVA RASPADINHA para jogar.");
+}
+function ticketBet(ticket){return BET_LEVELS.includes(ticket.bet)?ticket.bet:1000}
+function weightedPick(options){
+  const total=options.reduce((sum,item)=>sum+item.weight,0);
+  let draw=Math.random()*total;
+  for(const item of options){draw-=item.weight;if(draw<0)return item;}
+  return options[options.length-1];
+}
+// Cada número da sorte encontrado dá um prémio independente.
+// O total nunca excede preço × multiplicador da modalidade nem o cofre.
+function selectWinnings(bank,bet,maxMult){
+  if(bank<2*bet || Math.random()>=0.30)return [];
+  const cap=Math.min(bank,bet*maxMult);
+  const maxMatches=Math.min(5,Math.floor(cap/(2*bet)));
+  const counts=[{n:1,weight:25},{n:2,weight:48},{n:3,weight:19},{n:4,weight:7},{n:5,weight:1}]
+    .filter(item=>item.n<=maxMatches);
+  const count=weightedPick(counts).n;
+  const wins=[];
+  let used=0;
+  for(let i=0;i<count;i++){
+    const remainingMin=(count-i-1)*2*bet;
+    const eligible=PRIZES.filter(item=>item.mult*bet<=cap-used-remainingMin);
+    const amount=weightedPick(eligible).mult*bet;
+    wins.push(amount);
+    used+=amount;
+  }
+  return wins;
+}
+function buy(){
+  if(state.ticket && !state.ticket.completed){status("Raspa ou revela primeiro o bilhete atual.");return}
+  const bet=state.bet;
+  const plan=officialPlan(bet);
+  if(!plan){status("As tabelas oficiais não carregaram. Atualiza a página.");return}
+  if(officialTicketsLeft(plan)===0){
+    status("A tiragem "+modeForBet(bet).mult+"X está esgotada. Escolhe outra raspadinha.");
+    return;
+  }
+  if(state.balance<bet){status("Saldo insuficiente para comprar outro bilhete.");return}
+  let r;
+  try{r=casinoCall("/api/games/raspadinha-100x/buy",{bet});}
+  catch(e){status(e.status===401?"Inicia sessão no casino para jogar.":e.message);return}
+  stopScratchSound();
+  clearCelebration();
+  state.cards++;
+  state.ticket=r.ticket;
+  state.balance=Math.max(0,r.balance-r.ticket.prize-(casinoUnpaid()));
+  save();render();
+  status("Raspadinha "+r.ticket.maxMult+"X · bilhete "+r.ticket.simulatedTicketNumber+
+    " desta tiragem. Raspa os números e símbolos para descobrir o prémio.");
+}
+
+// Raspagem contínua: quantidade de casas variável (1+5, 2+10, 5+15 ou 5+20).
+// Uso de touch events no iPhone, sem depender de pointer capture de uma casa removida.
+const scratchHandlers=new Map();
+let scratchGesture=null;
+function scratchAtPoint(x,y){
+  if(!scratchGesture)return;
+  let canvas=null,handler=null;
+  // Hit-test de coordenadas: elementFromPoint daria a camada de toque, não a película.
+  for(const [candidate,fn] of scratchHandlers){
+    if(!candidate.isConnected){scratchHandlers.delete(candidate);continue}
+    const rect=candidate.getBoundingClientRect();
+    if(x>=rect.left && x<=rect.right && y>=rect.top && y<=rect.bottom){
+      canvas=candidate;handler=fn;break;
+    }
+  }
+  if(!handler){
+    scratchGesture.lastCanvas=null;
+    scratchGesture.lastPoint=null;
+    return;
+  }
+  const previous=scratchGesture.lastCanvas===canvas?scratchGesture.lastPoint:null;
+  handler(x,y,previous);
+  scratchGesture.lastCanvas=canvas.isConnected?canvas:null;
+  scratchGesture.lastPoint=canvas.isConnected?{x,y}:null;
+}
+function beginScratch(id,x,y){
+  if(scratchGesture)return;
+  scratchGesture={id,x,y,lastCanvas:null,lastPoint:null};
+  startScratchSound();
+  scratchAtPoint(x,y);
+}
+function moveScratch(x,y){
+  const g=scratchGesture;if(!g)return;
+  const dx=x-g.x,dy=y-g.y;
+  const steps=Math.max(1,Math.ceil(Math.hypot(dx,dy)/4));
+  for(let i=1;i<=steps;i++)scratchAtPoint(g.x+dx*i/steps,g.y+dy*i/steps);
+  g.x=x;g.y=y;
+}
+function endScratch(){
+  if(!scratchGesture)return;
+  scratchGesture=null;stopScratchSound();
+  if(state.ticket && state.ticket.completed)celebrateWinningTicket();
+}
+const scratchLayer=el("scratch-layer");
+// O alvo original do toque é sempre esta camada, que nunca desaparece.
+scratchLayer.addEventListener("touchstart",e=>{
+  if(e.cancelable)e.preventDefault();
+  if(scratchGesture || !e.changedTouches.length)return;
+  const t=e.changedTouches[0];
+  beginScratch("touch-"+t.identifier,t.clientX,t.clientY);
+},{passive:false});
+scratchLayer.addEventListener("touchmove",e=>{
+  if(e.cancelable)e.preventDefault();
+  if(!scratchGesture || !scratchGesture.id.startsWith("touch-"))return;
+  const id=Number(scratchGesture.id.slice(6));
+  for(const t of e.touches){if(t.identifier===id){moveScratch(t.clientX,t.clientY);break}}
+},{passive:false});
+scratchLayer.addEventListener("touchend",e=>{
+  if(!scratchGesture || !scratchGesture.id.startsWith("touch-"))return;
+  const id=Number(scratchGesture.id.slice(6));
+  for(const t of e.changedTouches){if(t.identifier===id){endScratch();break}}
+},{passive:false});
+scratchLayer.addEventListener("touchcancel",endScratch,{passive:false});
+// Rato/caneta: o mesmo gesto, sem gerar um segundo gesto em dispositivos táteis.
+scratchLayer.addEventListener("pointerdown",e=>{
+  if(e.pointerType==="touch" || (e.pointerType==="mouse" && e.button!==0))return;
+  if(e.cancelable)e.preventDefault();
+  beginScratch("pointer-"+e.pointerId,e.clientX,e.clientY);
+  try{scratchLayer.setPointerCapture(e.pointerId)}catch(_){}
+});
+scratchLayer.addEventListener("pointermove",e=>{
+  if(scratchGesture?.id==="pointer-"+e.pointerId)moveScratch(e.clientX,e.clientY);
+});
+scratchLayer.addEventListener("pointerup",e=>{
+  if(scratchGesture?.id==="pointer-"+e.pointerId)endScratch();
+});
+scratchLayer.addEventListener("pointercancel",e=>{
+  if(scratchGesture?.id==="pointer-"+e.pointerId)endScratch();
+});
+function makeCell(parent,num,label,id,isWinner,alreadyRevealed,valueLabel="",isInstant=false){
+  const cell=document.createElement("div");
+  cell.className="cell"+(isInstant?" instant-symbol":"")+(isWinner?" winning":"")+(isWinner&&alreadyRevealed?" revealed":"");
+  const number=document.createElement("b");number.textContent=isInstant?String(num):String(num).padStart(2,"0");cell.append(number);
+  if(label){const sub=document.createElement("small");sub.textContent=label;cell.append(sub);}
+  if(valueLabel){const amount=document.createElement("span");amount.className="prize-value";amount.textContent=valueLabel;cell.append(amount);}
+  el(parent).append(cell);
+  if(alreadyRevealed)return;
+  const canvas=document.createElement("canvas");
+  cell.append(canvas);
+  const rect=cell.getBoundingClientRect();
+  const scale=Math.min(window.devicePixelRatio||1,2);
+  const w=Math.max(1,Math.round(rect.width*scale)),h=Math.max(1,Math.round(rect.height*scale));
+  canvas.width=w;canvas.height=h;
+  const ctx=canvas.getContext("2d");
+  // Película metalizada dourada, estática durante a raspagem.
+  const foil=ctx.createLinearGradient(0,0,w,h);
+  foil.addColorStop(0,"#fff0ac");foil.addColorStop(.2,"#d4a250");
+  foil.addColorStop(.41,"#f6df8c");foil.addColorStop(.61,"#a96d2b");
+  foil.addColorStop(.8,"#fceab2");foil.addColorStop(1,"#bc873e");
+  ctx.fillStyle=foil;ctx.fillRect(0,0,w,h);
+  ctx.lineWidth=Math.max(1,scale*.7);
+  ctx.strokeStyle="#fff8dd";ctx.globalAlpha=.24;
+  for(let x=-h;x<w+h;x+=Math.max(11,w*.25)){
+    ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+h,h);ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+  ctx.strokeStyle="#8a571e";ctx.lineWidth=Math.max(1,scale);
+  ctx.beginPath();ctx.arc(w/2,h/2,Math.min(w,h)*.40,0,Math.PI*2);ctx.stroke();
+  // A película revela a forma exterior: medalhão da sorte ou estrela dos números.
+  // O símbolo está na camada raspável; os números só aparecem após raspar.
+  const isLuck=parent==="lucky";
+  ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillStyle=isLuck?"#fff6d3":"#ffe7a0";
+  ctx.shadowColor=isLuck?"#edda7b":"#e99f27";
+  ctx.shadowBlur=3*scale;
+  ctx.font="1000 "+Math.max(17,Math.round(Math.min(w,h)*.62))+"px system-ui";
+  ctx.fillText(isLuck?"✦":"★",w/2,h*.46);
+  ctx.shadowBlur=0;
+  ctx.fillStyle="#583a16";
+  ctx.font="1000 "+Math.max(8,Math.round(Math.min(w,h)*.17))+"px system-ui";
+  ctx.fillText("RASPA",w/2,h*.79);
+  let travel=0;
+  function xy(clientX,clientY){
+    const r=canvas.getBoundingClientRect();
+    return{x:(clientX-r.left)/r.width*w,y:(clientY-r.top)/r.height*h};
+  }
+  function clear(from,to){
+    ctx.globalCompositeOperation="destination-out";
+    ctx.strokeStyle="#000";ctx.fillStyle="#000";
+    ctx.lineWidth=Math.max(17,Math.min(w,h)*.47);
+    ctx.lineCap="round";ctx.lineJoin="round";
+    ctx.beginPath();ctx.moveTo(from.x,from.y);ctx.lineTo(to.x,to.y);ctx.stroke();
+    ctx.beginPath();ctx.arc(to.x,to.y,ctx.lineWidth*.5,0,Math.PI*2);ctx.fill();
+  }
+  function reveal(){
+    if(!canvas.isConnected)return;
+    scratchHandlers.delete(canvas);
+    canvas.remove();
+    if(!state.ticket.revealed.includes(id))state.ticket.revealed.push(id);
+    const instant=state.ticket.wins.some(win=>win.type==="instant"&&id==="p"+win.pos);
+    if(!instant)playRevealSound(id.startsWith("l")?"lucky":"play");
+    const prizes=highlightRevealedWinners();
+    if(state.ticket.revealed.length===ticketTotalCells(state.ticket)){finish();celebrateWinningTicket()}
+    else{
+      save();
+      if(prizes.length){
+        const isInstant=prizes.some(win=>win.type==="instant");
+        status((isInstant?"🪙 PRÉMIO INSTANTÂNEO! ":"⭐ NÚMERO DA SORTE! ")+prizes.map(w=>eur(w.amount)).join(" + ")+" · saldo "+eur(state.balance));
+      }else status("Casas raspadas: "+state.ticket.revealed.length+"/"+ticketTotalCells(state.ticket)+". Continua a deslizar o dedo.");
+    }
+  }
+  // Cada célula tem a sua própria película, mas o gesto é partilhado pelo bilhete.
+  // É possível atravessar vários quadrados sem retirar o dedo do ecrã.
+  scratchHandlers.set(canvas,(clientX,clientY,previous)=>{
+    if(!canvas.isConnected)return;
+    const now=xy(clientX,clientY);
+    const from=previous?xy(previous.x,previous.y):now;
+    clear(from,now);
+    if(previous){
+      const distance=Math.hypot(now.x-from.x,now.y-from.y);
+      travel+=distance;updateScratchSound(distance);
+    }
+    // Uma passagem horizontal firme revela a casa; passagens parciais acumulam.
+    if(travel>=Math.max(w*.58,h*.65))reveal();
+  });
+  // O gesto começa na camada fixa do bilhete; não no canvas de uma casa.
+}
+// X é instantâneo: basta revelar o medalhão. Os números normais precisam
+// da respetiva estrela revelada. Paga cada prémio no máximo uma vez.
+function isWinningCellReady(ticket,win){
+  if(!ticket.revealed.includes("p"+win.pos))return false;
+  if(win.type==="instant")return true;
+  const index=ticket.lucky.indexOf(ticket.play[win.pos]);
+  return index>=0&&ticket.revealed.includes("l"+index);
+}
+function highlightRevealedWinners(animate=true){
+  const t=state.ticket;
+  if(!t||!Array.isArray(t.wins))return [];
+  if(!Array.isArray(t.paidWins))t.paidWins=t.completed?t.wins.map(win=>win.pos):[];
+  const newlyPaid=[];
+  for(const win of t.wins){
+    if(!isWinningCellReady(t,win))continue;
+    const cell=el("play").children[win.pos];
+    if(cell)cell.classList.add("winning","revealed");
+    if(t.paidWins.includes(win.pos))continue;
+    t.paidWins.push(win.pos);
+    state.balance+=win.amount;
+    accountPaidWin(t,win);
+    if(animate)flashWinningCell(cell);
+    newlyPaid.push(win);
+  }
+  if(newlyPaid.length){
+    save();paintBalance();
+    if(animate)playCoinsShower();
+  }
+  return newlyPaid;
+}
+function flashWinningCell(cell){
+  if(!cell)return;
+  cell.classList.add("revealed");
+  cell.classList.remove("flash-win","win-pop");
+  void cell.offsetWidth;
+  cell.classList.add("flash-win","win-pop");
+}
+
+function appendPreviewCell(parent){
+  const cell=document.createElement("div");
+  cell.className="cell preview-cell";
+  cell.setAttribute("aria-hidden","true");
+  const motif=document.createElement("b");
+  motif.textContent=parent==="lucky"?"✦":"★";
+  const label=document.createElement("small");
+  label.textContent=parent==="lucky"?"SORTE":"RASPA";
+  cell.append(motif,label);
+  el(parent).append(cell);
+}
+
+function renderTicketIdentification(ticket){
+  const mode=modeForBet(ticket?.bet||state.bet);
+  const plan=officialPlan(mode.bet);
+  const officialGameNumber=Number.isSafeInteger(plan?.game)?plan.game:"—";
+  const storedSeries=ticket?.ticketSeries||state.officialStock?.[String(mode.mult)]?.series||1;
+  el("ticket-identification-game").textContent="JOGO N.º "+officialGameNumber+
+    " · SÉRIE "+String(storedSeries).padStart(2,"0");
+  const number=el("ticket-identification-number");
+  if(!ticket){
+    number.textContent="BILHETE · AGUARDA COMPRA";
+    return;
+  }
+  // A numeração é local e sequencial por jogo: não é um identificador
+  // emitido nem validado pela Santa Casa e não pode servir para resgate.
+  const local=Number.isSafeInteger(ticket.simulatedTicketNumber)&&ticket.simulatedTicketNumber>0
+    ?String(ticket.simulatedTicketNumber).padStart(8,"0")
+    :null;
+  number.textContent=local?"BILHETE N.º "+local
+    :"BILHETE ANTERIOR N.º "+String(ticket.id||0).padStart(8,"0");
+}
+function render(){
+  paintBalance();paintBet();
+  scratchHandlers.clear();
+  el("lucky").replaceChildren();el("play").replaceChildren();
+  const ticket=state.ticket;
+  // Os bilhetes oficiais de 2026 têm duas variantes cromáticas por jogo.
+  // Cada novo bilhete alterna as duas cores; ao reabrir mantém a escolhida.
+  document.body.dataset.ticketColor=ticket?.colorVariant||
+    (ticket?.simulatedTicketNumber&&ticket.simulatedTicketNumber%2===0?"b":"a");
+  const layoutLucky=ticket?.lucky.length||officialPlan(state.bet)?.luckyCount||5;
+  el("lucky-heading").textContent=layoutLucky===1?"NÚMERO DA SORTE":"NÚMEROS DA SORTE";
+  const layoutPlay=ticket?.play.length||officialPlan(state.bet)?.playCount||16;
+  el("lucky").dataset.count=String(layoutLucky);
+  el("play").dataset.count=String(layoutPlay);
+  document.body.dataset.ticketMode=String(modeForBet(ticket?.bet||state.bet).mult);
+  document.body.dataset.ticketStatus=ticket?"started":"preview";
+  renderTicketIdentification(ticket);
+  if(!ticket){
+    el("ticketid").textContent="PRONTO A JOGAR";
+    for(let i=0;i<layoutLucky;i++)appendPreviewCell("lucky");
+    for(let i=0;i<layoutPlay;i++)appendPreviewCell("play");
+    updateTicketTopPrize();
+    return;
+  }
+  el("ticketid").textContent="RASPADINHA "+modeForBet(ticket.bet).mult+"X";
+  updateTicketTopPrize();
+  for(let i=0;i<ticket.lucky.length;i++)makeCell("lucky",ticket.lucky[i],"","l"+i,false,ticket.revealed.includes("l"+i));
+  for(let i=0;i<ticket.play.length;i++){
+    const revealed=ticket.revealed.includes("p"+i);
+    const win=ticket.wins.find(item=>item.pos===i);
+    const instant=win?.type==="instant";
+    const matched=win&&isWinningCellReady(ticket,win);
+    const amount=ticket.cellPrizes[i];
+    if(instant){
+      // Na casa instantânea não surge número: só o multiplicador permitido pela modalidade.
+      makeCell("play",win.mult+"×",ticket.officialVersion===1?money(win.baseAmount):"","p"+i,matched,revealed,"",true);
+    }else{
+      // Nas outras casas mantém o número e o respetivo valor da aposta.
+      makeCell("play",ticket.play[i],money(amount),"p"+i,matched,revealed);
+    }
+  }
+  highlightRevealedWinners(false); // retoma sessões sem pagar valores repetidos
+  if(ticket.completed)status(ticket.prize?"Ganhaste "+ticket.wins.length+" prémio(s)! Total: "+eur(ticket.prize):"Bilhete sem prémio. Tenta novamente!");
+}
+function finish(){
+  const ticket=state.ticket;
+  if(!ticket || ticket.completed)return;
+  if(!Array.isArray(ticket.paidWins))ticket.paidWins=[];
+  // Redundância de segurança: finaliza apenas prémios ainda não pagos.
+  for(const win of ticket.wins){
+    if(ticket.paidWins.includes(win.pos))continue;
+    ticket.paidWins.push(win.pos);
+    state.balance+=win.amount;
+    accountPaidWin(ticket,win);
+  }
+  ticket.completed=true;
+  save();paintBalance();
+  status(ticket.prize?"🎉 "+ticket.wins.length+" prémio(s)! TOTAL: "+eur(ticket.prize)+"!":"Bilhete sem prémio. Boa sorte no próximo!");
+}
+let revealAllRunning=false;
+const pauseReveal=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function revealCellInPlace(group,index){
+  const ticket=state.ticket;
+  const id=(group==="play"?"p":"l")+index;
+  const cell=el(group).children[index];
+  if(!cell||ticket.revealed.includes(id))return false;
+  const foil=cell.querySelector("canvas");
+  if(foil){scratchHandlers.delete(foil);foil.remove();}
+  ticket.revealed.push(id);
+  cell.classList.add("revealed");
+  const instant=group==="play"&&ticket.wins.some(win=>win.type==="instant"&&win.pos===index);
+  if(!instant)playRevealSound(group);
+  save();
+  return true;
+}
+async function revealAll(){
+  if(revealAllRunning||!state.ticket||state.ticket.completed)return;
+  revealAllRunning=true;
+  endScratch();
+  stopScratchSound();
+  ensureAudio(); // desbloqueia o som no gesto real do botão, necessário em iPhone
+  const ticket=state.ticket;
+  const button=el("reveal");
+  const layer=el("scratch-layer");
+  button.disabled=true;
+  button.textContent="A REVELAR...";
+  layer.style.pointerEvents="none";
+  layer.setAttribute("aria-busy","true");
+  try{
+    // 1. As casas de jogo, da esquerda para a direita e linha a linha.
+    for(let i=0;i<ticket.play.length;i++){
+      if(state.ticket!==ticket)break;
+      const revealedNow=revealCellInPlace("play",i);
+      if(!revealedNow)continue;
+      const matches=highlightRevealedWinners();
+      if(matches.length){
+        status((matches.some(w=>w.type==="instant")?"🪙 PRÉMIO INSTANTÂNEO! ":"⭐ NÚMERO DA SORTE! ")+matches.map(w=>eur(w.amount)).join(" + ")+" · saldo "+eur(state.balance));
+      }else status("A revelar os teus números: "+(i+1)+"/"+ticket.play.length);
+      await pauseReveal(matches.length?850:145);
+    }
+    // 2. Só depois as estrelas douradas da sorte da modalidade.
+    for(let i=0;i<ticket.lucky.length;i++){
+      if(state.ticket!==ticket)break;
+      const revealedNow=revealCellInPlace("lucky",i);
+      if(!revealedNow)continue;
+      const matches=highlightRevealedWinners();
+      if(matches.length){
+        status("⭐ "+matches.length+" prémio(s) da sorte: "+matches.map(w=>eur(w.amount)).join(" + ")+" · saldo "+eur(state.balance));
+        await pauseReveal(1050); // mantém o pulsar e a chuva de moedas visíveis
+      }else{
+        status("Números da sorte: "+(i+1)+"/"+ticket.lucky.length);
+        await pauseReveal(480);
+      }
+    }
+    if(state.ticket===ticket&&ticket.revealed.length===ticketTotalCells(ticket)){
+      finish(); // soma os prémios e credita o saldo uma única vez
+      await pauseReveal(380);
+      celebrateWinningTicket();
+    }
+  }finally{
+    revealAllRunning=false;
+    button.disabled=false;
+    button.textContent="RASPAR TUDO";
+    layer.style.pointerEvents="";
+    layer.removeAttribute("aria-busy");
+  }
+}
+
+let celebrationTimeouts=[];
+function playFireworksRecording(){if(!state.sound)return;const a=el("fireworks-audio");if(!a)return;try{a.pause();a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{});}catch(_){}}
+function stopFireworksRecording(){const a=el("fireworks-audio");if(a){a.pause();try{a.currentTime=0}catch(_){}}}
+function fireworkSound(){const ac=ensureAudio();if(!ac)return;const now=ac.currentTime;const buffer=ac.createBuffer(1,Math.floor(ac.sampleRate*.65),ac.sampleRate);const d=buffer.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/d.length*6);const src=ac.createBufferSource(),filter=ac.createBiquadFilter(),gain=ac.createGain();src.buffer=buffer;filter.type="lowpass";filter.frequency.setValueAtTime(1700,now);filter.frequency.exponentialRampToValueAtTime(160,now+.55);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.27,now+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+.63);src.connect(filter);filter.connect(gain);gain.connect(ac.destination);src.start(now);src.stop(now+.65);}
+el("celebration-close").addEventListener("click",clearCelebration);
+function clearCelebration(){
+  for(const timer of celebrationTimeouts)clearTimeout(timer);
+  celebrationTimeouts=[];
+  stopFireworksRecording();
+  const overlay=el("celebration");
+  if(overlay){overlay.hidden=true;overlay.setAttribute("aria-hidden","true")}
+  el("fireworks-left").replaceChildren();
+  el("fireworks-right").replaceChildren();
+}
+function launchFirework(container){
+  const burst=document.createElement("div");
+  burst.className="firework-core";
+  container.append(burst);
+  const spawned=[burst];
+  const count=24;
+  for(let i=0;i<count;i++){
+    const angle=(2*Math.PI*i/count)+(Math.random()-.5)*.16;
+    const radius=46+Math.random()*48;
+    const particle=document.createElement("i");
+    particle.className="firework-spark"+(i%2?" red":"");
+    particle.style.setProperty("--x",(Math.cos(angle)*radius).toFixed(2)+"px");
+    particle.style.setProperty("--y",(Math.sin(angle)*radius).toFixed(2)+"px");
+    particle.style.animationDelay=(Math.random()*85)+"ms";
+    container.append(particle);
+    spawned.push(particle);
+  }
+  celebrationTimeouts.push(setTimeout(()=>{for(const piece of spawned)piece.remove()},1170));
+}
+function showCelebration(prizeCents){
+  if(!Number.isFinite(prizeCents)||prizeCents<=0)return;
+  clearCelebration();
+  const overlay=el("celebration");
+  el("celebration-logo-mult").textContent=maxForTicket(state.ticket)+"X";
+  const wins=state.ticket?.wins||[];
+  el("celebration-subtitle").textContent=wins.length===1?"GANHASTE 1 PRÉMIO":"GANHASTE "+wins.length+" PRÉMIOS";
+  el("celebration-breakdown").textContent=wins.length>1?wins.map(w=>money(w.amount)).join(" + "):"";
+  el("celebration-amount").textContent=eur(prizeCents);
+  overlay.hidden=false;
+  overlay.setAttribute("aria-hidden","false");
+  playFireworksRecording();
+  // Quatro lançamentos sincronizados à esquerda e à direita do valor.
+  for(let i=0;i<4;i++){
+    celebrationTimeouts.push(setTimeout(()=>{
+      launchFirework(el("fireworks-left"));
+      launchFirework(el("fireworks-right"));
+      // As explosões utilizam a gravação Fireworks.mp3.
+    },i*850+130));
+  }
+  // A celebração permanece visível até o jogador tocar em Continuar.
+}
+function celebrateWinningTicket(){
+  const t=state.ticket;
+  if(!t||t.prize<=0||t.celebrated)return;
+  t.celebrated=true; // impede celebrar novamente no mesmo bilhete
+  save();
+  showCelebration(t.prize);
+}
+
+function ensureAudio(){
+  if(!state.sound)return null;
+  try{
+    if(!audioContext)audioContext=new(window.AudioContext||window.webkitAudioContext)();
+    if(audioContext.state==="suspended")audioContext.resume();
+    return audioContext;
+  }catch(_){return null}
+}
+// Novos efeitos próprios: "pliiim" suave nas estrelas e moedas a cair nos números.
+// O compressor controla os picos quando vários prémios surgem de seguida.
+let effectMix=null,coinNoise=null;
+function effectBus(ac){
+  if(effectMix?.context===ac)return effectMix.input;
+  const limiter=ac.createDynamicsCompressor();
+  limiter.threshold.value=-17;
+  limiter.knee.value=12;
+  limiter.ratio.value=5;
+  limiter.attack.value=.004;
+  limiter.release.value=.19;
+  const output=ac.createGain();
+  output.gain.value=.78;
+  limiter.connect(output);
+  output.connect(ac.destination);
+  effectMix={context:ac,input:limiter};
+  return limiter;
+}
+function coinNoiseSample(ac){
+  if(coinNoise?.context===ac)return coinNoise.buffer;
+  const length=Math.floor(ac.sampleRate*.065);
+  const buffer=ac.createBuffer(1,length,ac.sampleRate);
+  const d=buffer.getChannelData(0);
+  for(let i=0;i<length;i++){
+    const decay=Math.pow(1-i/length,2.3);
+    d[i]=(Math.random()*2-1)*decay;
+  }
+  coinNoise={context:ac,buffer};
+  return buffer;
+}
+// Um impacto metálico curto, com timbre variável e um pequeno ruído de colisão.
+function coinClink(ac,when,level){
+  const bus=effectBus(ac);
+  const variation=.83+Math.random()*.36;
+  const pitches=[570,940,1430];
+  for(let i=0;i<pitches.length;i++){
+    const o=ac.createOscillator();
+    const g=ac.createGain();
+    o.type="sine";
+    const hz=pitches[i]*variation;
+    o.frequency.setValueAtTime(hz,when);
+    o.frequency.exponentialRampToValueAtTime(hz*(.94+Math.random()*.04),when+.13);
+    g.gain.setValueAtTime(.0001,when);
+    g.gain.exponentialRampToValueAtTime(level*[.60,.32,.12][i],when+.004);
+    g.gain.exponentialRampToValueAtTime(.0001,when+.15+i*.028);
+    o.connect(g);g.connect(bus);
+    o.start(when);o.stop(when+.23);
+  }
+  const impact=ac.createBufferSource();
+  const filter=ac.createBiquadFilter();
+  const g=ac.createGain();
+  impact.buffer=coinNoiseSample(ac);
+  filter.type="bandpass";
+  filter.frequency.value=1700+Math.random()*650;
+  filter.Q.value=.52;
+  g.gain.setValueAtTime(level*.34,when);
+  g.gain.exponentialRampToValueAtTime(.0001,when+.055);
+  impact.connect(filter);filter.connect(g);g.connect(bus);
+  impact.start(when);impact.stop(when+.065);
+}
+function playCoinDrop(){
+  const ac=ensureAudio();if(!ac)return;
+  const t=ac.currentTime+.012;
+  coinClink(ac,t,.13);
+  coinClink(ac,t+.082,.077);
+}
+// Pliiim longo e macio, com duas notas de sino e cauda suave.
+function playStarChime(){
+  const ac=ensureAudio();if(!ac)return;
+  const bus=effectBus(ac);
+  const t=ac.currentTime+.012;
+  for(const [offset,freq,level] of [[0,740,.105],[.075,988,.073]]){
+    for(const [harmonic,mult] of [[1,1],[2,.14]]){
+      const osc=ac.createOscillator(),gain=ac.createGain();
+      osc.type="sine";
+      osc.frequency.setValueAtTime(freq*harmonic,t+offset);
+      osc.frequency.exponentialRampToValueAtTime(freq*harmonic*.985,t+offset+.57);
+      gain.gain.setValueAtTime(.0001,t+offset);
+      gain.gain.exponentialRampToValueAtTime(level*mult,t+offset+.015);
+      gain.gain.exponentialRampToValueAtTime(.0001,t+offset+.62);
+      osc.connect(gain);gain.connect(bus);
+      osc.start(t+offset);osc.stop(t+offset+.64);
+    }
+  }
+}
+function playRevealSound(group){
+  if(group==="lucky")playStarChime();
+  else playCoinDrop();
+}
+// Chuva de moedas bem mais cheia num prémio, sem o antigo som estridente.
+function playCoinsShower(){
+  const ac=ensureAudio();if(!ac)return;
+  const t=ac.currentTime+.11;
+  for(let i=0;i<14;i++){
+    coinClink(ac,t+i*.054+Math.random()*.018,.105);
+  }
+}
+function startScratchSound(){
+  stopScratchSound();
+  const ac=ensureAudio();
+  if(!ac)return;
+  // Som gerado localmente: ruído filtrado, semelhante ao atrito da moeda no cartão.
+  const length=Math.floor(ac.sampleRate*.24),buffer=ac.createBuffer(1,length,ac.sampleRate);
+  const data=buffer.getChannelData(0);
+  let previous=0;
+  for(let i=0;i<length;i++){const noise=(Math.random()*2-1);previous=.52*previous+.48*noise;data[i]=previous}
+  const source=ac.createBufferSource(),filter=ac.createBiquadFilter(),gain=ac.createGain();
+  source.buffer=buffer;source.loop=true;
+  filter.type="bandpass";filter.frequency.value=1050;filter.Q.value=.43;
+  gain.gain.value=.0001;
+  source.connect(filter);filter.connect(gain);gain.connect(ac.destination);
+  source.start();
+  gain.gain.setTargetAtTime(.032,ac.currentTime,.028);
+  scratchAudio={source,filter,gain,ac};
+}
+function updateScratchSound(step){
+  if(!scratchAudio)return;
+  const a=scratchAudio;
+  a.filter.frequency.setTargetAtTime(900+Math.random()*800,a.ac.currentTime,.035);
+  a.gain.gain.setTargetAtTime(Math.min(.065,.025+step/900),a.ac.currentTime,.035);
+}
+function stopScratchSound(){
+  if(!scratchAudio)return;
+  const a=scratchAudio;scratchAudio=null;
+  a.gain.gain.setTargetAtTime(.0001,a.ac.currentTime,.015);
+  try{a.source.stop(a.ac.currentTime+.09)}catch(_){}
+}
+el("new").addEventListener("click",buy);
+document.querySelectorAll("[data-mode-bet]").forEach(button=>button.addEventListener("click",()=>selectCardMode(Number(button.dataset.modeBet))));
+el("reveal").addEventListener("click",revealAll);
+el("sound").addEventListener("click",()=>{state.sound=!state.sound;stopScratchSound();save();paintBalance()});
+["contextmenu","selectstart","dragstart","copy","cut"].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));
+document.addEventListener("touchmove",e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+document.addEventListener("gesturestart",e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+window.addEventListener("blur",endScratch);
+if(state.ticket){
+  render();
+  status(state.ticket.completed?(state.ticket.prize?"Ganhaste "+eur(state.ticket.prize)+"!":"Bilhete sem prémio."):"Continua a raspar o teu bilhete.");
+}else{
+  render();
+  status(state.balance===0
+    ?"Nova tiragem: contadores a zero. Abre a CARTEIRA para colocar créditos e jogar."
+    :"Escolhe uma raspadinha e carrega em NOVA RASPADINHA.");
+}
+</script>
+
+</body>
+</html>

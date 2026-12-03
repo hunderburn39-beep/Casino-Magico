@@ -13,5 +13,5 @@ export const GAMES = [
   { id: 'pantanal', name: 'Pantanal', theme: 'Natureza · linhas', mode: 'demo', url: `${JM}/Pantanal/`, art: '🐊', color: '#2f9e44' },
   { id: 'halloween', name: 'Halloween', theme: 'Assombrado · bónus', mode: 'wallet', url: '/games/halloween/', art: '🎃', color: '#e8590c' },
   { id: 'jardim-magico', name: 'Jardim Mágico', theme: 'Cascatas · cofre', mode: 'demo', url: `${JM}/jardim-phaser/`, art: '🍄', color: '#7048e8' },
-  { id: 'raspadinha-100x', name: 'Raspadinha 100X', theme: 'Raspadinha', mode: 'demo', url: `${JM}/Raspadinha-100X/index3.html`, art: '🎟️', color: '#0c8599' },
+  { id: 'raspadinha-100x', name: 'Raspadinha 100X', theme: 'Raspadinha', mode: 'wallet', url: '/games/raspadinha-100x/', art: '🎟️', color: '#0c8599' },
 ];
