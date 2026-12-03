@@ -20,11 +20,12 @@ function fakeNeon() {
   return { server, seen, get row() { return row; } };
 }
 
-test('a base sobrevive a um reinício através do Neon', async () => {
+for (const kind of ['neon', 'postgres']) test(`a base sobrevive a um reinício (${kind})`, { skip: kind === 'postgres' && !process.env.PG_TEST_URL && 'defina PG_TEST_URL' }, async () => {
   const neon = fakeNeon();
   await new Promise(r => neon.server.listen(0, r));
-  const endpoint = `http://127.0.0.1:${neon.server.address().port}/sql`;
-  const url = 'postgres://u:p@ep-teste.neon.tech/neondb';
+  const endpoint = kind === 'neon' ? `http://127.0.0.1:${neon.server.address().port}/sql` : undefined;
+  const url = kind === 'neon' ? 'postgres://u:p@ep-teste.neon.tech/neondb' : process.env.PG_TEST_URL;
+  if (kind === 'postgres') { const { pgQuery } = await import('../server/pg.mjs'); await pgQuery(url, 'DROP TABLE IF EXISTS casino_snapshot'); }
   const file = '/tmp/casino-persist-test.db';
   rmSync(file, { force: true });
   try {
@@ -40,8 +41,7 @@ test('a base sobrevive a um reinício através do Neon', async () => {
     await post('/api/deposit', { amount: 4200, method: 'mbway' }, cookie);
     await new Promise(r => setTimeout(r, 150));
     await p1.flush();
-    assert.ok(neon.row, 'cópia enviada');
-    assert.equal(neon.seen[0].conn, url);
+    if (kind === 'neon') { assert.ok(neon.row, 'cópia enviada'); assert.equal(neon.seen[0].conn, url); }
     p1.stop(); a1.server.closeAllConnections(); a1.server.close(); a1.db.close();
     // Disco apagado (como no Render grátis) e novo arranque
     rmSync(file, { force: true }); rmSync(file + '-wal', { force: true }); rmSync(file + '-shm', { force: true });
@@ -55,7 +55,7 @@ test('a base sobrevive a um reinício através do Neon', async () => {
     assert.equal(login.status, 200);
     assert.equal(j.user.balance, 4200);
     const st = await (await fetch(base2 + '/api/status')).json();
-    assert.equal(st.persistence, 'neon');
+    assert.equal(st.persistence, kind);
     p2.stop(); a2.server.closeAllConnections(); a2.server.close(); a2.db.close();
   } finally { neon.server.closeAllConnections(); neon.server.close(); rmSync(file, { force: true }); }
 });

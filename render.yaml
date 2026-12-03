@@ -3,6 +3,7 @@ services:
     name: casino-magico
     runtime: node
     plan: free
+    region: oregon
     buildCommand: "true"
     startCommand: node server/server.mjs
     healthCheckPath: /api/games
@@ -15,5 +16,15 @@ services:
         value: /tmp/casino.db
       - key: CASINO_ADMIN_EMAIL
         sync: false
-      - key: DATABASE_URL   # ligação do Neon (Postgres); guarda contas e saldos
-        sync: false
+      - key: DATABASE_URL          # guarda contas e saldos no Postgres do Render
+        fromDatabase:
+          name: casino-magico-db
+          property: connectionString
+
+databases:
+  - name: casino-magico-db
+    plan: free
+    region: oregon
+    postgresMajorVersion: "16"
+    databaseName: casino_magico_db
+    user: casino_magico_db_user

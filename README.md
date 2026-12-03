@@ -19,7 +19,7 @@ A conta registada com o email de `CASINO_ADMIN_EMAIL` fica com acesso a `/admin.
 | `CASINO_DB` | Ficheiro SQLite | `data/casino.db` |
 | `CASINO_ADMIN_EMAIL` | Email do administrador | — |
 | `NODE_ENV=production` | Cookie só por HTTPS | — |
-| `DATABASE_URL` | Ligação Postgres do **Neon**: guarda uma cópia da base e repõe-na no arranque (contas e saldos sobrevivem a reinícios e deploys) | — (só disco local) |
+| `DATABASE_URL` | Ligação Postgres (Render Postgres ou Neon): guarda uma cópia da base e repõe-na no arranque, para contas e saldos sobreviverem a reinícios e deploys. No Render é preenchida pelo `render.yaml` a partir de `casino-magico-db`. | — (só disco local) |
 
 Testes: `npm test` (contas, carteira, idempotência das rondas, corridas no saldo, limites, RTP).
 
