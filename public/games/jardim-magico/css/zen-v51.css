@@ -1,0 +1,194 @@
+/* Floating multiplier information, with space returned to the reels and RODAR. */
+.machine .frame-region>.multiplier{
+ position:absolute;z-index:9;left:50%;top:8%;transform:translateX(-50%);
+ width:76%;max-width:460px;height:auto;min-height:0;margin:0;
+ padding:5px 12px;display:grid;grid-template-columns:1fr auto;align-items:center;
+ gap:12px;border:0;border-radius:13px;pointer-events:none;
+ background:linear-gradient(90deg,#20102bd9,#371143ed 50%,#20102bd9);
+ box-shadow:0 2px 12px #10071980;
+ animation:drop-hud-in .2s ease-out;
+}
+.machine #dropHud[hidden]{display:none!important}
+.machine #dropHud .multi-drop{min-width:0}
+.machine #dropHud .multi-drop small,.machine #dropHud .multi-final small{
+ font:700 clamp(9px,2.4vw,15px)/1.1 system-ui,sans-serif;color:#fff0c9;
+}
+.machine #dropHud .multi-drop output{font-size:clamp(21px,5.6vw,38px)}
+.machine #dropHud #multiTotal{font-size:clamp(24px,6.2vw,42px)}
+.machine .frame-region:has(.free-hud:not([hidden]))>#dropHud{top:45px}
+@keyframes drop-hud-in{from{opacity:0;translate:0 4px}to{opacity:1;translate:0 0}}
+.machine .controls{grid-template-columns:1fr 1.48fr 1fr;gap:6px;padding-inline:5px}
+.machine #spinBtn{width:min(37vw,17dvh);height:auto;aspect-ratio:1;max-height:100%}
+.machine #spinBtn .spin-arrow{font-size:clamp(34px,10vw,90px)}
+.machine #spinBtn>b{font-size:clamp(13px,3.4vw,29px)}
+.machine #musicBtn[aria-pressed="true"]{border-color:#f3e4a2;background:radial-gradient(circle at 35% 20%,#9cbe6b,#38614c 65%,#24392f)}
+@media(orientation:portrait){
+ .machine{grid-template-rows:minmax(0,20fr) minmax(0,6fr) minmax(0,36fr) minmax(0,3.5fr) minmax(0,13.5fr) minmax(0,18fr) minmax(0,3fr)}
+ .machine .frame-region{grid-row:3}
+ .machine .result-text{grid-row:4}
+ .machine .dashboard{grid-row:5}
+ .machine .controls{grid-row:6}
+ .machine footer{grid-row:7}
+}
+@media(orientation:portrait) and (max-height:640px){
+ .machine{grid-template-rows:minmax(0,16fr) minmax(0,6.8fr) minmax(0,35.5fr) minmax(0,4fr) minmax(0,16fr) minmax(0,18fr) minmax(0,3.7fr)}
+ .machine #dropHud{top:4%;padding:4px 9px}
+ .machine #dropHud .multi-drop output{font-size:20px}
+ .machine #dropHud #multiTotal{font-size:24px}
+}
+@media(prefers-reduced-motion:reduce){.machine #dropHud{animation:none}}
+
+
+/* V5.1.1: o logótipo faz parte da mesma grelha dos jackpots.
+   O arranjo não altera valores nem lógica dos prémios. */
+@media (orientation:portrait){
+ .machine .game-header{grid-row:1;min-width:0}
+ .machine .game-header .jackpots{
+  position:absolute;z-index:2;
+  top:clamp(44px,6dvh,58px);bottom:clamp(6px,1dvh,14px);
+  left:clamp(3px,1vw,8px);right:clamp(3px,1vw,8px);
+  width:auto;height:auto;min-height:0;max-height:none;
+  display:grid;align-items:stretch;justify-items:stretch;
+  grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);
+  grid-template-rows:repeat(2,minmax(0,1fr));
+  grid-template-areas:"ultra logo med" "max logo min";
+  gap:clamp(3px,.8vw,7px);
+  pointer-events:none;
+ }
+ .machine .game-header .jackpots .jackpot{
+  min-width:0;min-height:0;height:100%;
+  padding:2px 1px;box-sizing:border-box;
+ }
+ .machine .game-header .jackpots .jackpot[data-tier="ultra"]{grid-area:ultra}
+ .machine .game-header .jackpots .jackpot[data-tier="max"]{grid-area:max}
+ .machine .game-header .jackpots .jackpot[data-tier="med"]{grid-area:med}
+ .machine .game-header .jackpots .jackpot[data-tier="min"]{grid-area:min}
+ .machine .game-header .jackpots .logo{
+  grid-area:logo;position:relative;left:auto;right:auto;top:auto;bottom:auto;
+  width:100%;height:100%;max-height:100%;min-height:0;
+  object-fit:contain;align-self:center;justify-self:center;
+  margin:0;padding:0;transform:none;pointer-events:none;
+  filter:drop-shadow(0 4px 5px #1d082acc);
+ }
+ .machine .game-header .jackpots .jackpot span{font-size:clamp(10px,2.7vw,18px)}
+ .machine .game-header .jackpots .jackpot strong{
+  font-size:clamp(10px,2.7vw,19px);max-width:100%;white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+ }
+ .machine .game-header .jackpots .jackpot small{font-size:clamp(8px,1.95vw,12px)}
+}
+@media (orientation:portrait) and (max-height:640px){
+ .machine .game-header .jackpots{
+  top:clamp(39px,6dvh,44px);bottom:2px;
+ }
+ .machine .game-header .jackpots .jackpot{
+  padding:0 1px;border-width:1px;border-radius:10px;
+ }
+}
+
+
+/* Folga sob os tambores: moldura e grelha sobem juntas, sem mexer no RODAR,
+   nos símbolos, na jogabilidade ou nos painéis de informação. */
+@media (orientation:portrait){
+ .machine .frame-region{--reels-lift:clamp(12px,2.2dvh,23px)}
+ .machine .frame-region .reel-window,
+ .machine .frame-region .branch-frame{
+  translate:0 calc(-1 * var(--reels-lift));
+ }
+}
+/* Em ecrãs baixos a subida é menor para não cortar a parte superior. */
+@media (orientation:portrait) and (max-height:740px){
+ .machine .frame-region{--reels-lift:clamp(4px,1dvh,8px)}
+}
+
+
+/* V5.1.4 — HUD acima da moldura, cantos livres e sem faixas duplicadas.
+   Só muda a apresentação; mantém cálculos, dados e animações Phaser. */
+@media (orientation:portrait){
+ .machine .frame-region > #dropHud{
+  position:absolute;
+  top:calc(-1 * clamp(44px,5.8dvh,58px));
+  left:50%;transform:translateX(-50%);
+  z-index:15;width:min(91%,470px);min-height:0;
+  padding:4px 10px;
+  background:linear-gradient(90deg,#271132e8,#351440f0,#271132e8);
+  box-shadow:0 2px 8px #130a2090;
+ }
+ /* Prevalece também quando as Free Spins estão ativas. */
+ .machine .frame-region:has(.free-hud:not([hidden])) > #dropHud{
+  top:calc(-1 * clamp(44px,5.8dvh,58px));
+ }
+ .machine .frame-region .branch-frame{
+  background-image:url('../../assets/imagens/jm51-moldura-limpa.svg');
+ }
+ /* Contador "giros realizados · MULTI..." é redundante. */
+ .machine #hudFreePlayed{display:none!important}
+ .machine .free-hud{grid-template-rows:auto;row-gap:0;padding-block:4px}
+ /* A faixa "1 COMBINAÇÃO / 0,40" não deve tapar os ícones. */
+ .machine #winNotice{display:none!important}
+}
+@media (orientation:portrait) and (max-height:640px){
+ .machine .frame-region > #dropHud,
+ .machine .frame-region:has(.free-hud:not([hidden])) > #dropHud{
+  top:-42px;
+  padding:2px 8px;
+ }
+ .machine #dropHud .multi-drop output{font-size:19px}
+ .machine #dropHud #multiTotal{font-size:22px}
+}
+
+/* V5.1.5 — fundo transparente, HUD compacto e mensagens sem duplicações.
+   Preserva a transparência do canvas Phaser, as linhas entre tambores
+   e todos os elementos de jogo, prémios e animações. */
+@media (orientation:portrait){
+ /* Remover o painel superior das Free Spins: as restantes continuam no painel inferior. */
+ .machine #freeHud{display:none!important}
+
+ /* A mensagem junto à base da moldura fica ilegível.
+    O estado continua legível na zona #resultText, sem duplicação. */
+ .machine .frame-region #spinText{display:none!important}
+
+ /* Mostrar o cenário original através das cinco colunas. */
+ .machine .frame-region .reel-window{
+  background:none;
+  background-color:transparent;
+  box-shadow:0 0 10px #ffe29742;
+ }
+ .machine .frame-region .reel-velvet{
+  background:repeating-linear-gradient(90deg,
+   transparent 0,
+   transparent calc(20% - 1.4px),
+   #e7c68d75 calc(20% - 1px),
+   transparent 20%);
+ }
+ .machine .frame-region .reel-glow{
+  background:none;
+  box-shadow:none;
+ }
+
+ /* Informação da queda e MULTI compacta, centrada e acima da moldura. */
+ .machine .frame-region > #dropHud{
+  left:50%;right:auto;
+  width:min(70%,300px);
+  max-width:300px;
+  padding:3px 8px;
+  gap:6px;
+  grid-template-columns:minmax(0,1fr) auto;
+  border-radius:10px;
+  transform:translateX(-50%);
+ }
+ .machine #dropHud .multi-drop small,
+ .machine #dropHud .multi-final small{
+  font-size:clamp(8px,2.25vw,12px);
+  line-height:1;
+ }
+ .machine #dropHud .multi-drop output{font-size:clamp(17px,4.9vw,25px)}
+ .machine #dropHud #multiTotal{font-size:clamp(19px,5.2vw,28px)}
+}
+@media (orientation:portrait) and (max-height:640px){
+ .machine .frame-region > #dropHud{
+  width:min(76%,270px);
+  padding:2px 6px;
+  gap:4px;
+ }
+}

@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1d1037">
+<meta name="description" content="Jardim Mágico em Phaser — tambores verticais, cascatas e gráficos originais.">
+<title>Jardim Mágico — V5.1.1</title>
+<link rel="stylesheet" href="./css/estilo.css?v=1.3">
+<link rel="stylesheet" href="./css/polimento-v14.css?v=1.4">
+<link rel="stylesheet" href="./css/bonus-v15.css?v=1.5">
+<link rel="stylesheet" href="./css/premios-v16.css?v=1.6">
+<link rel="stylesheet" href="./css/mobile-v17.css?v=1.7">
+<link rel="stylesheet" href="./css/admin-v18.css?v=1.8">
+<link rel="stylesheet" href="./css/history-v19.css?v=1.9">
+<link rel="stylesheet" href="./css/perfis-v20.css?v=2.0">
+<link rel="stylesheet" href="./css/admin-pin-v21.css?v=2.1">
+<link rel="stylesheet" href="./css/recovery-v23.css?v=2.3">
+<link rel="stylesheet" href="./css/session-v24.css?v=2.4">
+<link rel="stylesheet" href="./css/barra-v25.css?v=2.5">
+<link rel="stylesheet" href="./css/bonus-v26.css?v=2.6">
+<link rel="stylesheet" href="./css/celebracoes-v27.css?v=2.7">
+<link rel="stylesheet" href="./css/responsive-v28.css?v=2.8">
+<link rel="stylesheet" href="./css/performance-v29.css?v=2.9">
+<link rel="stylesheet" href="./css/bosque-v34.css?v=3.4">
+<link rel="stylesheet" href="./css/cenario-v35.css?v=3.5">
+<link rel="stylesheet" href="./css/vertical-v36.css?v=3.6">
+<link rel="stylesheet" href="./css/polimento-v37.css?v=3.7">
+<link rel="stylesheet" href="./css/icones-v38.css?v=3.8">
+<link rel="stylesheet" href="./css/materiais-v39.css?v=3.9">
+<link rel="stylesheet" href="./css/moedas-porco-v42.css?v=4.2">
+<link rel="stylesheet" href="./css/performance-v423.css?v=4.2.3">
+<link rel="stylesheet" href="./css/final.css?v=5.0.0">
+<link rel="stylesheet" href="./css/zen-v51.css?v=5.1.5">
+<link rel="icon" type="image/svg+xml" href="./assets/porquinho-dourado.svg">
+<script src="./vendor/phaser-3.90.0.min.js"></script>
+</head>
+<body>
+<main id="machine" class="machine" aria-label="Jardim Mágico, versão Phaser">
+  <div class="portrait-lock" id="portraitLock" role="status" aria-live="polite">
+    <span class="portrait-lock-phone" aria-hidden="true">↻</span>
+    <strong>JARDIM MÁGICO</strong>
+    <p>Roda o telemóvel para a vertical (9:16).</p>
+  </div>
+  <div class="garden-flora left" aria-hidden="true"></div>
+  <div class="garden-flora right" aria-hidden="true"></div>
+  <div class="magic-dust" aria-hidden="true">
+    <i style="--x:8%;--y:19%;--dx:8px;--dy:-17px;--dur:8.2s;--delay:-3s"></i>
+    <i style="--x:91%;--y:22%;--dx:-10px;--dy:-12px;--dur:10.3s;--delay:-4s"></i>
+    <i style="--x:7%;--y:45%;--dx:12px;--dy:-11px;--dur:8.8s;--delay:-6s"></i>
+    <i style="--x:93%;--y:52%;--dx:-10px;--dy:-18px;--dur:9.4s;--delay:-2s"></i>
+    <i style="--x:19%;--y:73%;--dx:14px;--dy:-21px;--dur:11s;--delay:-7s"></i>
+    <i style="--x:82%;--y:75%;--dx:-10px;--dy:-14px;--dur:9.6s;--delay:-1s"></i>
+    <i style="--x:12%;--y:88%;--dx:9px;--dy:-20px;--dur:12.1s;--delay:-9s"></i>
+    <i style="--x:88%;--y:90%;--dx:-13px;--dy:-12px;--dur:10.7s;--delay:-5s"></i>
+  </div>
+  <div class="ambient ambient-a" aria-hidden="true"></div>
+  <div class="ambient ambient-b" aria-hidden="true"></div>
+  <header class="game-header">
+    <div class="top-actions">
+      <a href="../index.html" title="Jardim Mágico original" class="round home" aria-label="Voltar ao jogo original"><span>⌂</span></a>
+      <div class="top-right">
+        <button id="musicBtn" class="round" title="Ambiente zen — ligar ou desligar" aria-label="Ligar ou desligar música" aria-pressed="false">♫</button>
+        <button id="soundBtn" class="round" title="Som" aria-label="Ligar ou desligar efeitos" aria-pressed="true">◖))</button>
+        <button id="creditBtn" class="round" title="Acrescentar 25 créditos" aria-label="Adicionar créditos ao saldo">＋</button>
+        <button id="historyBtn" class="round" title="Histórico e base de dados local" aria-label="Histórico local">☷</button>
+        <button id="adminBtn" class="round" title="Administração" aria-label="Abrir administração local">⚙</button>
+        <button id="infoBtn" class="round" title="Tabela de pagamentos" aria-label="Informações e regras">ⓘ</button>
+      </div>
+    </div>
+    <section class="jackpots" aria-label="Jackpots">
+      <div class="jackpot ultra" data-tier="ultra"><span>ULTRA</span><strong id="jpUltra">—</strong><small>5000×</small></div>
+      <div class="jackpot" data-tier="max"><span>MAX</span><strong id="jpMax">—</strong><small>1000×</small></div>
+      <img class="logo" src="../assets/imagens/jm77-logo-isolado.svg?v=78" alt="Jardim Mágico">
+      <div class="jackpot" data-tier="med"><span>MED</span><strong id="jpMed">—</strong><small>500×</small></div>
+      <div class="jackpot" data-tier="min"><span>MIN</span><strong id="jpMin">—</strong><small>250×</small></div>
+    </section>
+    <span class="subtitle">O BOSQUE ENCANTADO</span>
+  </header>
+  <section class="frame-region" aria-label="Tambores a rodar de cima para baixo">
+    <div class="reel-window">
+      <div class="reel-velvet" aria-hidden="true"></div>
+      <div id="phaser-reels" class="phaser-reels" aria-busy="true" aria-label="Tabuleiro de cinco colunas e três linhas"></div>
+      <div class="reel-glow" aria-hidden="true"></div>
+    </div>
+    <div class="branch-frame" aria-hidden="true"></div>
+  <section class="multiplier" id="dropHud" hidden aria-label="Valor da queda à esquerda e multiplicador à direita">
+    <div class="multi-drop">
+      <small id="dropLabel">VALOR DA QUEDA</small>
+      <output id="dropAmount" class="drop-line-value" aria-label="Valor atual da queda">0,00</output>
+    </div>
+    <div class="multi-final">
+      <small>MULTI</small>
+      <strong id="multiTotal">×1</strong>
+    </div>
+  </section>
+    <div id="freeHud" class="free-hud" hidden aria-label="Free Spins restantes, realizadas e acumulado bruto">
+      <span class="free-hud-title">✦ RESTANTES <strong id="hudFreeCount">15</strong></span>
+      <span class="free-hud-total">ACUMULADO SEM × <strong id="hudFreeTotal">0,00</strong></span>
+      <small id="hudFreePlayed" class="free-hud-played">0 giros realizados · MULTI aplicado no final</small>
+    </div>
+    <div id="bonusAnnouncement" class="bonus-announcement" hidden aria-live="polite">
+      <span id="bonusAnnouncementTitle">FREE SPINS!</span>
+      <strong id="bonusAnnouncementValue">15 giros</strong>
+    </div>
+    <p class="spin-text" id="spinText">A carregar os símbolos HD…</p>
+    <div class="win-notice" id="winNotice" role="status" aria-live="off" hidden></div>
+    <div id="bigWin" class="big-win" data-tier="nice" data-width="normal" aria-hidden="true">
+      <span id="bigWinTitle" class="celebration-title">NICE</span>
+      <span class="celebration-total">TOTAL</span>
+      <strong id="bigWinValue" class="celebration-value">0,00</strong>
+    </div>
+  </section>
+  <div class="result-text" id="resultText" role="status" aria-live="polite">A preparar o Jardim Mágico…</div>
+  <section class="dashboard" aria-label="Saldo, aposta e prémios">
+    <div class="dash-column">
+      <div class="panel balance"><small>SALDO</small><strong id="balance">100,00</strong></div>
+      <div class="panel stake"><small>APOSTA</small>
+        <div class="bet-buttons">
+          <button id="betDown" aria-label="Diminuir aposta">−</button>
+          <strong id="stake">0,20</strong>
+          <button id="betUp" aria-label="Aumentar aposta">＋</button>
+        </div>
+      </div>
+    </div>
+    <div class="panel last-win">
+      <small>ÚLTIMO PRÉMIO</small>
+      <strong id="lastWin">0,00</strong>
+      <span id="freeMeter" hidden>FREE SPINS <b id="freeCount">0</b></span>
+    </div>
+    <div class="dash-column">
+      <button class="panel piggy" id="vaultBtn" title="Porquinho Mágico" aria-label="Porquinho mágico a crescer">
+        <img class="piggy-art" src="./assets/porquinho-dourado.svg" alt="" aria-hidden="true" draggable="false">
+      </button>
+      <button id="bonusBtn" class="panel buy-bonus">✦ COMPRAR BÓNUS ✦</button>
+    </div>
+  </section>
+  <section class="controls" aria-label="Controlos de jogo">
+    <button id="autoBtn" class="side-btn auto" aria-label="Giros automáticos"><span>AUTO</span><b id="autoRemaining">∞</b></button>
+    <button id="spinBtn" class="spin-btn" aria-label="Rodar os tambores"><span class="spin-arrow">↻</span><b>RODAR</b></button>
+    <button id="turboBtn" class="side-btn turbo" aria-pressed="false"><span>⚡ TURBO</span><b id="turboState">OFF</b></button>
+  </section>
+  <footer><span class="release-badge">V5.1.1</span> · <span id="profileStatus">MODO NORMAL</span><span id="dbStatus" hidden>PHASER · BASE LOCAL</span></footer>
+  <div id="sessionBanner" class="session-banner" role="status" aria-live="polite" hidden>
+    <span id="sessionMessage"></span>
+    <button id="sessionAction" type="button" hidden></button>
+  </div>
+  <div id="overlay" class="overlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <header><h2 id="modalTitle">Jardim Mágico</h2><button id="closeModal" class="close-modal" aria-label="Fechar">×</button></header>
+      <div id="modalContent" class="modal-content"></div>
+    </div>
+  </div>
+  <div id="holdOverlay" class="overlay hold-overlay" hidden>
+    <div class="modal hold-dialog" role="dialog" aria-modal="true" aria-labelledby="holdTitle">
+      <div class="hold-crown" aria-hidden="true">✦ ✨ ✦</div>
+      <h2 id="holdTitle">HOLD &amp; WIN</h2>
+      <p class="hold-subtitle">6 moedas iniciais · grelha 4×4 · 3 tentativas</p>
+      <div id="holdAttempts" class="hold-attempts" aria-label="Tentativas restantes">
+        <span class="attempt-dot"></span><span class="attempt-dot"></span><span class="attempt-dot"></span>
+      </div>
+      <div id="holdGrid" class="hold-grid" aria-label="Grelha de moedas de 4 por 4"></div>
+      <div class="hold-statistics">
+        <div><small>MOEDAS</small><strong id="holdCoins">6/16</strong></div>
+        <div><small>ACUMULADO</small><strong id="holdTotal">0,00</strong></div>
+      </div>
+      <div class="hold-fill-status" aria-hidden="true"><span>GRELHA 4×4</span><strong id="holdMissing">FALTAM 10 CASAS</strong></div>
+      <div id="holdProgress" class="hold-fill-track" role="progressbar" aria-label="Casas do Hold preenchidas" aria-valuemin="0" aria-valuemax="16" aria-valuenow="6"><span id="holdProgressFill"></span></div>
+      <p id="holdInfo" class="hold-info">3 tentativas</p>
+      <div id="holdResult" class="hold-result" hidden aria-live="polite"></div>
+      <button id="holdBtn" class="modal-action hold-action">RODAR MOEDAS</button>
+      
+    </div>
+  </div>
+  <div id="loadError" class="error-box" hidden>
+    <strong>O motor Phaser não carregou.</strong>
+    <p>Abre no Safari ou Chrome com ligação à Internet.</p>
+    <button type="button" onclick="location.reload()">TENTAR NOVAMENTE</button>
+    <a href="../index.html">Abrir o jogo original</a>
+  </div>
+</main>
+<script>
+/* Impedir o zoom por duplo toque sem interferir com os cliques normais. */
+document.addEventListener('dblclick',function(event){
+  if(event.target.closest && event.target.closest('#machine'))event.preventDefault();
+},{passive:false,capture:true});
+</script>
+<noscript>Ativa o JavaScript para jogar o Jardim Mágico.</noscript>
+<script type="module" src="./js/app.js?v=5.1.1"></script>
+</body>
+</html>

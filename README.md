@@ -33,17 +33,24 @@ Testes: `npm test` (contas, carteira, idempotência das rondas, corridas no sald
 
 ## Jogos
 
-| Jogo | Estado |
-|---|---|
-| Classic Slot | **Ligado à conta.** Matemática no servidor (`server/games/classic-slot.mjs`), RNG criptográfico, RTP 90,5 %. Cada ronda é idempotente (`roundId`). |
-| Faraó Eterno, Reactor Rush, Sugar Rush 1000, Templo do Trovão, Pantanal, Halloween, Jardim Mágico, Raspadinha 100X | **Modo demo**: abrem a versão do GitHub Pages com os créditos próprios do jogo, sem mexer no saldo da conta. |
+Todos os jogos usam o saldo da conta. Cada aposta e cada prémio ficam no livro-razão, e o sorteio é feito no servidor (`server/games/`). O cliente recebe o resultado e anima-o com o código original do jogo.
 
-### Ligar mais um jogo à conta
+| Jogo | Motor no servidor | Retorno (simulado) |
+|---|---|---|
+| Classic Slot | `classic-slot.mjs` (matemática original) | 90,5% |
+| Faraó Eterno | `farao.mjs`: motor, sessão e cofre originais; **cofre partilhado** por todos os jogadores, nível 85–95% no Admin | segundo o cofre |
+| Reactor Rush | `reactor.mjs`: motor original + reserva da casa (94%) partilhada | ≤ 94% |
+| Sugar Rush 1000 | `sugar.mjs`: foguetes calibrados (base 0,017 → 0,007; Free Spins 0,017 → 0,0144) + reserva 94% | ≤ 94% (o motor original dava ~3300%) |
+| Halloween | `halloween.mjs`: Magic 7 → 5,25, Caldeirão 4 → 2,6 | ~83% sem travar tambores, ~98% travando os bons (original 106–114%) |
+| Templo do Trovão | `templo.mjs`: PTLogic/PTBonus originais, sem alterações | ~94–95% |
+| Pantanal | `pantanal.mjs`: motor do APK com dificuldade, acumulados, bónus e dobrar | ~78% |
+| Jardim Mágico | `jardim.mjs`: DemoBank original; **cofre partilhado** | ≤ ~50% a longo prazo (48% das apostas vão para o cofre) |
+| Raspadinha 100X | `raspadinha.mjs`: tiragens e fundos partilhados (60%) | ~60% |
 
-1. Copiar o motor do jogo para `server/games/<id>.mjs` (os motores do Faraó, Reactor Rush, Halloween, Pantanal e Sugar Rush já funcionam em Node) e expor `play(bet)` → `{ win, ...resultado }`.
-2. Acrescentar a rota `POST /api/games/<id>/spin` em `server/server.mjs` com `wallet.playRound`.
-3. Copiar o jogo para `public/games/<id>/` e trocar o sorteio local por um pedido à rota, animando o resultado que vem do servidor (ver como foi feito no Classic Slot: `runSpin`, `api`, `refreshBalance`).
-4. Mudar `mode` para `'wallet'` em `server/games/catalog.mjs`.
+Notas:
+- Os bónus de escolha (Pantanal: morangos, caldeirão; Halloween: potes, morangos, dados) são sorteados no servidor. O toque do jogador revela o resultado seguinte, o que dá a mesma distribuição. No Halloween, os valores escondidos não chegam ao navegador.
+- Quando um jogo tem cofre ou reserva partilhada, esse fundo começa no valor do jogo original (ou vazio) e enche com as apostas. Por isso, no início saem prémios mais pequenos.
+- Os depósitos e levantamentos de dentro dos jogos levam à conta do casino.
 
 ## Dinheiro real
 

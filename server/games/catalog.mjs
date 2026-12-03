@@ -12,6 +12,6 @@ export const GAMES = [
   { id: 'templo-do-trovao', name: 'Templo do Trovão', theme: 'Clusters · Wild', mode: 'wallet', url: '/games/templo-do-trovao/', art: '⚡', color: '#3b5bdb' },
   { id: 'pantanal', name: 'Pantanal', theme: 'Natureza · linhas', mode: 'wallet', url: '/games/pantanal/', art: '🐊', color: '#2f9e44' },
   { id: 'halloween', name: 'Halloween', theme: 'Assombrado · bónus', mode: 'wallet', url: '/games/halloween/', art: '🎃', color: '#e8590c' },
-  { id: 'jardim-magico', name: 'Jardim Mágico', theme: 'Cascatas · cofre', mode: 'demo', url: `${JM}/jardim-phaser/`, art: '🍄', color: '#7048e8' },
+  { id: 'jardim-magico', name: 'Jardim Mágico', theme: 'Cascatas · cofre', mode: 'wallet', url: '/games/jardim-magico/', art: '🍄', color: '#7048e8' },
   { id: 'raspadinha-100x', name: 'Raspadinha 100X', theme: 'Raspadinha', mode: 'wallet', url: '/games/raspadinha-100x/', art: '🎟️', color: '#0c8599' },
 ];

@@ -198,3 +198,24 @@ test('Templo do Trovão e Pantanal: saldo = livro-razão', async () => {
     assert.equal(u.balance, sum);
   } finally { server.close(); }
 });
+
+test('Jardim Mágico: banco do jogo no servidor, cofre partilhado, livro-razão', async () => {
+  const jardim = await import('../server/games/jardim.mjs');
+  const { server, db, client } = await boot();
+  try {
+    const p = client();
+    const reg = await p('/api/register', { email: 'jm@x.pt', name: 'JM', password: 'segredo123', adult: true });
+    const uid = reg.body.user.id;
+    await p('/api/deposit', { amount: 100000, method: 'mbway' });
+    assert.equal((await p('/api/games/jardim-magico/op', { op: 'spin', stake: 0.33 })).status, 400);
+    jardim.op(db, uid, { op: 'buyFree', stake: 1 });
+    for (let i = 0; i < 400; i++) {
+      let r = jardim.op(db, uid, { op: 'spin', stake: 0.6 });
+      for (let g = 0; r.bank.mode === 'hold' && g < 300; g++) r = jardim.op(db, uid, { op: 'holdTurn' });
+    }
+    const u = db.prepare('SELECT balance FROM users WHERE id = ?').get(uid);
+    const sum = db.prepare('SELECT SUM(amount) s FROM transactions WHERE user_id = ?').get(uid).s;
+    assert.equal(u.balance, sum);
+    assert.equal(Math.round(jardim.state(db, uid).bank.balance * 100), u.balance);
+  } finally { server.close(); }
+});
