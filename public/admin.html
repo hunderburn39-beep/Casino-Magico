@@ -7,7 +7,7 @@
   <h1>Administração</h1>
   <div class="cols" id="totals"></div>
   <h2>Levantamentos pendentes</h2>
-  <div class="panel" style="overflow-x:auto"><table><thead><tr><th>#</th><th>Cliente</th><th>Método</th><th class="num">Montante</th><th></th></tr></thead><tbody id="pending"></tbody></table></div>
+  <div class="panel" style="overflow-x:auto"><table><thead><tr><th>#</th><th>Cliente</th><th>Método</th><th class="num">Montante</th></tr></thead><tbody id="pending"></tbody></table></div>
   <h2>Jogos</h2>
   <div class="panel" style="overflow-x:auto"><table><thead><tr><th>Jogo</th><th class="num">Rondas</th><th class="num">Apostado</th><th class="num">Pago</th><th class="num">RTP real</th></tr></thead><tbody id="games"></tbody></table></div>
   <h2>Clientes</h2>
@@ -24,8 +24,8 @@ async function load() {
   $('#totals').innerHTML = [['Depósitos', t.deposits], ['Apostado', t.bets], ['Pago em prémios', t.wins], ['Margem da casa', t.bets - t.wins], ['Saldos dos clientes', t.balances]]
     .map(([k, v]) => `<div class="panel"><div class="muted">${k}</div><b style="font-size:20px">${fmt(v)}</b></div>`).join('');
   $('#pending').innerHTML = d.pending.map(w => `<tr><td>${w.id}</td><td>${esc(w.name)}<br><small class="muted">${esc(w.email)}</small></td><td>${esc(w.method)}</td>
-    <td class="num">${fmt(w.amount)}</td><td style="white-space:nowrap"><button class="btn small gold" data-id="${w.id}" data-ok="1">Aprovar</button> <button class="btn small ghost" data-id="${w.id}">Recusar</button></td></tr>`).join('')
-    || '<tr><td colspan="5" class="muted">Nenhum pedido pendente.</td></tr>';
+    <td class="num">${fmt(w.amount)}</td></tr><tr><td></td><td colspan="3" style="padding-bottom:12px"><button class="btn small gold" data-id="${w.id}" data-ok="1">Aprovar</button> <button class="btn small ghost" data-id="${w.id}">Recusar</button></td></tr>`).join('')
+    || '<tr><td colspan="4" class="muted">Nenhum pedido pendente.</td></tr>';
   $('#games').innerHTML = d.games.map(g => `<tr><td>${esc(g.game)}</td><td class="num">${g.rounds}</td><td class="num">${fmt(g.bet)}</td><td class="num">${fmt(g.win)}</td><td class="num">${(g.win / g.bet * 100).toFixed(2)}%</td></tr>`).join('')
     || '<tr><td colspan="5" class="muted">Ainda sem rondas.</td></tr>';
   $('#users').innerHTML = d.users.map(u => `<tr><td>${u.id}</td><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td class="num">${fmt(u.balance)}</td></tr>`).join('');
