@@ -103,3 +103,30 @@ test('Classic Slot: RTP teórico e simulado coincidem (~90,5%)', () => {
   const jackpot = classic.evaluate([['jackpot', 'jackpot', 'jackpot'], ['jackpot', 'jackpot', 'jackpot'], ['jackpot', 'jackpot', 'jackpot']], 1000);
   assert.equal(jackpot.win, 5 * 200 * 200); // 5 linhas × 200× × 2,00 por linha
 });
+
+test('Faraó Eterno: giros, free spins e compra de bónus no servidor batem certo com o livro-razão', async () => {
+  const farao = await import('../server/games/farao.mjs');
+  const { server, db, client } = await boot();
+  try {
+    const p = client();
+    const reg = await p('/api/register', { email: 'f@x.pt', name: 'Fá', password: 'segredo123', adult: true });
+    await p('/api/deposit', { amount: 100000, method: 'mbway' });
+    farao.adminEconomy(db, { fundAdd: 50000 });
+    const uid = reg.body.user.id;
+    assert.equal((await p('/api/games/farao-eterno/action', { op: 'begin', betIndex: 99, lines: 10 })).status, 400);
+    for (let i = 0; i < 300; i++) farao.action(db, uid, { op: 'begin', betIndex: 4, lines: 10, betMultiplier: 1 });
+    let st = farao.state(db, uid);
+    while (st.state.feature) { farao.action(db, uid, { op: 'begin', betIndex: 4, lines: 10 }); st = farao.state(db, uid); }
+    const buy = farao.action(db, uid, { op: 'buyBonus', betIndex: 4, lines: 10, mode: 'regular' });
+    assert.equal(buy.state.feature.left, 8);
+    let n = 0; st = farao.state(db, uid);
+    while (st.state.feature && n++ < 500) { farao.action(db, uid, { op: 'begin', betIndex: 0, lines: 1 }); st = farao.state(db, uid); }
+    assert.equal(st.state.feature, null);
+    const u = db.prepare('SELECT balance FROM users WHERE id = ?').get(uid);
+    const sum = db.prepare('SELECT SUM(amount) s FROM transactions WHERE user_id = ?').get(uid).s;
+    assert.equal(u.balance, sum);
+    assert.equal(Math.floor(st.state.balanceU / 2520), u.balance);
+    const r = await p('/api/games/farao-eterno/state');
+    assert.equal(r.body.state.economy.pin.admin, '0000', 'códigos do cofre não chegam ao cliente');
+  } finally { server.close(); }
+});

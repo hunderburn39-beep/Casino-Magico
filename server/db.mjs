@@ -65,6 +65,22 @@ export function openDb(file) {
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       UNIQUE (user_id, client_round_id)
     );
+
+    -- Estado de jogo por cliente (free spins em curso, aposta escolhida, etc.).
+    CREATE TABLE IF NOT EXISTS game_states (
+      user_id INTEGER NOT NULL REFERENCES users(id),
+      game TEXT NOT NULL,
+      state TEXT NOT NULL,
+      frac INTEGER NOT NULL DEFAULT 0,      -- resto abaixo de 1 cêntimo, nas unidades do jogo
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+      PRIMARY KEY (user_id, game)
+    );
+
+    -- Dados partilhados por todos os jogadores de um jogo (ex.: cofre do Faraó).
+    CREATE TABLE IF NOT EXISTS game_globals (
+      game TEXT PRIMARY KEY,
+      data TEXT NOT NULL
+    );
   `);
   return db;
 }

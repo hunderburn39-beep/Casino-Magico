@@ -30,7 +30,7 @@ export function isExcluded(u) {
   return u.excluded_until && new Date(u.excluded_until) > new Date();
 }
 
-function move(db, userId, kind, amount, ref = null, note = null) {
+export function move(db, userId, kind, amount, ref = null, note = null) {
   const u = user(db, userId);
   const after = u.balance + amount;
   if (after < 0) throw new WalletError('funds', 'Saldo insuficiente.');

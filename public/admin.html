@@ -10,6 +10,15 @@
   <div class="panel" style="overflow-x:auto"><table><thead><tr><th>#</th><th>Cliente</th><th>Método</th><th class="num">Montante</th></tr></thead><tbody id="pending"></tbody></table></div>
   <h2>Jogos</h2>
   <div class="panel" style="overflow-x:auto"><table><thead><tr><th>Jogo</th><th class="num">Rondas</th><th class="num">Apostado</th><th class="num">Pago</th><th class="num">RTP real</th></tr></thead><tbody id="games"></tbody></table></div>
+  <h2>Cofre do Faraó Eterno <span class="muted" style="font-size:13px;font-weight:400">· partilhado por todos os jogadores</span></h2>
+  <form class="panel" id="farao">
+    <p id="faraoInfo" class="muted" style="margin-top:0"></p>
+    <div class="cols">
+      <div><label>Nível do cofre (85–95%)</label><input name="level" type="number" min="85" max="95" step="1"></div>
+      <div><label>Abastecer o fundo de prémios (créditos)</label><input name="fund" type="number" step="1" placeholder="0"></div>
+    </div>
+    <div style="height:10px"></div><button class="btn gold">Guardar</button>
+  </form>
   <h2>Clientes</h2>
   <div class="panel" style="overflow-x:auto"><table><thead><tr><th>#</th><th>Nome</th><th>Email</th><th class="num">Saldo</th></tr></thead><tbody id="users"></tbody></table></div>
 </main>
@@ -29,6 +38,14 @@ async function load() {
   $('#games').innerHTML = d.games.map(g => `<tr><td>${esc(g.game)}</td><td class="num">${g.rounds}</td><td class="num">${fmt(g.bet)}</td><td class="num">${fmt(g.win)}</td><td class="num">${(g.win / g.bet * 100).toFixed(2)}%</td></tr>`).join('')
     || '<tr><td colspan="5" class="muted">Ainda sem rondas.</td></tr>';
   $('#users').innerHTML = d.users.map(u => `<tr><td>${u.id}</td><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td class="num">${fmt(u.balance)}</td></tr>`).join('');
+  const f = d.farao;
+  $('#faraoInfo').innerHTML = `Fundo de prémios: <b style="color:var(--text)">${fmt(f.prize)}</b> · lucro acumulado: <b style="color:var(--text)">${fmt(f.houseProfit)}</b>. Com o fundo vazio só saem prémios pequenos; o fundo cresce com ${f.level}% de cada aposta.`;
+  $('#farao [name=level]').value = f.level;
+  $('#farao').onsubmit = async e => {
+    e.preventDefault(); const fd = new FormData(e.target), body = { level: Number(fd.get('level')) };
+    if (fd.get('fund')) body.fundAdd = Math.round(Number(fd.get('fund')) * 100);
+    try { await api('/api/admin/games/farao-eterno', body); toast('Cofre atualizado.'); load(); } catch (err) { toast(err.message, true); }
+  };
   document.querySelectorAll('[data-id]').forEach(b => b.onclick = async () => {
     try { await api(`/api/admin/withdrawals/${b.dataset.id}`, { approve: !!b.dataset.ok }); toast(b.dataset.ok ? 'Aprovado.' : 'Recusado e devolvido ao saldo.'); load(); }
     catch (e) { toast(e.message, true); }

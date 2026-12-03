@@ -8,6 +8,7 @@ import { openDb } from './db.mjs';
 import * as auth from './auth.mjs';
 import * as wallet from './wallet.mjs';
 import * as classic from './games/classic-slot.mjs';
+import * as farao from './games/farao.mjs';
 import { GAMES } from './games/catalog.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -81,6 +82,9 @@ export function createApp({ dbFile = process.env.CASINO_DB || join(ROOT, '..', '
       return send(res, 200, wallet.playRound(db, u.id, classic.id, b.roundId, b.bet, bet => classic.play(bet)));
     }
 
+    if (route === 'GET /api/games/farao-eterno/state') { const u = need(); return send(res, 200, farao.state(db, u.id)); }
+    if (route === 'POST /api/games/farao-eterno/action') { const u = need(); return send(res, 200, farao.action(db, u.id, await body(req))); }
+
     if (path.startsWith('/api/admin/')) {
       const u = need();
       if (!u.is_admin) return send(res, 403, { error: 'Só para administradores.' });
@@ -90,9 +94,13 @@ export function createApp({ dbFile = process.env.CASINO_DB || join(ROOT, '..', '
           users: db.prepare('SELECT id, name, email, balance, created_at FROM users ORDER BY id DESC LIMIT 200').all(),
           pending: db.prepare(`SELECT w.*, u.name, u.email FROM withdrawals w JOIN users u ON u.id = w.user_id WHERE w.status = 'pending' ORDER BY w.id`).all(),
           totals: { deposits: sum('deposit'), bets: -sum('bet'), wins: sum('win'), balances: db.prepare('SELECT COALESCE(SUM(balance),0) s FROM users').get().s },
-          games: db.prepare('SELECT game, COUNT(*) rounds, SUM(bet) bet, SUM(win) win FROM rounds GROUP BY game').all(),
+          games: db.prepare(`SELECT CASE WHEN ref GLOB 'R[0-9]*' THEN note ELSE ref END AS game,
+              SUM(kind = 'bet') rounds, -SUM(CASE WHEN kind = 'bet' THEN amount ELSE 0 END) bet, SUM(CASE WHEN kind = 'win' THEN amount ELSE 0 END) win
+            FROM transactions WHERE kind IN ('bet','win') GROUP BY 1`).all(),
+          farao: farao.economy(db),
         });
       }
+      if (route === 'POST /api/admin/games/farao-eterno') return send(res, 200, farao.adminEconomy(db, await body(req)));
       if (req.method === 'POST' && (m = path.match(/^\/api\/admin\/withdrawals\/(\d+)$/))) {
         const b = await body(req);
         return send(res, 200, { status: wallet.decideWithdrawal(db, Number(m[1]), b.approve === true) });
