@@ -17,14 +17,18 @@ import * as templo from './games/templo.mjs';
 import * as pantanal from './games/pantanal.mjs';
 import * as jardim from './games/jardim.mjs';
 import { GAMES } from './games/catalog.mjs';
+import { createPersistence } from './persist.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const PUBLIC = join(ROOT, '..', 'public');
 const COOKIE = 'casino_sid';
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.json': 'application/json', '.ico': 'image/x-icon', '.mp3': 'audio/mpeg' };
 
-export function createApp({ dbFile = process.env.CASINO_DB || join(ROOT, '..', 'data', 'casino.db'), adminEmail = process.env.CASINO_ADMIN_EMAIL, secureCookie = process.env.NODE_ENV === 'production' } = {}) {
+export const DEFAULT_DB = process.env.CASINO_DB || join(ROOT, '..', 'data', 'casino.db');
+
+export function createApp({ dbFile = DEFAULT_DB, adminEmail = process.env.CASINO_ADMIN_EMAIL, secureCookie = process.env.NODE_ENV === 'production', persistence = null } = {}) {
   const db = openDb(dbFile);
+  persistence?.attach?.(db);
   const attempts = new Map(); // limitador simples de tentativas de login por IP
 
   const send = (res, status, body, headers = {}) => {
@@ -53,6 +57,7 @@ export function createApp({ dbFile = process.env.CASINO_DB || join(ROOT, '..', '
     const route = `${req.method} ${path}`;
     let m;
 
+    if (route === 'GET /api/status') return send(res, 200, { ok: true, ...(persistence ? persistence.status() : { persistence: 'off' }) });
     if (route === 'GET /api/me') return send(res, 200, { user: publicUser(me) });
     if (route === 'GET /api/games') return send(res, 200, { games: GAMES });
 
@@ -150,7 +155,11 @@ export function createApp({ dbFile = process.env.CASINO_DB || join(ROOT, '..', '
   const server = createServer(async (req, res) => {
     const path = new URL(req.url, 'http://x').pathname;
     try {
-      if (path.startsWith('/api/')) return await api(req, res, path);
+      if (path.startsWith('/api/')) {
+        // Qualquer POST pode ter mudado a base: agendar uma cópia para o Neon.
+        if (req.method === 'POST') res.on('finish', () => { if (res.statusCode < 400) persistence?.markDirty(); });
+        return await api(req, res, path);
+      }
       if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
       return await serveStatic(req, res, path);
     } catch (e) {
@@ -164,5 +173,14 @@ export function createApp({ dbFile = process.env.CASINO_DB || join(ROOT, '..', '
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const port = Number(process.env.PORT || 3000);
-  createApp().server.listen(port, () => console.log(`Casino em http://localhost:${port}`));
+  const persistence = createPersistence();
+  if (persistence.enabled) {
+    try { await persistence.restore(DEFAULT_DB); }
+    catch (e) { console.error('[persistência] Não foi possível ler o Neon:', e.message); process.exit(1); }
+  } else console.warn('[persistência] DATABASE_URL não definida: a base fica só neste disco.');
+  const { server } = createApp({ persistence });
+  server.listen(port, () => console.log(`Casino em http://localhost:${port}`));
+  const stop = async sig => { console.log(`[${sig}] a guardar…`); await persistence.flush(); server.close(); process.exit(0); };
+  process.on('SIGTERM', () => stop('SIGTERM'));
+  process.on('SIGINT', () => stop('SIGINT'));
 }

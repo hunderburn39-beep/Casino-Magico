@@ -15,3 +15,5 @@ services:
         value: /tmp/casino.db
       - key: CASINO_ADMIN_EMAIL
         sync: false
+      - key: DATABASE_URL   # ligação do Neon (Postgres); guarda contas e saldos
+        sync: false
