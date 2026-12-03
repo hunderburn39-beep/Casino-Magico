@@ -41,6 +41,22 @@ function applyBet(s, b = {}) {
   if (S.stake(s) > 10) throw new WalletError('bet', 'Aposta máxima de 10 por jogada.');
 }
 
+// Com o cofre quase vazio, uma Free Spin pode não ter nenhuma grelha pagável
+// (o símbolo expansivo paga mesmo numa grelha "vazia"). Para o bónus nunca
+// ficar preso, a casa reforça o cofre o mínimo necessário (fica registado).
+function beginWithBonusCover(s) {
+  for (let i = 0; ; i++) {
+    try { return S.begin(s); }
+    catch (e) {
+      if (!s.feature || i >= 40 || !/Fundo de prémios insuficiente/.test(e.message)) throw e;
+      const topUp = S.units(S.stake(s)) * 25;
+      s.economy.prizeU += topUp; s.economy.totals.prizeAddedU += topUp;
+      s.economy.log.unshift({ at: new Date().toISOString(), kind: 'fund-add', amountU: topUp, detail: 'Reforço automático para terminar Free Spins' });
+      s.economy.log = s.economy.log.slice(0, 150);
+    }
+  }
+}
+
 const fail = e => { throw e instanceof WalletError ? e : new WalletError('game', e.message || 'Jogada recusada.'); };
 
 const opts = (play = true) => ({ game: id, upc: UPC, fresh: () => S.fresh(), restore: raw => S.restore(raw), shared, play });
@@ -66,7 +82,7 @@ export function action(db, userId, b = {}) {
       }
       if (b.op === 'begin') {
         applyBet(s, b);
-        const begun = S.begin(s);
+        const begun = beginWithBonusCover(s);
         mark(begun.pending.free ? 'Faraó · free spin' : 'Faraó · aposta');
         const snapshot = forClient(s);          // estado com a jogada pendente, para animar
         S.settle(s); S.finishPayout(s);          // o prémio é creditado já, no servidor
