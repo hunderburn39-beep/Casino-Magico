@@ -180,3 +180,21 @@ test('Raspadinha: emissão no servidor, fundo de 60% e livro-razão', async () =
     assert.equal(u.balance, 100000 - 40000 + paid);
   } finally { server.close(); }
 });
+
+test('Templo do Trovão e Pantanal: saldo = livro-razão', async () => {
+  const templo = await import('../server/games/templo.mjs');
+  const pantanal = await import('../server/games/pantanal.mjs');
+  const { server, db, client } = await boot();
+  try {
+    const p = client();
+    const reg = await p('/api/register', { email: 'tp@x.pt', name: 'TP', password: 'segredo123', adult: true });
+    const uid = reg.body.user.id;
+    await p('/api/deposit', { amount: 100000, method: 'mbway' });
+    for (let i = 0; i < 300; i++) templo.spin(db, uid, { betIndex: 2 });
+    for (let i = 0; i < 300; i++) { const r = pantanal.spin(db, uid, { betIndex: 1 }); if (r.win > 0 && i % 7 === 0) pantanal.double(db, uid); }
+    assert.equal((await p('/api/games/pantanal/spin', { betIndex: 9 })).status, 400);
+    const u = db.prepare('SELECT balance FROM users WHERE id = ?').get(uid);
+    const sum = db.prepare('SELECT SUM(amount) s FROM transactions WHERE user_id = ?').get(uid).s;
+    assert.equal(u.balance, sum);
+  } finally { server.close(); }
+});

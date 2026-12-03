@@ -1,0 +1,250 @@
+/* Pantanal V2.11 — ecrã vertical 9:16, preservando o modo horizontal */
+#screen.portrait{
+ background:radial-gradient(ellipse 520px 520px at 50% 40%,#ac6126 0%,#65330c 55%,transparent 100%),repeating-linear-gradient(125deg,#231607 0px,#4a3514 72px,#201608 143px),#160d06;
+}
+#screen.portrait #home,#screen.portrait #game,#screen.portrait #bonusLayer{width:800px;height:100%}
+#screen.portrait #home::before,#screen.portrait #game::before{
+ /* Logótipo Pantanal Mobile ilustrado, em vez do nome escrito. */
+ content:"";position:absolute;left:135px;top:2%;width:530px;height:260px;
+ background:url("./assets/pantanal-mobile-logo.webp") center / contain no-repeat;
+ mix-blend-mode:screen;filter:drop-shadow(0 8px 8px #130800d0) drop-shadow(0 0 15px #edb1397a);
+ z-index:4;pointer-events:none
+}
+#screen.portrait #home img{
+ inset:auto;top:calc(48% - 240px);left:0;width:800px;height:480px;
+ object-fit:fill;filter:drop-shadow(0 0 28px #000b)
+}
+#screen.portrait #hotspots{inset:auto;top:calc(48% - 240px);left:0;width:800px;height:480px}
+#screen.portrait #homeHint{bottom:7%;font-size:20px;padding:0 40px;line-height:1.4}
+#screen.portrait #adminIcon{top:3%;right:28px;padding:14px 20px;font-size:38px}
+#screen.portrait #game>.bg{
+ position:absolute; /* manter a arte alinhada com os tambores no iPhone */
+ inset:auto;left:0;top:calc(45% - 240px);width:800px;height:480px;
+ object-fit:fill;clip-path:inset(0 0 17% 0);filter:drop-shadow(0 2px 22px #000b)
+}
+#screen.portrait #reels,#screen.portrait #lineOverlay{top:calc(45% - 170px)}
+#screen.portrait #credit,#screen.portrait #win,#screen.portrait #bet{
+ top:calc(45% - 227px);font-size:25px
+}
+#screen.portrait #status{
+ top:calc(45% + 180px);left:30px;right:30px;
+ min-height:44px;padding:10px;font-size:21px;line-height:1.25;
+ color:#ffefb8;text-shadow:0 2px 3px #170800
+}
+#screen.portrait #ctrls{
+ left:30px;top:auto;bottom:5%;width:740px;height:300px;padding:0;
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+ grid-template-rows:145px 145px;gap:8px;
+ align-items:center;justify-items:center;
+ border-top:2px solid #eeb95a88;border-radius:24px;
+ background:linear-gradient(#7f460414,#100803b8)
+}
+#screen.portrait #ctrls button{width:122px;height:121px}
+#screen.portrait #ctrls button img{width:112px;height:112px}
+#screen.portrait #ctrls button span{font-size:18px;bottom:-4px}
+#screen.portrait #ctrls button.customOrb{
+ width:122px;height:116px;border-width:5px;font-size:21px
+}
+#screen.portrait #spinButton{
+ width:168px!important;height:148px!important;
+ grid-column:2/span 2;grid-row:1;z-index:1
+}
+#screen.portrait #spinButton img{width:146px!important;height:144px!important}
+#screen.portrait #betBtn{grid-column:1;grid-row:1}
+#screen.portrait #linesBtn{grid-column:4;grid-row:1}
+#screen.portrait #doubleBtn{grid-column:1;grid-row:2}
+#screen.portrait #autoBtn{grid-column:2;grid-row:2}
+#screen.portrait #payBtn{grid-column:3;grid-row:2}
+#screen.portrait #menuGameBtn{grid-column:4;grid-row:2}
+#screen.portrait #soundSwitch{
+ top:3%;right:28px;font-size:35px;padding:12px 18px;z-index:3
+}
+#screen.portrait #game .menuBtn{
+ top:3%;left:28px;width:128px;height:72px;
+ border:2px solid #c58d43;border-radius:18px;
+ color:#ffe7b9;background:#2e1a0de6;font-size:22px;font-weight:900
+}
+#screen.portrait #bonusLayer{
+ background:radial-gradient(circle at 50% 43%,#b36a1f 0%,#703706 37%,#2b190a 73%,#100c07 100%);
+ box-shadow:inset 0 0 125px #070702
+}
+#screen.portrait #bonusBg{display:none!important}
+#screen.portrait #bonusLayer::before{
+ /* Mesma identidade visual no bónus, acima do título da roleta. */
+ content:"";position:absolute;left:135px;top:2%;width:530px;height:260px;
+ background:url("./assets/pantanal-mobile-logo.webp") center / contain no-repeat;
+ mix-blend-mode:screen;filter:drop-shadow(0 8px 8px #130800d0) drop-shadow(0 0 15px #edb1397a);
+ z-index:4;pointer-events:none
+}
+#screen.portrait #bonusLayer::after{
+ content:"ROLETA DE BÓNUS";position:absolute;top:23%;left:0;width:100%;
+ text-align:center;font-size:31px;font-weight:900;letter-spacing:5px;
+ color:#ffeba9;text-shadow:0 3px 5px #1f1003;pointer-events:none
+}
+#screen.portrait #wheel{
+ left:100px;top:calc(50% - 340px);width:600px;height:600px;
+ border-radius:50%;box-shadow:0 0 0 12px #9a5619,0 0 0 20px #d49d45,0 0 60px 23px #e9a53b63
+}
+#screen.portrait #bonusLayer .bonusMsg{
+ left:30px;top:calc(50% + 290px);width:740px;
+ color:#fff0ae;font-size:38px;line-height:1.27;
+ white-space:normal;overflow-wrap:break-word;padding:10px 18px;
+ text-shadow:0 3px 4px #100800,0 0 17px #d68b2f
+}
+#screen.portrait #bonusLayer button#bonusAction{
+ left:200px;bottom:8%;width:400px;min-height:95px;
+ padding:20px;font-size:31px;line-height:1.2;
+ border:5px solid #ffdb86;border-radius:20px;
+ background:linear-gradient(#bc782c,#552401);
+ box-shadow:0 8px 0 #241004,0 0 25px #ebba50a6
+}
+#screen.portrait #modal{padding:32px;background:#130901ef}
+#screen.portrait #modal .dialog{
+ width:740px;max-height:82%;min-height:400px;padding:36px 35px;
+ border-radius:22px;border-width:5px;font-size:27px
+}
+#screen.portrait #modal h2{font-size:42px;margin-bottom:26px}
+#screen.portrait #modal .close{font-size:36px;padding:10px 20px}
+#screen.portrait #modal input,#screen.portrait #modal select{
+ font-size:27px;width:195px;padding:14px
+}
+#screen.portrait #modal input[type=password]{width:300px}
+#screen.portrait #modal .action{font-size:26px;padding:17px 24px}
+#screen.portrait #modal .row{gap:20px}
+#screen.portrait #modal .panel{min-width:310px}
+#screen.portrait #modal .panel h3{font-size:30px}
+#screen.portrait #modal .small{font-size:22px}
+#screen.portrait #specialCelebration .specialCard{max-width:680px}
+
+/* V2.10 — ponteiro fixo às 12 horas: acompanhar a roleta 9:16 e tocar na borda */
+#screen.portrait #wheelPointer{
+  left:calc(50% - 15px);
+  top:calc(50% - 360px);
+  z-index:16;
+}
+
+/* Pantanal v2.24 — cenografia Pantanal contemporânea; símbolos intactos. */
+:root{
+ --pantanal-deep:#061e23;
+ --pantanal-glass:rgba(5,28,31,.89);
+ --pantanal-gold:#eed39a;
+ --pantanal-teal:#7db9a0;
+}
+/* A nova arte é uma camada de fundo, não uma substituição das imagens dos tambores. */
+#screen.portrait{
+ background:#061e23 url("./assets/pantanal-modern-wetlands.svg") center center / cover no-repeat!important;
+}
+#screen.portrait #game,
+#screen.portrait #home{
+ background:
+  linear-gradient(180deg,rgba(3,19,24,.17) 0%,rgba(4,27,29,.03) 45%,rgba(1,15,18,.18) 76%,rgba(0,9,13,.4) 100%),
+  url("./assets/pantanal-modern-wetlands.svg") center center / cover no-repeat!important;
+}
+/* Mantém o logótipo Pantanal Mobile já escolhido, sem o substituir. */
+#screen.portrait #home::before,
+#screen.portrait #game::before,
+#screen.portrait #bonusLayer::before{
+ filter:drop-shadow(0 8px 8px #001015) drop-shadow(0 0 16px #d9b4777a)!important;
+ mix-blend-mode:normal!important;
+}
+/* O centro tem contraste suficiente para os animais e outros símbolos originais. */
+#screen.portrait #reelArea::before{
+ background:linear-gradient(165deg,rgba(4,28,30,.97),rgba(5,38,39,.92) 55%,rgba(1,20,24,.97))!important;
+ border:1px solid rgba(190,225,198,.3);
+ box-shadow:inset 0 0 28px rgba(1,18,21,.93),0 12px 48px #001012d1,0 0 44px #69b99c23!important;
+}
+#screen.portrait #reelArea #reelFrame{
+ border:10px ridge #a7ba99!important;
+ border-radius:29px!important;
+ box-shadow:inset 0 0 0 2px #163d37,inset 0 0 18px #b8dcc56e,
+ 0 0 0 2px #264c42,0 12px 30px #001015df,0 0 25px #e2c58342!important;
+}
+#screen.portrait #reelArea #reelFrame::before{
+ border:2px solid #c1d4a2!important;
+ box-shadow:0 0 0 2px #103e33,0 0 18px #5ea18155!important;
+}
+#screen.portrait #reelArea #reelFrame::after{
+ border:2px solid #dbe8bb7e!important;
+}
+#screen.portrait #credit,
+#screen.portrait #win,
+#screen.portrait #bet{
+ color:#fff7d9!important;
+ background:linear-gradient(180deg,#20514ad9,#071f26ed)!important;
+ border:2px solid #c7bb86!important;
+ box-shadow:inset 0 1px 0 #d8ffb94d,0 7px 18px #001114a9!important;
+}
+#screen.portrait #credit::before,
+#screen.portrait #win::before,
+#screen.portrait #bet::before{color:#dbe7b9!important;}
+#screen.portrait #status{
+ color:#fff4c8!important;
+ border-radius:12px;
+ background:linear-gradient(90deg,#061d23c2,#174a46d0,#061d23c2)!important;
+ border:1px solid #97c1a060!important;
+ text-shadow:0 2px 4px #001214,0 0 12px #b8d6a666!important;
+}
+#screen.portrait #pantanalJackpots>div{
+ background:linear-gradient(155deg,rgba(27,71,64,.97),rgba(2,20,28,.97))!important;
+ border:1px solid #cbb97c8f!important;
+ border-radius:13px!important;
+ box-shadow:inset 0 1px 0 #d8f3b12f,0 7px 15px #001316b8!important;
+}
+#screen.portrait #ctrls{
+ background:linear-gradient(180deg,rgba(8,43,43,.77),rgba(2,17,24,.93))!important;
+ border:1px solid rgba(183,203,156,.62)!important;
+ border-top:2px solid #ddc58d!important;
+ border-radius:26px!important;
+ box-shadow:inset 0 2px 15px #72b19a19,0 12px 30px #001216b0!important;
+ backdrop-filter:blur(7px);
+ -webkit-backdrop-filter:blur(7px);
+}
+#screen.portrait #game .menuBtn,
+#screen.portrait #soundSwitch{
+ color:#fff1c2!important;
+ background:linear-gradient(155deg,rgba(24,78,69,.96),rgba(5,27,32,.95))!important;
+ border:2px solid #b9ba8f!important;
+ box-shadow:0 6px 15px #001418ad!important;
+}
+#screen.portrait #lineNumberLabels .lineNumber{
+ color:#fbefd4!important;
+ background:linear-gradient(160deg,#236558,#0a2f36)!important;
+ border-color:#aebd8b!important;
+ box-shadow:0 1px 5px #001313d1!important;
+}
+#screen.portrait #lineNumberLabels .lineNumber.isCurrent{
+ color:#102b28!important;
+ background:linear-gradient(#fff7ca,#bce8ad)!important;
+ box-shadow:0 0 12px #c1f7ba!important;
+}
+#screen.portrait #bonusLayer{
+ background:linear-gradient(#051e25b3,#052224ce),url("./assets/pantanal-modern-wetlands.svg") center/cover no-repeat!important;
+}
+@media(prefers-reduced-motion:reduce){
+ #screen.portrait #ctrls{backdrop-filter:none;-webkit-backdrop-filter:none}
+}
+
+/* Pantanal v2.26 — faixa de resultados separada do logótipo no 9:16.
+ * O logótipo termina perto dos 290px virtuais; o resultado começa depois dele.
+ * Mais específico do que o CSS injetado por frame_layout.js (v2.23).
+ */
+#screen.portrait #game #status{
+ position:absolute!important;
+ top:calc(2% + 280px)!important;
+ left:92px!important;
+ right:92px!important;
+ width:auto!important;
+ height:45px!important;
+ min-height:45px!important;
+ max-height:45px!important;
+ box-sizing:border-box!important;
+ padding:8px 12px!important;
+ font:bold 20px/27px Arial,sans-serif!important;
+ letter-spacing:.3px;
+ text-align:center!important;
+ white-space:nowrap!important;
+ overflow:hidden!important;
+ text-overflow:ellipsis!important;
+ z-index:9!important;
+ pointer-events:none!important;
+}

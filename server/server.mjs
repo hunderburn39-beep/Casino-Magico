@@ -14,6 +14,7 @@ import * as halloween from './games/halloween.mjs';
 import * as sugar from './games/sugar.mjs';
 import * as raspadinha from './games/raspadinha.mjs';
 import * as templo from './games/templo.mjs';
+import * as pantanal from './games/pantanal.mjs';
 import { GAMES } from './games/catalog.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -93,6 +94,9 @@ export function createApp({ dbFile = process.env.CASINO_DB || join(ROOT, '..', '
     if (route === 'POST /api/games/raspadinha-100x/buy') { const u = need(); return send(res, 200, raspadinha.buy(db, u.id, await body(req))); }
     if (route === 'GET /api/games/templo-do-trovao/state') { const u = need(); return send(res, 200, templo.state(db, u.id)); }
     if (route === 'POST /api/games/templo-do-trovao/spin') { const u = need(); return send(res, 200, templo.spin(db, u.id, await body(req))); }
+    if (route === 'GET /api/games/pantanal/state') { const u = need(); return send(res, 200, pantanal.state(db, u.id)); }
+    if (route === 'POST /api/games/pantanal/spin') { const u = need(); return send(res, 200, pantanal.spin(db, u.id, await body(req))); }
+    if (route === 'POST /api/games/pantanal/double') { const u = need(); return send(res, 200, pantanal.double(db, u.id)); }
     if (route === 'GET /api/games/halloween/state') { const u = need(); return send(res, 200, halloween.state(db, u.id)); }
     if (route === 'POST /api/games/halloween/op') { const u = need(); return send(res, 200, halloween.op(db, u.id, await body(req))); }
     if (route === 'GET /api/games/farao-eterno/state') { const u = need(); return send(res, 200, farao.state(db, u.id)); }
