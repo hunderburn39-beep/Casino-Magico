@@ -9,6 +9,7 @@ import * as auth from './auth.mjs';
 import * as wallet from './wallet.mjs';
 import * as classic from './games/classic-slot.mjs';
 import * as farao from './games/farao.mjs';
+import * as reactor from './games/reactor.mjs';
 import { GAMES } from './games/catalog.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -82,6 +83,7 @@ export function createApp({ dbFile = process.env.CASINO_DB || join(ROOT, '..', '
       return send(res, 200, wallet.playRound(db, u.id, classic.id, b.roundId, b.bet, bet => classic.play(bet)));
     }
 
+    if (route === 'POST /api/games/reactor-rush/spin') { const u = need(); return send(res, 200, reactor.spin(db, u.id, await body(req))); }
     if (route === 'GET /api/games/farao-eterno/state') { const u = need(); return send(res, 200, farao.state(db, u.id)); }
     if (route === 'POST /api/games/farao-eterno/action') { const u = need(); return send(res, 200, farao.action(db, u.id, await body(req))); }
 

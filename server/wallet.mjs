@@ -112,8 +112,8 @@ export function playRound(db, userId, game, clientRoundId, bet, resolve) {
     const result = resolve(bet);
     let balance = user(db, userId).balance;
     if (result.win > 0) balance = move(db, userId, 'win', result.win, `R${roundId}`, game);
-    const { win, ...rest } = result;
-    db.prepare('UPDATE rounds SET win = ?, result = ? WHERE id = ?').run(win, JSON.stringify(rest), roundId);
+    const { win, store, ...rest } = result;
+    db.prepare('UPDATE rounds SET win = ?, result = ? WHERE id = ?').run(win, JSON.stringify(store ?? rest), roundId);
     return { ...rest, bet, win, balance, roundId };
   });
 }
