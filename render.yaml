@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: casino-magico
+    runtime: node
+    plan: free
+    buildCommand: "true"
+    startCommand: node server/server.mjs
+    healthCheckPath: /api/games
+    envVars:
+      - key: NODE_VERSION
+        value: "22.13.0"
+      - key: NODE_ENV
+        value: production
+      - key: CASINO_DB
+        value: /tmp/casino.db
+      - key: CASINO_ADMIN_EMAIL
+        sync: false
