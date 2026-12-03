@@ -130,3 +130,35 @@ test('Faraó Eterno: giros, free spins e compra de bónus no servidor batem cert
     assert.equal(r.body.state.economy.pin.admin, '0000', 'códigos do cofre não chegam ao cliente');
   } finally { server.close(); }
 });
+
+test('Reactor Rush e Halloween: saldo do jogo = saldo da conta = livro-razão', async () => {
+  const reactor = await import('../server/games/reactor.mjs');
+  const halloween = await import('../server/games/halloween.mjs');
+  const { server, db, client } = await boot();
+  try {
+    const p = client();
+    const reg = await p('/api/register', { email: 'rh@x.pt', name: 'RH', password: 'segredo123', adult: true });
+    const uid = reg.body.user.id;
+    await p('/api/deposit', { amount: 100000, method: 'mbway' });
+    assert.equal((await p('/api/games/reactor-rush/spin', { bet: 7, roundId: 'rr-invalido-01' })).status, 400);
+    for (let i = 0; i < 300; i++) reactor.spin(db, uid, { bet: 100, roundId: `rr-teste-${String(i).padStart(4, '0')}` });
+    assert.equal((await p('/api/games/halloween/op', { op: 'spin', bet: 3, lines: 2 })).status, 400);
+    for (let i = 0; i < 1500; i++) {
+      let r = halloween.op(db, uid, { op: 'spin', bet: 20, lines: 30, held: [0, 1] });
+      for (let g = 0; g < 20; g++) {
+        const s = r.outcome.state;
+        if (s.pendingPot) r = halloween.op(db, uid, { op: 'pot', index: 0 });
+        else if (s.pendingStrawberry) r = halloween.op(db, uid, { op: 'strawberry', index: 0 });
+        else if (s.pendingDice) r = halloween.op(db, uid, { op: 'dice', index: 0 });
+        else if (s.pendingWheel) r = halloween.op(db, uid, { op: 'wheel' });
+        else break;
+      }
+    }
+    const st = halloween.state(db, uid);
+    if (st.state.pendingPot) assert.ok(st.state.pendingPot.choices.every(v => v === 0), 'valores escondidos');
+    const u = db.prepare('SELECT balance FROM users WHERE id = ?').get(uid);
+    const sum = db.prepare('SELECT SUM(amount) s FROM transactions WHERE user_id = ?').get(uid).s;
+    assert.equal(u.balance, sum);
+    assert.equal(st.state.balance, u.balance);
+  } finally { server.close(); }
+});

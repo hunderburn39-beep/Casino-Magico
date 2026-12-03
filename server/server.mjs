@@ -10,6 +10,7 @@ import * as wallet from './wallet.mjs';
 import * as classic from './games/classic-slot.mjs';
 import * as farao from './games/farao.mjs';
 import * as reactor from './games/reactor.mjs';
+import * as halloween from './games/halloween.mjs';
 import { GAMES } from './games/catalog.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -84,6 +85,8 @@ export function createApp({ dbFile = process.env.CASINO_DB || join(ROOT, '..', '
     }
 
     if (route === 'POST /api/games/reactor-rush/spin') { const u = need(); return send(res, 200, reactor.spin(db, u.id, await body(req))); }
+    if (route === 'GET /api/games/halloween/state') { const u = need(); return send(res, 200, halloween.state(db, u.id)); }
+    if (route === 'POST /api/games/halloween/op') { const u = need(); return send(res, 200, halloween.op(db, u.id, await body(req))); }
     if (route === 'GET /api/games/farao-eterno/state') { const u = need(); return send(res, 200, farao.state(db, u.id)); }
     if (route === 'POST /api/games/farao-eterno/action') { const u = need(); return send(res, 200, farao.action(db, u.id, await body(req))); }
 
@@ -121,7 +124,7 @@ export function createApp({ dbFile = process.env.CASINO_DB || join(ROOT, '..', '
         'Content-Type': MIME[extname(file)] || 'application/octet-stream',
         'X-Content-Type-Options': 'nosniff',
         'Referrer-Policy': 'same-origin',
-        'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self' https://hunderburn39-beep.github.io; frame-ancestors 'self'",
+        'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self' https://hunderburn39-beep.github.io; frame-ancestors 'self'",
       });
       res.end(await readFile(file));
     } catch {
