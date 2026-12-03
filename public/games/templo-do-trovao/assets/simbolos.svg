@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 100 100">
+<defs>
+  <linearGradient id="gold" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#fff5ba"/><stop offset=".22" stop-color="#e9b94b"/><stop offset=".51" stop-color="#a76917"/><stop offset=".75" stop-color="#ffe49a"/><stop offset="1" stop-color="#986018"/></linearGradient>
+  <linearGradient id="red" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#ffce89"/><stop offset=".18" stop-color="#f64c45"/><stop offset=".6" stop-color="#8d072c"/><stop offset="1" stop-color="#3d0028"/></linearGradient>
+  <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e2ffff"/><stop offset=".27" stop-color="#24d7fd"/><stop offset=".65" stop-color="#135ab4"/><stop offset="1" stop-color="#15135d"/></linearGradient>
+  <linearGradient id="green" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e4ffd6"/><stop offset=".3" stop-color="#44e887"/><stop offset=".7" stop-color="#087c58"/><stop offset="1" stop-color="#124638"/></linearGradient>
+  <linearGradient id="purple" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#fff0ff"/><stop offset=".28" stop-color="#e356fa"/><stop offset=".66" stop-color="#772bba"/><stop offset="1" stop-color="#381260"/></linearGradient>
+  <linearGradient id="amber" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff8ac"/><stop offset=".28" stop-color="#ffa934"/><stop offset=".65" stop-color="#ca621d"/><stop offset="1" stop-color="#602714"/></linearGradient>
+  <radialGradient id="orb" cx=".34" cy=".25" r=".8"><stop stop-color="#ffffce"/><stop offset=".15" stop-color="#f9da54"/><stop offset=".46" stop-color="#cd7c18"/><stop offset=".75" stop-color="#7128a1"/><stop offset="1" stop-color="#341146"/></radialGradient>
+  <filter id="shine" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#160728" flood-opacity=".75"/></filter>
+</defs>
+<symbol id="ruby" viewBox="0 0 100 100"><g filter="url(#shine)">
+ <path d="M28 7H73L94 33 83 78 49 97 16 78 6 32Z" fill="url(#gold)" stroke="#fff4be" stroke-width="2.7"/>
+ <path d="M30 15H69L86 37 77 73 50 87 23 73 14 37Z" fill="url(#red)"/>
+ <path d="M30 15 38 39 14 37 50 87 61 39 86 37 69 15 61 39 38 39 50 87" fill="none" stroke="#ffe2ca" opacity=".69" stroke-width="1.7"/>
+ <path d="M30 15 38 39 61 39 69 15Z" fill="#ffcfb5" opacity=".25"/>
+ <path d="M38 39 50 87 61 39" fill="#540020" opacity=".25"/>
+ <path d="M61 39 86 37 77 73" fill="#f64163" opacity=".26"/>
+ <path d="M22 31 33 19 55 18" fill="none" stroke="#fff7f0" stroke-width="3" opacity=".85" stroke-linecap="round"/>
+ <path d="M75 12v12m-6-6h12" stroke="#fffbe1" stroke-width="1.4" opacity=".7"/>
+ </g></symbol>
+<symbol id="sapphire" viewBox="0 0 100 100"><g filter="url(#shine)">
+ <path d="M49 8 80 17 94 43 81 77 50 94 19 77 7 43 19 20Z" fill="url(#gold)" stroke="#fff0bc" stroke-width="2.3"/>
+ <path d="M50 12 77 22 88 43 75 72 50 87 25 72 13 43 24 24Z" fill="url(#blue)"/>
+ <path d="M50 12 38 41 13 43 25 72 50 87 73 70 88 43 62 40 50 12Z" fill="none" stroke="#d2f6ff" stroke-width="1.7" opacity=".75"/>
+ <path d="M24 24 38 41 50 12 62 40 77 22 73 70 50 87 38 41 25 72 62 40 73 70" fill="none" stroke="#ffffff" stroke-width="1.3" opacity=".39"/>
+ <path d="M24 25 38 41 13 43" fill="#eaffff" opacity=".48"/>
+ <path d="M38 41 62 40 50 87Z" fill="#05327c" opacity=".27"/>
+ <path d="M62 40 88 43 74 69" fill="#6cefff" opacity=".30"/>
+ <path d="M25 32 40 15 47 14" fill="none" stroke="#ffffff" stroke-width="3.4" opacity=".9" stroke-linecap="round"/>
+ <path d="M15 19v14m-7-7h14" stroke="#fffef5" stroke-width="1.5" opacity=".8"/>
+ </g></symbol>
+<symbol id="emerald" viewBox="0 0 100 100"><g filter="url(#shine)">
+ <path d="M50 4 97 84 4 84Z" fill="url(#gold)" stroke="#fff4b2" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M50 12 88 79 13 79Z" fill="url(#green)"/>
+ <path d="M50 12 41 52 14 79 59 78 50 12 88 79 41 52 59 78" stroke="#e4ffeb" stroke-width="1.9" opacity=".75" fill="none"/>
+ <path d="M50 12 41 52 59 78 65 44Z" fill="#baffdc" opacity=".29"/>
+ <path d="M14 79 41 52 50 12 25 66Z" fill="#023b30" opacity=".21"/>
+ <path d="M88 79 65 44 59 78Z" fill="#031b28" opacity=".17"/>
+ <path d="M45 25 31 62 23 74" fill="none" stroke="#fbfffa" stroke-width="3.4" opacity=".8"/>
+ <circle cx="50" cy="16" r="2.5" fill="#fff" opacity=".95"/>
+ </g></symbol>
+<symbol id="amethyst" viewBox="0 0 100 100"><g filter="url(#shine)">
+ <path d="M5 14 95 14 52 96 48 96Z" fill="url(#gold)" stroke="#fff0b9" stroke-width="3.2" stroke-linejoin="round"/>
+ <path d="M13 22 87 22 50 88Z" fill="url(#purple)"/>
+ <path d="M13 22 34 39 50 88 66 40 87 22 50 34Z" stroke="#ffdaff" stroke-width="1.8" fill="none" opacity=".78"/>
+ <path d="M13 22 34 39 50 34Z" fill="#fff4ff" opacity=".47"/>
+ <path d="M66 40 50 88 87 22Z" fill="#321366" opacity=".25"/>
+ <path d="M34 39 50 34 66 40 50 88Z" fill="#c87cff" opacity=".2"/>
+ <path d="M22 25 42 25" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>
+ <circle cx="74" cy="27" r="2.3" fill="#fff" opacity=".8"/>
+ </g></symbol>
+<symbol id="amber" viewBox="0 0 100 100"><g filter="url(#shine)">
+ <path d="M24 5H76L98 49 75 95H25L2 49Z" fill="url(#gold)" stroke="#fff7d0" stroke-width="2.4" stroke-linejoin="round"/>
+ <path d="M27 14H73L87 49 72 86H28L13 49Z" fill="url(#amber)"/>
+ <path d="M27 14 35 33 65 33 73 14M13 49 35 33 65 33 87 49 65 68 35 68ZM28 86 35 68 65 68 72 86" fill="none" stroke="#fff0a5" stroke-width="1.8" opacity=".69"/>
+ <path d="M35 33 65 33 77 49 65 68 35 68 23 49Z" fill="#ffd567" opacity=".40"/>
+ <path d="M27 14 35 33 13 49" fill="#fff5b4" opacity=".35"/>
+ <path d="M65 68 87 49 72 86" fill="#ae5012" opacity=".22"/>
+ <path d="M23 27 31 15H55" fill="none" stroke="#fffdf0" stroke-width="3" stroke-linecap="round" opacity=".85"/>
+ <circle cx="68" cy="24" r="2.6" fill="#fffcd4"/>
+ </g></symbol>
+<symbol id="crown" viewBox="0 0 100 100"><g filter="url(#shine)"><ellipse cx="50" cy="70" rx="38" ry="18" fill="url(#red)" stroke="url(#gold)" stroke-width="5"/><path d="M12 63 10 35 28 48 45 13 54 46 78 29 89 64Z" fill="url(#gold)" stroke="#ffecac" stroke-width="3"/><path d="M13 65 Q49 53 87 65 L84 80 Q51 97 16 80Z" fill="url(#red)" stroke="url(#gold)" stroke-width="4"/><path d="M45 59 50 42 55 59 50 70Z" fill="url(#green)" stroke="#ffe7aa" stroke-width="2"/><circle cx="30" cy="71" r="4" fill="#e7ddfa"/><circle cx="70" cy="71" r="4" fill="#e7ddfa"/></g></symbol>
+<symbol id="goblet" viewBox="0 0 100 100">
+ <g filter="url(#shine)">
+  <circle cx="50" cy="49" r="44" fill="url(#purple)" stroke="url(#gold)" stroke-width="5"/>
+  <circle cx="50" cy="49" r="36.5" fill="#281b71" stroke="#efd48d" stroke-width="1.5"/>
+  <path d="M20 20H80L74 43Q68 58 54 64V78H69L74 87H26L31 78H46V64Q32 58 26 43Z" fill="url(#gold)" stroke="#ffeeb0" stroke-width="3"/>
+  <path d="M30 26H70L64 41Q51 53 37 41Z" fill="url(#blue)"/>
+  <path d="M21 32Q9 27 15 45Q20 54 32 51M79 32Q91 27 85 45Q80 54 68 51" fill="none" stroke="#e8bb57" stroke-width="4.5"/>
+  <path d="M40 28L50 23 60 28" fill="none" stroke="#fff6c6" stroke-width="2"/>
+ </g></symbol>
+<symbol id="ring" viewBox="0 0 100 100"><g filter="url(#shine)"><ellipse cx="50" cy="61" rx="28" ry="31" fill="none" stroke="url(#gold)" stroke-width="14"/><ellipse cx="50" cy="60" rx="20" ry="23" fill="none" stroke="#fff0ac" stroke-width="2" opacity=".7"/><path d="M30 33 35 12 65 12 70 33 50 48Z" fill="url(#red)" stroke="url(#gold)" stroke-width="5"/><path d="M35 12 50 27 65 12 50 48Z" fill="none" stroke="#ffbeb7" opacity=".75" stroke-width="2"/></g></symbol>
+<symbol id="hourglass" viewBox="0 0 100 100">
+ <g filter="url(#shine)">
+  <circle cx="50" cy="49" r="44" fill="url(#green)" stroke="url(#gold)" stroke-width="5"/>
+  <circle cx="50" cy="49" r="37" fill="#12466a" stroke="#fbe59c" stroke-width="2" opacity=".75"/>
+  <path d="M26 12H74V24Q74 37 58 49 74 61 74 75V87H26V75Q26 61 42 49 26 37 26 24Z" fill="url(#gold)" stroke="#fff9bb" stroke-width="3.5"/>
+  <path d="M34 22H66Q64 35 50 43Q36 35 34 22Z" fill="url(#blue)"/>
+  <path d="M50 54Q63 65 65 78H35Q37 65 50 54Z" fill="url(#green)"/>
+  <path d="M50 44V66" stroke="#fcf4bf" stroke-width="2.5"/>
+  <path d="M22 14H78M22 85H78" stroke="url(#gold)" stroke-width="6" stroke-linecap="round"/>
+  <path d="M15 33Q20 42 14 56M85 33Q80 42 86 56" fill="none" stroke="#c7ffff" stroke-width="2" opacity=".65"/>
+ </g></symbol>
+<symbol id="scatter" viewBox="0 0 100 100">
+ <g filter="url(#shine)">
+  <path d="M9 4H91V96H9Z" fill="#3d295f" stroke="url(#gold)" stroke-width="5"/>
+  <path d="M15 10H85V77H15Z" fill="url(#blue)" opacity=".58"/>
+  <path d="M30 38Q22 19 40 12Q47 5 55 12Q74 12 72 36L82 54 72 77H27L20 60Z" fill="#e3e4fa" stroke="#a2acda" stroke-width="2.2"/>
+  <path d="M33 32Q35 18 47 19Q60 16 66 31L62 49 52 53 40 49Z" fill="#eac09f" stroke="#bf8d86" stroke-width="2"/>
+  <path d="M34 39Q43 32 51 39M54 39Q64 32 69 39" fill="none" stroke="#eafaff" stroke-width="4" stroke-linecap="round"/>
+  <path d="M33 49Q24 63 36 75L47 80 51 62 57 79 72 72Q79 57 67 47Q57 55 51 51Q44 58 33 49Z" fill="#f5f3f2" stroke="#a4a5bb" stroke-width="2"/>
+  <path d="M27 25 33 9 41 22 51 5 59 22 71 9 75 27" fill="url(#gold)" stroke="#fff3af" stroke-width="2"/>
+  <path d="M21 61 10 36 24 45 20 28 35 51" fill="#d8fbff" opacity=".55"/>
+  <path d="M8 76H92V97H8Z" fill="#472054" stroke="#ffe69e" stroke-width="2"/>
+  <text x="50" y="91.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="900" fill="#fff0a9" stroke="#522754" stroke-width=".9" paint-order="stroke">SCATTER</text>
+ </g></symbol>
+<symbol id="mult" viewBox="0 0 100 100">
+ <g filter="url(#shine)">
+  <path d="M14 47Q1 34 6 10Q22 28 34 24M86 47Q99 34 94 10Q78 28 66 24" fill="url(#gold)" stroke="#fff3a9" stroke-width="2"/>
+  <circle cx="50" cy="49" r="40.5" fill="url(#orb)" stroke="url(#gold)" stroke-width="6.5"/>
+  <circle cx="50" cy="49" r="32" fill="none" stroke="#fff1b2" stroke-width="2" opacity=".85"/>
+  <path d="M24 31Q35 17 49 19" stroke="#fffbd6" stroke-width="4" stroke-linecap="round" fill="none" opacity=".8"/>
+ </g></symbol>
+</svg>

@@ -1,0 +1,221 @@
+/* PORTÕES DO TROVÃO V5 — imagens WebP reais e brilho de cristais.
+ * Alterar somente este ficheiro para afinar o novo visual. */
+:root{--crystal-brightness:1.08;--crystal-saturation:1.18}
+.scene-image{
+  background-image:url("../assets/fundo-3d-v5.webp")!important;
+  background-position:center 53%!important;
+  background-size:cover!important;
+  filter:saturate(1.05) brightness(.92);
+}
+.scene-image::after{
+  background:linear-gradient(90deg,rgba(25,7,56,.42),transparent 32%,transparent 71%,rgba(25,7,56,.50)),
+             linear-gradient(0deg,rgba(28,13,53,.47),transparent 39%)!important;
+}
+.scene-halo{opacity:.46}
+.scene-cloud-back{opacity:.38;filter:blur(5px)}
+.scene-cloud-front{opacity:.39}
+.game-logo{
+  filter:drop-shadow(0 3px 9px #1c0641) drop-shadow(0 0 9px #f2c75a91)!important;
+  animation:logoAwe 4.8s ease-in-out infinite alternate;
+}
+.brand{width:min(42vw,540px)!important}
+.board-shell{
+  background:rgba(37,13,62,.02)!important;
+  border:5px solid #d69d4b!important;
+  border-radius:8px!important;
+  box-shadow:0 0 20px #f7cb64a3,0 4px 20px #271040d9,inset 0 0 12px #ffe2a35b!important;
+  overflow:visible!important;
+}
+.board-shell::before{
+  content:""!important;
+  position:absolute!important;
+  inset:-18px!important;
+  z-index:8!important;
+  display:block!important;
+  background:url("../assets/moldura-3d-v5.webp") center/100% 100% no-repeat!important;
+  clip-path:none!important;
+  opacity:.95;
+  filter:drop-shadow(0 2px 10px #facc7977);
+  pointer-events:none!important;
+}
+.board-shell::after{pointer-events:none;opacity:.35}
+.board{background:rgba(16,7,39,.20)!important;backdrop-filter:none!important;overflow:hidden!important}
+.cell{background:transparent!important;overflow:visible;contain:layout}
+.cell:not(.winner)::after{z-index:6;pointer-events:none}
+.symbol-bitmap{
+  --ax:0%;--ay:0%;
+  position:relative;
+  display:block;
+  width:100%;
+  height:100%;
+  background-image:url("../assets/atlas-3d-v5.webp");
+  background-repeat:no-repeat;
+  background-size:500% 300%;
+  background-position:var(--ax) var(--ay);
+  pointer-events:none;
+  backface-visibility:hidden;
+  transform:translateZ(0);
+  filter:drop-shadow(0 2px 2px #120821) drop-shadow(0 0 5px var(--gem-glow,#f8c965))
+    brightness(var(--crystal-brightness)) saturate(var(--crystal-saturation));
+  will-change:filter,transform,opacity;
+}
+.symbol-bitmap::after{
+  content:"";position:absolute;inset:4%;pointer-events:none;
+  background:linear-gradient(112deg,transparent 34%,rgba(255,255,255,.24) 46%,rgba(255,248,191,.05) 53%,transparent 65%);
+  mix-blend-mode:screen;
+  opacity:.33;
+  animation:crystalGlintV5 4.1s ease-in-out infinite;
+}
+.cell:nth-child(5n+2) .symbol-bitmap::after{animation-delay:-2.4s}
+.cell:nth-child(7n+3) .symbol-bitmap::after{animation-delay:-1.1s}
+.symbol-fallback-text{display:none;position:absolute;inset:0;align-items:center;justify-content:center;font-size:clamp(22px,4vw,58px);text-shadow:0 0 9px #f4dd9b;z-index:2}
+body.asset-fallback .symbol-bitmap,body:not(.assets-ready) .symbol-bitmap{background-image:none!important}
+body.asset-fallback .symbol-fallback-text,body:not(.assets-ready) .symbol-fallback-text{display:flex}
+body.asset-fallback .symbol-bitmap::after,body:not(.assets-ready) .symbol-bitmap::after{display:none}
+.cell:not(.winner):not(.burst-out):not(.drop-in) .symbol-bitmap{
+  animation:gemIdleV5 3.3s ease-in-out infinite alternate!important;
+}
+.cell:nth-child(3n) .symbol-bitmap{animation-delay:-1.6s!important}
+.cell:nth-child(8n) .symbol-bitmap{animation-delay:-2.9s!important}
+.cell.winner .symbol-bitmap{
+  filter:drop-shadow(0 0 12px #fff7c8) drop-shadow(0 0 14px var(--gem-glow,#f5cf7e))
+    brightness(1.5) saturate(1.35)!important;
+  transform:scale(1.10) translateZ(0);
+  animation:gemWinV5 .16s ease-in-out infinite alternate!important;
+}
+.cell.burst-out .symbol-bitmap{
+  animation:crystalExplode .34s ease-in forwards!important;
+  animation-delay:var(--burst-delay,0s)!important;
+}
+.cell.drop-in .symbol-bitmap{
+  animation:none!important;
+}
+.cell.multiplier .orb-value{z-index:6;font-family:Georgia,serif;font-weight:900;
+  color:#fff4bb;text-shadow:0 2px 3px #5f2d71,0 0 8px #ffe9ab,0 0 11px #fff;
+  font-size:clamp(14px,2vw,30px);}
+.cell.scatter .symbol-bitmap{filter:drop-shadow(0 0 8px #65c9ff) drop-shadow(0 0 5px #fff) brightness(1.12)}
+.cell.multiplier .symbol-bitmap{filter:drop-shadow(0 0 8px #e484ff) brightness(1.12)}
+.pay-symbol.symbol-bitmap{
+  display:inline-block;
+  vertical-align:middle;
+  width:clamp(40px,5.1vw,70px);
+  height:clamp(40px,5.1vw,70px);
+  flex:none;
+  filter:drop-shadow(0 1px 3px #000a) brightness(1.13);
+}
+.pay-symbol::after{display:none}
+.pay-symbol .symbol-fallback-text{font-size:22px}
+.paytable-table td.pay-name{vertical-align:middle}
+.paytable-table td.pay-name b{white-space:normal}
+@keyframes crystalGlintV5{
+  0%,22%,56%,100%{opacity:.06;transform:translateX(-14%)}
+  33%,45%{opacity:.56;transform:translateX(12%)}
+}
+@keyframes gemIdleV5{
+  0%{transform:translate3d(0,0,0) scale(.995);filter:drop-shadow(0 3px 3px #10041b) drop-shadow(0 0 3px var(--gem-glow)) brightness(1.05)}
+  100%{transform:translate3d(0,-2px,0) scale(1.035);filter:drop-shadow(0 3px 3px #120528) drop-shadow(0 0 9px var(--gem-glow)) brightness(1.24)}
+}
+@keyframes gemWinV5{
+  0%{transform:scale(1.07);opacity:1}
+  100%{transform:scale(1.14);opacity:1}
+}
+@media(orientation:landscape) and (max-height:540px){
+  .brand{width:min(37vw,270px)!important}
+  .board-shell::before{inset:-9px!important}
+  .cell.multiplier .orb-value{font-size:clamp(12px,1.7vw,25px)}
+  .symbol-bitmap::after{display:none}
+}
+@media(orientation:portrait){
+  .brand{width:min(58vw,280px)!important}
+  .board-shell::before{inset:-9px!important}
+  .pay-symbol.symbol-bitmap{width:40px;height:40px}
+}
+@media(prefers-reduced-motion:reduce){
+  .symbol-bitmap,.symbol-bitmap::after{animation:none!important}
+}
+
+
+/* PORTÕES V19 — adaptação 7×7 com posições multiplicadoras persistentes.
+   Mantém o atlas e a moldura 3D originais; não altera as imagens de Zeus. */
+.board{
+  grid-template-columns:repeat(7,minmax(0,1fr))!important;
+  grid-template-rows:repeat(7,minmax(0,1fr))!important;
+  border-color:rgba(255,221,142,.62)!important;
+}
+.board .cell:nth-child(6n){border-right:1px solid #e8daff11!important}
+.board .cell:nth-child(7n){border-right:0!important}
+.board .cell{
+  overflow:visible;
+  border-bottom:1px solid rgba(255,245,186,.08);
+  border-right:1px solid rgba(255,245,186,.10);
+}
+.board .cell .cluster-spot{
+  position:absolute;z-index:8;right:1%;bottom:1%;
+  width:clamp(18px,4.7vw,37px);
+  height:clamp(18px,4.7vw,37px);
+  display:grid;place-items:center;
+  border:2px solid #ffdf86;border-radius:50%;
+  background:radial-gradient(circle at 35% 25%,#ffd284,#b45c21 52%,#51204d 100%);
+  box-shadow:0 0 9px #fff2a099,inset 0 1px 5px #fff5b4ae,0 2px 5px #150b2d;
+  color:#fff9cd;text-shadow:0 2px 3px #4e153a;
+  font-family:Cinzel,Georgia,serif;font-size:clamp(10px,2.15vw,21px);
+  font-weight:900;line-height:1;
+  pointer-events:none;contain:paint;
+  animation:clusterSpotSpark 2.6s ease-in-out infinite alternate;
+}
+.board .cell.spot-marked .cluster-spot{
+  width:clamp(8px,2.4vw,15px);height:clamp(8px,2.4vw,15px);
+  border-width:1px;opacity:.64;box-shadow:0 0 7px #ffce72aa;
+}
+.board .cell.spot-active{
+  background:radial-gradient(circle at 55% 55%,#ffd57620,transparent 68%)!important;
+  box-shadow:inset 0 0 9px #ffd98644;
+}
+.board .cell.winner .cluster-spot{
+  animation:clusterSpotWin .29s ease-in-out infinite alternate;
+  filter:brightness(1.4);
+}
+@keyframes clusterSpotSpark{to{filter:brightness(1.22);box-shadow:0 0 13px #ffcf7bb8,inset 0 1px 5px #fff9bb99}}
+@keyframes clusterSpotWin{to{transform:scale(1.18);filter:brightness(1.6)}}
+@media(orientation:portrait){
+  .machine{justify-content:center}
+  .board-shell{
+    width:100%;
+    flex:0 1 auto;
+    height:auto;
+    aspect-ratio:1/1;
+    max-height:calc(100dvh - 320px);
+    min-height:225px;
+  }
+  .board .cell .cluster-spot{
+    width:clamp(17px,5.5vw,26px);
+    height:clamp(17px,5.5vw,26px);
+    font-size:clamp(10px,2.8vw,15px);
+  }
+  .board .cell.spot-marked .cluster-spot{
+    width:clamp(8px,2.4vw,12px);
+    height:clamp(8px,2.4vw,12px);
+  }
+}
+@media(orientation:portrait) and (max-height:670px){
+  .board-shell{max-height:calc(100dvh - 245px);min-height:190px}
+}
+@media(prefers-reduced-motion:reduce){
+  .board .cell .cluster-spot{animation:none!important}
+}
+
+/* V20 Super Scatter / Zeus: o martelo aparece apenas quando chega o símbolo especial. */
+.board .cell.super-scatter{overflow:visible;z-index:6;filter:drop-shadow(0 0 13px #85eaff);animation:superScatterPulse 1.05s ease-in-out infinite alternate}
+.board .cell.super-scatter .symbol-bitmap{transform:scale(1.08);filter:brightness(1.45) drop-shadow(0 0 13px #6aeaff)}
+.board .cell.super-scatter .super-crest{position:absolute;top:-7%;left:0;right:0;z-index:14;text-align:center;font:900 clamp(8px,1.3vw,17px) Georgia,serif;color:#fff4b7;text-shadow:0 1px #59310f,0 0 8px #7afaff;pointer-events:none}
+@keyframes superScatterPulse{from{filter:drop-shadow(0 0 8px #5bc8ff)}to{filter:drop-shadow(0 0 21px #fff8aa) drop-shadow(0 0 10px #7eeaff)}}
+.god-column{isolation:isolate}
+.god-column .super-hammer{position:absolute;z-index:7;width:15%;height:36%;left:77%;top:24%;opacity:0;pointer-events:none;transform-origin:50% 87%;transform:rotate(70deg)}
+.god-column .super-hammer:before{content:"";position:absolute;left:42%;top:10%;height:90%;width:16%;border:2px solid #b87933;border-radius:8px;background:linear-gradient(90deg,#65391f,#edbd70,#704024)}
+.god-column .super-hammer:after{content:"";position:absolute;left:4%;top:0;width:94%;height:29%;border:2px solid #fbe4a6;border-radius:7px;background:linear-gradient(140deg,#fff6c4,#d6a241 48%,#704021 90%);box-shadow:0 0 16px #a5efff}
+.god-column.super-summon .super-hammer{animation:zeusRaiseHammer 1.4s ease-in-out both}
+.god-column.super-summon .god-art{animation:zeusRaiseBody 1.4s ease-in-out both!important}
+@keyframes zeusRaiseHammer{0%{opacity:0;transform:rotate(70deg) translateY(20%)}16%{opacity:1}55%{opacity:1;transform:rotate(-35deg) translateY(-15%)}78%{opacity:1;transform:rotate(-35deg) translateY(-15%)}100%{opacity:0;transform:rotate(70deg)}}
+@keyframes zeusRaiseBody{0%,100%{transform:translateY(0)}55%{transform:translateY(-2%) rotate(-3deg)}}
+@media(orientation:portrait){.god-column.super-summon{display:block;position:absolute;z-index:12;right:0;top:24%;width:23%;height:32%;pointer-events:none}.god-column.super-summon .god-label{display:none}}
+@media(prefers-reduced-motion:reduce){.board .cell.super-scatter,.god-column.super-summon .super-hammer,.god-column.super-summon .god-art{animation:none!important}.god-column.super-summon .super-hammer{opacity:1;transform:rotate(-35deg)}}
