@@ -81,6 +81,34 @@ export function openDb(file) {
       game TEXT PRIMARY KEY,
       data TEXT NOT NULL
     );
+
+    -- Lobby social: nível, sequência do bónus diário, missões e prémios pendentes.
+    CREATE TABLE IF NOT EXISTS social_profiles (
+      user_id INTEGER PRIMARY KEY REFERENCES users(id),
+      xp INTEGER NOT NULL DEFAULT 0,
+      xp_rem INTEGER NOT NULL DEFAULT 0,     -- cêntimos apostados que ainda não somam 1 XP
+      streak INTEGER NOT NULL DEFAULT 0,
+      last_daily TEXT                        -- dia (Lisboa) do último bónus diário
+    );
+    CREATE TABLE IF NOT EXISTS social_daily (
+      user_id INTEGER NOT NULL REFERENCES users(id),
+      day TEXT NOT NULL,
+      spins INTEGER NOT NULL DEFAULT 0,
+      wagered INTEGER NOT NULL DEFAULT 0,
+      games TEXT NOT NULL DEFAULT '[]',
+      claimed TEXT NOT NULL DEFAULT '[]',
+      PRIMARY KEY (user_id, day)
+    );
+    CREATE TABLE IF NOT EXISTS social_rewards (
+      id INTEGER PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id),
+      kind TEXT NOT NULL CHECK (kind IN ('jackpot','level')),
+      amount INTEGER NOT NULL CHECK (amount > 0),
+      note TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      claimed_at TEXT
+    );
+    CREATE INDEX IF NOT EXISTS social_rewards_user ON social_rewards(user_id, claimed_at);
   `);
   return db;
 }

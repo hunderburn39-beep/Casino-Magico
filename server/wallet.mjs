@@ -1,6 +1,7 @@
 // Carteira: depósitos, levantamentos, apostas e prémios.
 // Créditos fictícios — nenhum pagamento real é processado.
 import { tx } from './db.mjs';
+import { onBet } from './social.mjs';
 
 export const LIMITS = {
   minDeposit: 500,          // 5,00
@@ -37,6 +38,8 @@ export function move(db, userId, kind, amount, ref = null, note = null) {
   db.prepare('UPDATE users SET balance = ? WHERE id = ?').run(after, userId);
   db.prepare('INSERT INTO transactions (user_id, kind, amount, balance_after, ref, note) VALUES (?,?,?,?,?,?)')
     .run(userId, kind, amount, after, ref, note);
+  // Lobby social: XP, missões e Jackpot Mágico (não mexe no saldo).
+  if (kind === 'bet' && amount < 0) onBet(db, userId, -amount, /^R\d+$/.test(ref || '') ? note : ref);
   return after;
 }
 

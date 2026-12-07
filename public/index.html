@@ -1,36 +1,135 @@
 <!doctype html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Casino Mágico — Slots</title><link rel="stylesheet" href="/css/app.css"></head>
+<title>Casino Mágico — Slots</title><link rel="stylesheet" href="/css/app.css"><link rel="stylesheet" href="/css/lobby.css"></head>
 <body>
 <header id="top" class="top"></header>
-<main>
-  <section class="hero" id="hero">
-    <h1>Slots originais do Jardim Mágico</h1>
-    <p>Cria conta, deposita créditos fictícios e joga. Os jogos com o selo <b>Conta</b> usam o teu saldo e são calculados no servidor.</p>
-    <div id="heroCta"></div>
+<main class="lobby">
+  <section class="jp" aria-live="polite">
+    <small>✦ Jackpot Mágico ✦</small>
+    <div class="pot" id="pot">—</div>
+    <div class="last" id="last">Cada aposta em qualquer jogo pode ganhar o pote inteiro.</div>
   </section>
-  <h2>Jogos</h2>
-  <div class="grid" id="wallet"></div>
-  <h2 id="demoTitle">Em modo demo <span class="muted" style="font-size:13px;font-weight:400">· créditos próprios do jogo, ainda não ligados ao saldo</span></h2>
-  <div class="grid" id="demo"></div>
-  <p class="note">Plataforma de entretenimento com créditos fictícios, sem valor monetário. Não há pagamentos nem prémios reais. +18.</p>
+
+  <section id="guest" class="hero" hidden style="margin-top:14px">
+    <h1>Bem-vindo ao Casino Mágico</h1>
+    <p>Cria conta e recebe já o bónus diário. Sobe de nível, completa missões e tenta o Jackpot Mágico. Tudo com créditos fictícios.</p>
+    <button class="btn gold" onclick="openAuth('register')">Criar conta grátis</button>
+  </section>
+
+  <section id="me" hidden>
+    <div class="player">
+      <div class="lvl" id="lvl">1</div>
+      <div class="xp"><b id="lvlName">Nível 1</b> <small id="xpTxt"></small><div class="bar"><i id="xpBar"></i></div></div>
+      <a class="btn small ghost" href="/conta.html">Conta</a>
+    </div>
+    <div class="rewards" id="rewards"></div>
+    <div class="row">
+      <div class="box">
+        <h3>🎁 Bónus diário <span class="muted" id="streakTxt"></span></h3>
+        <div class="week" id="week"></div>
+        <button class="btn gold" style="width:100%" id="dailyBtn">Recolher</button>
+      </div>
+      <div class="box">
+        <h3>🎯 Missões de hoje <span class="muted">renovam à meia-noite</span></h3>
+        <div id="missions"></div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="filters" id="filters" aria-label="Categorias"></nav>
+  <div class="games" id="games"></div>
+  <p class="note">Plataforma de entretenimento com créditos fictícios, sem valor monetário. Não há pagamentos nem prémios reais. +18. O bónus diário, as missões, os níveis e o Jackpot Mágico também são em créditos fictícios.</p>
 </main>
 <script src="/js/app.js"></script>
 <script>
-(async () => {
-  const user = await renderTop();
-  $('#heroCta').innerHTML = user
-    ? `<a class="btn gold" href="/jogar.html?id=classic-slot">Jogar Classic Slot</a>`
-    : `<button class="btn gold" onclick="openAuth('register')">Criar conta grátis</button>`;
-  const { games } = await api('/api/games');
-  const card = g => `<a class="card" style="--c:${g.color}" href="/jogar.html?id=${encodeURIComponent(g.id)}">
-      <span class="tag ${g.mode === 'wallet' ? 'live' : ''}">${g.mode === 'wallet' ? 'Conta' : 'Demo'}</span>
+const CATS = [['todos', 'Todos'], ['destaque', '⭐ Destaques'], ['cascatas', 'Cascatas'], ['bonus', 'Com bónus'], ['classicas', 'Clássicas'], ['raspadinhas', 'Raspadinhas']];
+let games = [], cat = 'todos', shownPot = 0;
+
+function animatePot(to) {
+  const from = shownPot || to, t0 = performance.now(), dur = 900;
+  const step = t => { const k = Math.min(1, (t - t0) / dur); shownPot = Math.round(from + (to - from) * k); $('#pot').textContent = fmt(shownPot); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function renderJackpot(j) {
+  animatePot(j.pot);
+  if (j.last) {
+    const g = games.find(x => x.id === j.last.game);
+    $('#last').textContent = `Último: ${j.last.name} ganhou ${fmt(j.last.amount)}${g ? ' no ' + g.name : ''}`;
+  }
+}
+
+function renderGames() {
+  $('#filters').innerHTML = CATS.filter(([k]) => k === 'todos' || games.some(g => g.tags?.includes(k)))
+    .map(([k, n]) => `<button class="btn ${k === cat ? 'on' : ''}" data-c="${k}">${n}</button>`).join('');
+  $('#filters').querySelectorAll('button').forEach(b => b.onclick = () => { cat = b.dataset.c; renderGames(); });
+  const list = games.filter(g => cat === 'todos' || g.tags?.includes(cat));
+  $('#games').innerHTML = list.map((g, i) => {
+    const big = cat === 'todos' && i === 0 ? ' big' : '';
+    const hot = g.tags?.includes('destaque') ? '<span class="hot">Popular</span>' : '';
+    return `<a class="card${big}" style="--c:${g.color}" href="/jogar.html?id=${encodeURIComponent(g.id)}">
+      ${g.mode === 'demo' ? '<span class="tag">Demo</span>' : ''}${hot}
       <div class="art">${esc(g.art)}</div>
-      <div class="info"><b>${esc(g.name)}</b><small>${esc(g.theme)}${g.rtp ? ` · RTP ${g.rtp}%` : ''}</small></div></a>`;
-  $('#wallet').innerHTML = games.filter(g => g.mode === 'wallet').map(card).join('');
-  const demo = games.filter(g => g.mode === 'demo');
-  $('#demo').innerHTML = demo.map(card).join('');
-  $('#demoTitle').hidden = !demo.length;
+      <div class="info"><b>${esc(g.name)}</b><small>${esc(g.theme)}</small></div></a>`;
+  }).join('');
+}
+
+function burst(title, amount, emoji) {
+  const d = document.createElement('div'); d.className = 'burst';
+  d.innerHTML = `<div class="panel"><div style="font-size:54px">${emoji}</div><b>${esc(title)}</b><div class="big">+${fmt(amount)}</div><button class="btn gold" style="width:100%">Fantástico!</button></div>`;
+  d.onclick = () => d.remove(); document.body.append(d);
+}
+const setBal = b => { if ($('#bal')) $('#bal').textContent = fmt(b); };
+
+function renderSocial(s) {
+  const p = s.profile, span = p.levelNext - p.levelStart, cur = p.xp - p.levelStart;
+  $('#lvl').textContent = p.level; $('#lvlName').textContent = `Nível ${p.level}`;
+  $('#xpTxt').textContent = `${cur} / ${span} XP para o nível ${p.level + 1}`;
+  $('#xpBar').style.width = `${Math.min(100, cur / span * 100)}%`;
+
+  const d = s.daily, today = (d.streak - 1) % 7;
+  $('#streakTxt').textContent = `sequência: ${d.streak} dia${d.streak > 1 ? 's' : ''}`;
+  $('#week').innerHTML = d.week.map((c, i) => `<div class="${i < today || (i === today && !d.available) ? 'done' : i === today ? 'today' : ''}">Dia ${i + 1}<b>${(c / 100).toLocaleString('pt-PT')}</b></div>`).join('');
+  const btn = $('#dailyBtn');
+  btn.disabled = !d.available;
+  btn.textContent = d.available ? `Recolher ${fmt(d.amount)}` : 'Volta amanhã';
+  btn.onclick = () => claim('/api/social/daily', 'Bónus diário', '🎁');
+
+  $('#missions').innerHTML = s.missions.map(m => `<div class="mission">
+      <b>${esc(m.title)}</b>
+      <div class="bar"><i style="width:${m.progress / m.target * 100}%"></i></div>
+      <small>${m.type === 'wager' ? `${m.progress / 100} / ${m.target / 100}` : `${m.progress} / ${m.target}`} · prémio ${fmt(m.reward)} + ${m.xp} XP</small>
+      <button class="btn small ${m.done && !m.claimed ? 'gold' : ''}" data-m="${m.id}" ${m.done && !m.claimed ? '' : 'disabled'}>${m.claimed ? '✓ Feita' : m.done ? 'Recolher' : 'A fazer'}</button>
+    </div>`).join('');
+  $('#missions').querySelectorAll('[data-m]').forEach(b => b.onclick = () => claim(`/api/social/missions/${b.dataset.m}/claim`, 'Missão completa', '🎯'));
+
+  $('#rewards').innerHTML = s.rewards.map(r => `<div class="reward">
+      <span class="em">${r.kind === 'jackpot' ? '💰' : '⬆️'}</span>
+      <div><b>${r.kind === 'jackpot' ? 'Ganhaste o Jackpot Mágico!' : `Subiste ao ${esc(r.note)}!`}</b><br><small class="muted">${fmt(r.amount)} à tua espera</small></div>
+      <button class="btn gold small" data-r="${r.id}" data-k="${r.kind}">Recolher</button></div>`).join('');
+  $('#rewards').querySelectorAll('[data-r]').forEach(b => b.onclick = () =>
+    claim(`/api/social/rewards/${b.dataset.r}/claim`, b.dataset.k === 'jackpot' ? 'Jackpot Mágico' : 'Prémio de nível', b.dataset.k === 'jackpot' ? '💰' : '⬆️'));
+  renderJackpot(s.jackpot);
+}
+
+async function claim(url, title, emoji) {
+  try {
+    const r = await api(url, {});
+    setBal(r.balance); burst(title, r.amount, emoji);
+    renderSocial(await api('/api/social'));
+  } catch (e) { toast(e.message, true); }
+}
+
+(async () => {
+  const [user, cat0] = await Promise.all([renderTop(), api('/api/games')]);
+  games = cat0.games; renderGames();
+  if (user) { $('#me').hidden = false; renderSocial(await api('/api/social')); }
+  else { $('#guest').hidden = false; renderJackpot(await api('/api/jackpot')); }
+  // Atualiza o pote e o progresso de vez em quando e ao voltar ao separador.
+  const refresh = async () => {
+    try { user ? renderSocial(await api('/api/social')) : renderJackpot(await api('/api/jackpot')); } catch {}
+  };
+  setInterval(() => { if (!document.hidden) refresh(); }, 15000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 })();
 </script>
 </body></html>

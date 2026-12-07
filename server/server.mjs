@@ -17,6 +17,7 @@ import * as templo from './games/templo.mjs';
 import * as pantanal from './games/pantanal.mjs';
 import * as jardim from './games/jardim.mjs';
 import { GAMES } from './games/catalog.mjs';
+import * as social from './social.mjs';
 import { createPersistence } from './persist.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -60,6 +61,11 @@ export function createApp({ dbFile = DEFAULT_DB, adminEmail = process.env.CASINO
     if (route === 'GET /api/status') return send(res, 200, { ok: true, ...(persistence ? persistence.status() : { persistence: 'off' }) });
     if (route === 'GET /api/me') return send(res, 200, { user: publicUser(me) });
     if (route === 'GET /api/games') return send(res, 200, { games: GAMES });
+    if (route === 'GET /api/jackpot') return send(res, 200, social.jackpotPublic(db));
+    if (route === 'GET /api/social') { const u = need(); return send(res, 200, social.state(db, u.id)); }
+    if (route === 'POST /api/social/daily') { const u = need(); return send(res, 200, social.claimDaily(db, u.id)); }
+    if (req.method === 'POST' && (m = path.match(/^\/api\/social\/missions\/(\d+)\/claim$/))) { const u = need(); return send(res, 200, social.claimMission(db, u.id, Number(m[1]))); }
+    if (req.method === 'POST' && (m = path.match(/^\/api\/social\/rewards\/(\d+)\/claim$/))) { const u = need(); return send(res, 200, social.claimReward(db, u.id, Number(m[1]))); }
 
     if (route === 'POST /api/register' || route === 'POST /api/login') {
       const ip = req.socket.remoteAddress;
@@ -118,11 +124,12 @@ export function createApp({ dbFile = DEFAULT_DB, adminEmail = process.env.CASINO
         return send(res, 200, {
           users: db.prepare('SELECT id, name, email, balance, created_at FROM users ORDER BY id DESC LIMIT 200').all(),
           pending: db.prepare(`SELECT w.*, u.name, u.email FROM withdrawals w JOIN users u ON u.id = w.user_id WHERE w.status = 'pending' ORDER BY w.id`).all(),
-          totals: { deposits: sum('deposit'), bets: -sum('bet'), wins: sum('win'), balances: db.prepare('SELECT COALESCE(SUM(balance),0) s FROM users').get().s },
+          totals: { deposits: sum('deposit'), bets: -sum('bet'), wins: sum('win'), balances: db.prepare('SELECT COALESCE(SUM(balance),0) s FROM users').get().s, bonuses: sum('bonus') },
           games: db.prepare(`SELECT CASE WHEN ref GLOB 'R[0-9]*' THEN note ELSE ref END AS game,
               SUM(kind = 'bet') rounds, -SUM(CASE WHEN kind = 'bet' THEN amount ELSE 0 END) bet, SUM(CASE WHEN kind = 'win' THEN amount ELSE 0 END) win
             FROM transactions WHERE kind IN ('bet','win') GROUP BY 1`).all(),
           farao: farao.economy(db),
+          social: social.economy(db),
         });
       }
       if (route === 'POST /api/admin/games/farao-eterno') return send(res, 200, farao.adminEconomy(db, await body(req)));

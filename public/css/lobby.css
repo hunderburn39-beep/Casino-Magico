@@ -1,0 +1,57 @@
+/* Lobby social do Casino Mágico — design próprio */
+.lobby{max-width:1180px}
+.jp{position:relative;overflow:hidden;border-radius:22px;padding:22px 20px 18px;text-align:center;
+  background:radial-gradient(500px 220px at 50% 0,#6b3fb0 0,transparent 70%),linear-gradient(160deg,#2a1450,#120c22 70%);
+  border:1px solid #5b44a0;box-shadow:inset 0 0 40px #8a5cff33,0 10px 30px #0008}
+.jp::before{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent 0 20deg,#ffd97722 20deg 30deg,transparent 30deg 60deg,#ffd97722 60deg 70deg,transparent 70deg 110deg,#ffd97722 110deg 120deg,transparent 120deg);animation:jpSpin 30s linear infinite;pointer-events:none}
+@keyframes jpSpin{to{transform:rotate(360deg)}}
+.jp small{position:relative;display:block;letter-spacing:.3em;font-size:12px;font-weight:800;color:#d9c8ff;text-transform:uppercase}
+.jp .pot{position:relative;font:900 clamp(34px,8vw,58px)/1.1 Georgia,serif;color:var(--gold);text-shadow:0 2px 0 #7a4b00,0 0 24px #ffcf5a88;font-variant-numeric:tabular-nums;margin:4px 0}
+.jp .last{position:relative;font-size:13px;color:#cfc4e6;min-height:1.2em}
+
+.player{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;margin:14px 0 4px;padding:12px 14px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+.lvl{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font:900 18px Georgia,serif;color:#2a1800;
+  background:radial-gradient(circle at 35% 30%,#fff3c4,var(--gold) 45%,var(--gold2));box-shadow:0 0 0 3px #3a2a00,0 0 18px #f2c14e66}
+.xp b{font-size:14px}
+.xp small{color:var(--muted);font-size:12px}
+.bar{height:10px;border-radius:99px;background:#0e0c15;border:1px solid var(--line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8a5cff,#f2c14e);border-radius:inherit;transition:width .6s}
+
+.row{display:grid;grid-template-columns:1fr 1.4fr;gap:14px;margin-top:14px}
+@media (max-width:760px){.row{grid-template-columns:1fr}}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.box h3{margin:0 0 10px;font-size:15px;display:flex;align-items:center;gap:8px}
+.box h3 .muted{font-weight:400;font-size:12px;margin-left:auto}
+
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:12px}
+.week div{border-radius:10px;padding:8px 2px;text-align:center;background:#0f0d16;border:1px solid var(--line);font-size:11px;color:var(--muted)}
+.week div b{display:block;color:var(--text);font-size:13px;margin-top:2px}
+.week .done{background:#1d2a20;border-color:#2f6b45;color:#8fe0b0}
+.week .today{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset;color:var(--gold)}
+
+.mission{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.mission:last-child{border-bottom:0}
+.mission .bar{grid-column:1}
+.mission small{color:var(--muted);font-size:12px}
+.mission .btn{grid-row:1/span 3;grid-column:2}
+
+.rewards{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.reward{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:linear-gradient(90deg,#4a2a00,#2a1648);border:1px solid var(--gold2);animation:pulse 1.6s ease-in-out infinite}
+.reward .em{font-size:28px}
+.reward div{flex:1}
+@keyframes pulse{50%{box-shadow:0 0 18px #f2c14e66}}
+
+.filters{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin:22px 0 6px;scrollbar-width:none}
+.filters button{flex:none;border-radius:99px;padding:7px 14px;font-size:13px}
+.filters button.on{background:var(--gold);color:#2a1800}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.games .card .art{font-size:50px}
+.games .card.big{grid-column:span 2}
+.games .card.big .art{aspect-ratio:auto;height:100%;min-height:150px;font-size:72px}
+@media (max-width:520px){.games{grid-template-columns:repeat(2,1fr)}.games .card.big{grid-column:span 2}}
+.card .hot{position:absolute;top:8px;right:8px;font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px;background:var(--gold);color:#2a1800}
+
+.burst{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:#000c;animation:fade .25s}
+.burst .panel{text-align:center;width:min(360px,92vw);border-color:var(--gold2)}
+.burst .big{font:900 40px Georgia,serif;color:var(--gold);margin:6px 0}
+@keyframes fade{from{opacity:0}}

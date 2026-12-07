@@ -32,6 +32,18 @@ Testes: `npm test` (contas, carteira, idempotência das rondas, corridas no sald
 - **Jogo responsável**: limite de depósito e pausa (24 h a 6 meses) que bloqueia depósitos e jogo; uma pausa ativa não pode ser encurtada.
 - **Admin**: totais, margem da casa, RTP real por jogo, clientes, levantamentos pendentes.
 
+## Lobby social
+
+O lobby tem uma camada social própria (`server/social.mjs`), toda em créditos fictícios e calculada no servidor:
+
+- **Níveis**: 1 XP por crédito apostado em qualquer jogo. Cada subida de nível dá um prémio (nível × 1 cr, máx. 50 cr) que fica à espera no lobby.
+- **Bónus diário**: uma vez por dia (hora de Lisboa), com sequência de 7 dias (2 → 12 cr) e +2% por nível (até ao nível 50). Falhar um dia recomeça a sequência.
+- **Missões diárias**: 3 por dia (rondas, total apostado, jogos diferentes), com prémio em créditos + 25 XP.
+- **Jackpot Mágico**: pote partilhado por todos os jogos. Começa em 100 cr, recebe 0,5% de cada aposta e sai com probabilidade proporcional à aposta (1 em 40 000 cr apostados). O prémio fica pendente e recolhe-se no lobby.
+- A autoexclusão bloqueia todas as recolhas. Os montantes ficam no livro-razão como `bonus` e aparecem no Admin (`social`).
+
+Custo para a casa: o jackpot devolve cerca de 0,75% do apostado; o bónus diário e as missões somam no máximo ~25 cr por jogador por dia. As constantes estão em `CONFIG` no início de `server/social.mjs`.
+
 ## Jogos
 
 Todos os jogos usam o saldo da conta. Cada aposta e cada prémio ficam no livro-razão, e o sorteio é feito no servidor (`server/games/`). O cliente recebe o resultado e anima-o com o código original do jogo.

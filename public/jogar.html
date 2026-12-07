@@ -24,6 +24,22 @@
     $('#banner').innerHTML = '<div class="banner">Modo demo: este jogo usa os créditos próprios e não mexe no saldo da tua conta.</div>';
   $('#game').src = g.url;
   // O jogo ligado à conta avisa o saldo novo depois de cada ronda.
+  // Prémios do lobby social (Jackpot Mágico, subida de nível) aparecem como aviso.
+  if (user) {
+    let seen = null;
+    const check = async () => {
+      try {
+        const { rewards } = await api('/api/social');
+        const ids = rewards.map(r => r.id).join(',');
+        if (seen !== null && ids && ids !== seen) {
+          const jp = rewards.find(r => r.kind === 'jackpot');
+          $('#banner').innerHTML = `<div class="banner">${jp ? `💰 Ganhaste o Jackpot Mágico: ${fmt(jp.amount)}!` : '⬆️ Subiste de nível!'} <a href="/">Recolher no lobby</a></div>`;
+        }
+        seen = ids;
+      } catch {}
+    };
+    check(); setInterval(() => { if (!document.hidden) check(); }, 20000);
+  }
   addEventListener('message', e => {
     if (e.origin === location.origin && e.data?.type === 'casino:balance' && $('#bal')) $('#bal').textContent = fmt(e.data.balance);
   });
