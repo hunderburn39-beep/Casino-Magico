@@ -149,8 +149,20 @@ export function state(db, userId) {
       }),
       rewards: db.prepare('SELECT id, kind, amount, note, created_at FROM social_rewards WHERE user_id = ? AND claimed_at IS NULL ORDER BY id').all(userId),
       jackpot: jackpotPublic(db),
+      recent: db.prepare(`SELECT g FROM (SELECT CASE WHEN ref GLOB 'R[0-9]*' THEN note ELSE ref END AS g, MAX(id) last
+          FROM transactions WHERE user_id = ? AND kind = 'bet' AND created_at >= datetime('now','-14 days') GROUP BY 1)
+          ORDER BY last DESC LIMIT 6`).all(userId).map(r => r.g),
     };
   });
+}
+
+// Maiores prémios das últimas 24 h (só o primeiro nome) para o quadro do lobby.
+export function winners(db, limit = 8) {
+  return db.prepare(`SELECT u.name, t.amount, CASE WHEN t.ref GLOB 'R[0-9]*' THEN t.note ELSE t.ref END AS game
+      FROM transactions t JOIN users u ON u.id = t.user_id
+      WHERE t.kind = 'win' AND t.created_at >= datetime('now','-1 day')
+      ORDER BY t.amount DESC LIMIT ?`).all(limit)
+    .map(r => ({ name: String(r.name || 'Jogador').split(/\s+/)[0].slice(0, 20), amount: r.amount, game: r.game }));
 }
 
 function assertCanClaim(db, userId) {

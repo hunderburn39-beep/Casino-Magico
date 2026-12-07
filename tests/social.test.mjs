@@ -124,3 +124,17 @@ test('jogos com estado (Faraó) também contam para o lobby social', async () =>
     assert.equal(st.missions.find(m => m.type === 'games').progress, 1);
   } finally { server.close(); }
 });
+
+test('jogos recentes e quadro de prémios', async () => {
+  const { server, p } = await boot();
+  try {
+    await p('/api/register', { email: 'r@x.pt', name: 'Rita Gomes', password: 'segredo123', adult: true });
+    await p('/api/deposit', { amount: 100000, method: 'mbway' });
+    let won = 0;
+    for (let i = 0; i < 40; i++) won += (await p('/api/games/classic-slot/spin', { bet: 200, roundId: `recent-ronda-${String(i).padStart(3, '0')}` })).body.win;
+    assert.deepEqual((await p('/api/social')).body.recent, ['classic-slot']);
+    const j = (await p('/api/jackpot')).body;
+    if (won > 0) { assert.equal(j.winners[0].name, 'Rita'); assert.equal(j.winners[0].game, 'classic-slot'); }
+    assert.ok(!('email' in (j.winners[0] || {})));
+  } finally { server.close(); }
+});

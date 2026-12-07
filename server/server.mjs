@@ -61,7 +61,7 @@ export function createApp({ dbFile = DEFAULT_DB, adminEmail = process.env.CASINO
     if (route === 'GET /api/status') return send(res, 200, { ok: true, ...(persistence ? persistence.status() : { persistence: 'off' }) });
     if (route === 'GET /api/me') return send(res, 200, { user: publicUser(me) });
     if (route === 'GET /api/games') return send(res, 200, { games: GAMES });
-    if (route === 'GET /api/jackpot') return send(res, 200, social.jackpotPublic(db));
+    if (route === 'GET /api/jackpot') return send(res, 200, { ...social.jackpotPublic(db), winners: social.winners(db) });
     if (route === 'GET /api/social') { const u = need(); return send(res, 200, social.state(db, u.id)); }
     if (route === 'POST /api/social/daily') { const u = need(); return send(res, 200, social.claimDaily(db, u.id)); }
     if (req.method === 'POST' && (m = path.match(/^\/api\/social\/missions\/(\d+)\/claim$/))) { const u = need(); return send(res, 200, social.claimMission(db, u.id, Number(m[1]))); }

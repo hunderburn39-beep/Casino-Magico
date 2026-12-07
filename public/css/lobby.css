@@ -55,3 +55,32 @@
 .burst .panel{text-align:center;width:min(360px,92vw);border-color:var(--gold2)}
 .burst .big{font:900 40px Georgia,serif;color:var(--gold);margin:6px 0}
 @keyframes fade{from{opacity:0}}
+
+/* capas SVG */
+.card .art:has(.cover){background:none;font-size:0;aspect-ratio:4/3}
+.games .card.big .art:has(.cover){aspect-ratio:8/3;height:auto;min-height:0}
+.cover{display:block;width:100%;height:100%}
+.cover .emblem{filter:drop-shadow(0 4px 6px #0009);transition:transform .25s;transform-box:fill-box;transform-origin:center}
+.cover .rays{animation:jpSpin 40s linear infinite}
+.card:hover .cover .emblem{transform:scale(1.12) rotate(-4deg)}
+.card .info{padding:8px 12px}
+@media (prefers-reduced-motion:reduce){.cover .rays,.jp::before,.ticker .track,.reward{animation:none}}
+
+/* quadro de prémios */
+.ticker{overflow:hidden;margin-top:10px;border-radius:12px;background:#120f1c;border:1px solid var(--line);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.ticker .track{display:flex;gap:28px;width:max-content;padding:9px 0;animation:tick 40s linear infinite;font-size:13px;white-space:nowrap;color:var(--muted)}
+.ticker b{color:var(--text)}.ticker em{color:var(--gold);font-style:normal;font-weight:800}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+/* continua a jogar */
+.sec{font-size:15px;margin:20px 0 8px}
+.recent{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.mini{flex:none;width:132px;border-radius:12px;overflow:hidden;border:1px solid var(--line);aspect-ratio:4/3;transition:transform .15s}
+.mini:hover{transform:translateY(-2px)}
+
+/* confetis */
+.burst{overflow:hidden}
+.burst .panel{position:relative;z-index:1;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.confetti{position:absolute;top:-12px;width:8px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--x),105vh) rotate(var(--r))}}
