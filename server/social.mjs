@@ -9,12 +9,14 @@
 import { tx } from './db.mjs';
 import { move, isExcluded, WalletError } from './wallet.mjs';
 import { cryptoFloat } from './games/rng.mjs';
+import { GAMES } from './games/catalog.mjs';
 
 export const CONFIG = {
   xpPerCredit: 1,                        // 1 XP por crédito apostado
   daily: [200, 300, 400, 500, 600, 800, 1200], // cêntimos, dia 1..7 da sequência
   dailyLevelBoost: 0.02,                 // +2% por nível, até ao nível 50
   levelReward: lvl => Math.min(5000, lvl * 100), // cêntimos ao subir de nível (máx. 50 cr)
+  wheel: { every: 8 * 3600e3, prizes: [100, 600, 200, 300, 100, 1500, 200, 400] }, // cêntimos, fatias com a mesma probabilidade
   jackpot: {
     seed: 10000,                         // 100 cr ao recomeçar
     contribution: 0.005,                 // 0,5% de cada aposta vai para o pote
@@ -54,6 +56,10 @@ function addXp(db, userId, xp) {
   for (let l = before + 1; l <= after; l++)
     db.prepare("INSERT INTO social_rewards (user_id, kind, amount, note) VALUES (?, 'level', ?, ?)").run(userId, CONFIG.levelReward(l), `Nível ${l}`);
 }
+
+// Escalões pelo nível.
+export const TIERS = [[1, 'Bronze'], [10, 'Prata'], [25, 'Ouro'], [50, 'Diamante']];
+export const tierOf = lvl => { let t = TIERS[0]; for (const x of TIERS) if (lvl >= x[0]) t = x; const i = TIERS.indexOf(t); return { name: t[1], index: i, nextAt: TIERS[i + 1]?.[0] ?? null, nextName: TIERS[i + 1]?.[1] ?? null }; };
 
 // ---------- missões ----------
 // Três missões por dia, iguais para o mesmo jogador no mesmo dia.
@@ -141,7 +147,9 @@ export function state(db, userId) {
     const p = profile(db, userId), day = dayOf(), row = dailyRow(db, userId, day);
     const lv = levelFor(p.xp);
     return {
-      profile: { level: lv.level, xp: p.xp, levelStart: lv.start, levelNext: lv.next },
+      profile: { level: lv.level, xp: p.xp, levelStart: lv.start, levelNext: lv.next, tier: tierOf(lv.level) },
+      wheel: wheelOffer(p),
+      favorites: JSON.parse(p.favorites || '[]'),
       daily: dailyOffer(p, day),
       missions: missionsFor(userId, day).map(m => {
         const progress = Math.min(m.target, progressOf(row, m.type));
@@ -163,6 +171,34 @@ export function winners(db, limit = 8) {
       WHERE t.kind = 'win' AND t.created_at >= datetime('now','-1 day')
       ORDER BY t.amount DESC LIMIT ?`).all(limit)
     .map(r => ({ name: String(r.name || 'Jogador').split(/\s+/)[0].slice(0, 20), amount: r.amount, game: r.game }));
+}
+
+function wheelOffer(p, now = Date.now()) {
+  const next = p.last_wheel ? new Date(p.last_wheel).getTime() + CONFIG.wheel.every : 0;
+  return { available: now >= next, nextAt: next > now ? new Date(next).toISOString() : null, prizes: CONFIG.wheel.prizes };
+}
+
+export function spinWheel(db, userId, rnd = cryptoFloat) {
+  return tx(db, () => {
+    assertCanClaim(db, userId);
+    const p = profile(db, userId);
+    if (!wheelOffer(p).available) throw new WalletError('wheel', 'A Roda da Sorte ainda está a recarregar.');
+    const prizes = CONFIG.wheel.prizes, index = Math.floor(rnd() * prizes.length);
+    db.prepare('UPDATE social_profiles SET last_wheel = ? WHERE user_id = ?').run(new Date().toISOString(), userId);
+    const balance = move(db, userId, 'bonus', prizes[index], `RODA-${Date.now()}`, 'Roda da Sorte');
+    return { index, amount: prizes[index], balance, wheel: wheelOffer(profile(db, userId)) };
+  });
+}
+
+export function setFavorite(db, userId, { id, on }) {
+  if (!GAMES.some(g => g.id === id)) throw new WalletError('game', 'Jogo desconhecido.');
+  return tx(db, () => {
+    const p = profile(db, userId);
+    let fav = JSON.parse(p.favorites || '[]').filter(x => x !== id);
+    if (on) fav = [id, ...fav].slice(0, 30);
+    db.prepare('UPDATE social_profiles SET favorites = ? WHERE user_id = ?').run(JSON.stringify(fav), userId);
+    return { favorites: fav };
+  });
 }
 
 function assertCanClaim(db, userId) {
@@ -214,7 +250,8 @@ export function economy(db) {
   const j = loadJackpot(db);
   const sum = k => db.prepare("SELECT COALESCE(SUM(amount),0) s FROM transactions WHERE kind = 'bonus' AND ref GLOB ?").get(k).s;
   return {
-    jackpot: { pot: j.pot, hits: j.hits, paid: j.paid, contributed: Math.round(j.contributed) },
-    bonuses: { daily: sum('D*'), missions: sum('M*'), rewards: sum('S*') },
+    wheel: { every: 8 * 3600e3, prizes: [100, 600, 200, 300, 100, 1500, 200, 400] }, // cêntimos, fatias com a mesma probabilidade
+  jackpot: { pot: j.pot, hits: j.hits, paid: j.paid, contributed: Math.round(j.contributed) },
+    bonuses: { daily: sum('D*'), missions: sum('M*'), rewards: sum('S*'), wheel: sum('RODA-*') },
   };
 }

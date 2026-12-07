@@ -40,6 +40,9 @@ O lobby tem uma camada social própria (`server/social.mjs`), toda em créditos 
 - **Bónus diário**: uma vez por dia (hora de Lisboa), com sequência de 7 dias (2 → 12 cr) e +2% por nível (até ao nível 50). Falhar um dia recomeça a sequência.
 - **Missões diárias**: 3 por dia (rondas, total apostado, jogos diferentes), com prémio em créditos + 25 XP.
 - **Jackpot Mágico**: pote partilhado por todos os jogos. Começa em 100 cr, recebe 0,5% de cada aposta e sai com probabilidade proporcional à aposta (1 em 40 000 cr apostados). O prémio fica pendente e recolhe-se no lobby.
+- **Roda da Sorte**: grátis a cada 8 horas, 8 fatias com a mesma probabilidade (1 a 15 cr, média ~4,3 cr).
+- **Escalões**: Bronze (nível 1), Prata (10), Ouro (25), Diamante (50).
+- **Favoritos e pesquisa** de jogos no lobby.
 - A autoexclusão bloqueia todas as recolhas. Os montantes ficam no livro-razão como `bonus` e aparecem no Admin (`social`).
 
 Custo para a casa: o jackpot devolve cerca de 0,75% do apostado; o bónus diário e as missões somam no máximo ~25 cr por jogador por dia. As constantes estão em `CONFIG` no início de `server/social.mjs`.

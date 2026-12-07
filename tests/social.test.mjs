@@ -138,3 +138,28 @@ test('jogos recentes e quadro de prémios', async () => {
     assert.ok(!('email' in (j.winners[0] || {})));
   } finally { server.close(); }
 });
+
+test('Roda da Sorte, escalões e favoritos', async () => {
+  const { server, db, p } = await boot();
+  try {
+    const reg = await p('/api/register', { email: 'w@x.pt', name: 'Wes', password: 'segredo123', adult: true });
+    const id = reg.body.user.id;
+    let st = (await p('/api/social')).body;
+    assert.equal(st.wheel.available, true); assert.equal(st.profile.tier.name, 'Bronze');
+    const w = await p('/api/social/wheel', {});
+    assert.equal(w.status, 200); assert.equal(w.body.amount, social.CONFIG.wheel.prizes[w.body.index]);
+    assert.equal(w.body.balance, w.body.amount);
+    assert.equal((await p('/api/social/wheel', {})).status, 400, 'a recarregar');
+    db.prepare('UPDATE social_profiles SET last_wheel = ? WHERE user_id = ?').run(new Date(Date.now() - 9 * 3600e3).toISOString(), id);
+    assert.equal((await p('/api/social/wheel', {})).status, 200);
+    assert.equal(social.tierOf(10).name, 'Prata'); assert.equal(social.tierOf(60).name, 'Diamante');
+
+    assert.equal((await p('/api/social/favorites', { id: 'nao-existe', on: true })).status, 400);
+    await p('/api/social/favorites', { id: 'pantanal', on: true });
+    await p('/api/social/favorites', { id: 'halloween', on: true });
+    await p('/api/social/favorites', { id: 'pantanal', on: false });
+    st = (await p('/api/social')).body;
+    assert.deepEqual(st.favorites, ['halloween']);
+    ledgerOk(db, id);
+  } finally { server.close(); }
+});

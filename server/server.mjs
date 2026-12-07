@@ -63,6 +63,8 @@ export function createApp({ dbFile = DEFAULT_DB, adminEmail = process.env.CASINO
     if (route === 'GET /api/games') return send(res, 200, { games: GAMES });
     if (route === 'GET /api/jackpot') return send(res, 200, { ...social.jackpotPublic(db), winners: social.winners(db) });
     if (route === 'GET /api/social') { const u = need(); return send(res, 200, social.state(db, u.id)); }
+    if (route === 'POST /api/social/wheel') { const u = need(); return send(res, 200, social.spinWheel(db, u.id)); }
+    if (route === 'POST /api/social/favorites') { const u = need(); return send(res, 200, social.setFavorite(db, u.id, await body(req))); }
     if (route === 'POST /api/social/daily') { const u = need(); return send(res, 200, social.claimDaily(db, u.id)); }
     if (req.method === 'POST' && (m = path.match(/^\/api\/social\/missions\/(\d+)\/claim$/))) { const u = need(); return send(res, 200, social.claimMission(db, u.id, Number(m[1]))); }
     if (req.method === 'POST' && (m = path.match(/^\/api\/social\/rewards\/(\d+)\/claim$/))) { const u = need(); return send(res, 200, social.claimReward(db, u.id, Number(m[1]))); }

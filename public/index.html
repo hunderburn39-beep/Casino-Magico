@@ -20,10 +20,18 @@
   <section id="me" hidden>
     <div class="player">
       <div class="lvl" id="lvl">1</div>
-      <div class="xp"><b id="lvlName">Nível 1</b> <small id="xpTxt"></small><div class="bar"><i id="xpBar"></i></div></div>
+      <div class="xp"><b id="lvlName">Nível 1</b> <span class="tier" id="tier"></span> <small id="xpTxt"></small><div class="bar"><i id="xpBar"></i></div></div>
       <a class="btn small ghost" href="/conta.html">Conta</a>
     </div>
     <div class="rewards" id="rewards"></div>
+    <div class="box wheelbox">
+      <div class="wheelwrap"><div class="pointer"></div><svg id="wheel" viewBox="-110 -110 220 220"></svg></div>
+      <div class="wheelinfo">
+        <h3>🎡 Roda da Sorte</h3>
+        <p class="muted" id="wheelTxt">Grátis a cada 8 horas. Todas as fatias têm a mesma probabilidade.</p>
+        <button class="btn gold" id="wheelBtn">Girar</button>
+      </div>
+    </div>
     <div class="row">
       <div class="box">
         <h3>🎁 Bónus diário <span class="muted" id="streakTxt"></span></h3>
@@ -42,7 +50,7 @@
     <div class="recent" id="recent"></div>
   </section>
 
-  <nav class="filters" id="filters" aria-label="Categorias"></nav>
+  <div class="findrow"><nav class="filters" id="filters" aria-label="Categorias"></nav><input id="q" type="search" placeholder="🔍 Procurar jogo" aria-label="Procurar jogo"></div>
   <div class="games" id="games"></div>
   <p class="note">Plataforma de entretenimento com créditos fictícios, sem valor monetário. Não há pagamentos nem prémios reais. +18. O bónus diário, as missões, os níveis e o Jackpot Mágico também são em créditos fictícios.</p>
 </main>
@@ -50,7 +58,7 @@
 <script src="/js/covers.js"></script>
 <script>
 const CATS = [['todos', 'Todos'], ['destaque', '⭐ Destaques'], ['cascatas', 'Cascatas'], ['bonus', 'Com bónus'], ['classicas', 'Clássicas'], ['raspadinhas', 'Raspadinhas']];
-let games = [], cat = 'todos', shownPot = 0;
+let games = [], cat = 'todos', shownPot = 0, favs = [], loggedIn = false, wheelTurn = 0, wheelTimer = null;
 
 function animatePot(to) {
   const from = shownPot || to, t0 = performance.now(), dur = 900;
@@ -79,18 +87,68 @@ function renderJackpot(j) {
 }
 
 function renderGames() {
-  $('#filters').innerHTML = CATS.filter(([k]) => k === 'todos' || games.some(g => g.tags?.includes(k)))
+  const cats = favs.length ? [CATS[0], ['favoritos', '❤️ Favoritos'], ...CATS.slice(1)] : CATS;
+  if (cat === 'favoritos' && !favs.length) cat = 'todos';
+  $('#filters').innerHTML = cats.filter(([k]) => k === 'todos' || k === 'favoritos' || games.some(g => g.tags?.includes(k)))
     .map(([k, n]) => `<button class="btn ${k === cat ? 'on' : ''}" data-c="${k}">${n}</button>`).join('');
   $('#filters').querySelectorAll('button').forEach(b => b.onclick = () => { cat = b.dataset.c; renderGames(); });
-  const list = games.filter(g => cat === 'todos' || g.tags?.includes(cat));
+  const q = $('#q').value.trim().toLowerCase();
+  const list = games.filter(g => (cat === 'todos' || (cat === 'favoritos' ? favs.includes(g.id) : g.tags?.includes(cat)))
+    && (!q || `${g.name} ${g.theme}`.toLowerCase().includes(q)));
   $('#games').innerHTML = list.map((g, i) => {
-    const big = cat === 'todos' && i === 0 ? ' big' : '';
+    const big = cat === 'todos' && !q && i === 0 ? ' big' : '';
+    const fav = loggedIn ? `<button class="fav ${favs.includes(g.id) ? 'on' : ''}" data-f="${esc(g.id)}" aria-label="Favorito">${favs.includes(g.id) ? '❤️' : '🤍'}</button>` : '';
     const hot = g.tags?.includes('destaque') ? '<span class="hot">Popular</span>' : '';
     return `<a class="card${big}" style="--c:${g.color}" href="/jogar.html?id=${encodeURIComponent(g.id)}">
       ${g.mode === 'demo' ? '<span class="tag">Demo</span>' : ''}${hot}
-      <div class="art">${cover(g, !!big)}</div>
+      <div class="art">${cover(g, !!big)}</div>${fav}
       <div class="info"><small>${esc(g.theme)}</small></div></a>`;
-  }).join('');
+  }).join('') || '<p class="muted">Nenhum jogo encontrado.</p>';
+  $('#games').querySelectorAll('[data-f]').forEach(b => b.onclick = async e => {
+    e.preventDefault(); e.stopPropagation();
+    try { favs = (await api('/api/social/favorites', { id: b.dataset.f, on: !favs.includes(b.dataset.f) })).favorites; renderGames(); }
+    catch (err) { toast(err.message, true); }
+  });
+}
+
+// ---------- Roda da Sorte ----------
+function drawWheel(prizes) {
+  if ($('#wheel').dataset.ok) return;
+  const n = prizes.length, cols = ['#8a5cff', '#f2c14e', '#3ccf8e', '#ff5d6c', '#4dabf7', '#f2c14e', '#e0479e', '#3ccf8e'];
+  const seg = 360 / n, pt = (a, r) => [Math.sin(a * Math.PI / 180) * r, -Math.cos(a * Math.PI / 180) * r];
+  let h = '<g id="wheelRot">';
+  prizes.forEach((c, i) => {
+    const a0 = i * seg - seg / 2, a1 = a0 + seg, [x0, y0] = pt(a0, 100), [x1, y1] = pt(a1, 100), [tx, ty] = pt(i * seg, 66);
+    h += `<path d="M0 0L${x0} ${y0}A100 100 0 0 1 ${x1} ${y1}z" fill="${cols[i % cols.length]}" stroke="#1a1426" stroke-width="2"/>`;
+    h += `<text x="${tx}" y="${ty}" transform="rotate(${i * seg} ${tx} ${ty})" text-anchor="middle" dominant-baseline="middle" font-weight="900" font-size="17" fill="#1a1100">${c / 100}</text>`;
+  });
+  h += '</g><circle r="104" fill="none" stroke="#f2c14e" stroke-width="6"/><circle r="18" fill="#1a1426" stroke="#f2c14e" stroke-width="4"/><text y="5" text-anchor="middle" font-size="13">✦</text>';
+  $('#wheel').innerHTML = h; $('#wheel').dataset.ok = 1;
+}
+function renderWheel(w) {
+  drawWheel(w.prizes);
+  const btn = $('#wheelBtn');
+  clearInterval(wheelTimer);
+  if (w.available) { btn.disabled = false; btn.textContent = 'Girar grátis'; $('#wheelTxt').textContent = 'Grátis a cada 8 horas. Todas as fatias têm a mesma probabilidade.'; return; }
+  btn.disabled = true;
+  const tick = () => {
+    const ms = new Date(w.nextAt) - Date.now();
+    if (ms <= 0) { clearInterval(wheelTimer); renderWheel({ ...w, available: true }); return; }
+    const hh = Math.floor(ms / 3600e3), mm = Math.floor(ms % 3600e3 / 60e3), ss = Math.floor(ms % 60e3 / 1e3);
+    btn.textContent = `Próxima em ${hh}h ${String(mm).padStart(2, '0')}m ${String(ss).padStart(2, '0')}s`;
+  };
+  tick(); wheelTimer = setInterval(tick, 1000);
+}
+async function spin() {
+  const btn = $('#wheelBtn'); btn.disabled = true; btn.dataset.spinning = 1;
+  try {
+    const r = await api('/api/social/wheel', {});
+    const seg = 360 / r.wheel.prizes.length;
+    wheelTurn += 360 * 6 - ((wheelTurn + r.index * seg) % 360);
+    const g = $('#wheelRot');
+    g.style.transition = 'transform 4.2s cubic-bezier(.12,.8,.18,1)'; g.style.transform = `rotate(${wheelTurn}deg)`;
+    setTimeout(() => { delete btn.dataset.spinning; setBal(r.balance); burst('Roda da Sorte', r.amount, '🎡'); renderWheel(r.wheel); }, 4300);
+  } catch (e) { delete btn.dataset.spinning; toast(e.message, true); btn.disabled = false; }
 }
 
 function burst(title, amount, emoji) {
@@ -111,6 +169,11 @@ function renderSocial(s) {
   $('#lvl').textContent = p.level; $('#lvlName').textContent = `Nível ${p.level}`;
   $('#xpTxt').textContent = `${cur} / ${span} XP para o nível ${p.level + 1}`;
   $('#xpBar').style.width = `${Math.min(100, cur / span * 100)}%`;
+  const t = p.tier;
+  $('#tier').className = `tier t${t.index}`; $('#tier').textContent = t.name;
+  $('#tier').title = t.nextAt ? `${t.nextName} no nível ${t.nextAt}` : 'Escalão máximo';
+  if (!$('#wheelBtn').dataset.spinning) renderWheel(s.wheel);
+  if (JSON.stringify(favs) !== JSON.stringify(s.favorites)) { favs = s.favorites; renderGames(); }
 
   const d = s.daily, today = (d.streak - 1) % 7;
   $('#streakTxt').textContent = `sequência: ${d.streak} dia${d.streak > 1 ? 's' : ''}`;
@@ -148,7 +211,9 @@ async function claim(url, title, emoji) {
 
 (async () => {
   const [user, cat0] = await Promise.all([renderTop(), api('/api/games')]);
-  games = cat0.games; renderGames();
+  games = cat0.games; loggedIn = !!user; renderGames();
+  $('#q').oninput = renderGames;
+  $('#wheelBtn').onclick = spin;
   if (user) $('#me').hidden = false; else $('#guest').hidden = false;
   // Atualiza o pote, o quadro de prémios e o progresso de vez em quando e ao voltar ao separador.
   const refresh = async () => {

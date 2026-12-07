@@ -110,6 +110,10 @@ export function openDb(file) {
     );
     CREATE INDEX IF NOT EXISTS social_rewards_user ON social_rewards(user_id, claimed_at);
   `);
+  // Colunas acrescentadas depois: bases antigas recebem-nas aqui.
+  for (const [t, c] of [['social_profiles', 'last_wheel TEXT'], ['social_profiles', "favorites TEXT NOT NULL DEFAULT '[]'"]]) {
+    try { db.exec(`ALTER TABLE ${t} ADD COLUMN ${c}`); } catch { /* já existe */ }
+  }
   return db;
 }
 
