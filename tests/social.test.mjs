@@ -163,3 +163,28 @@ test('Roda da Sorte, escalões e favoritos', async () => {
     ledgerOk(db, id);
   } finally { server.close(); }
 });
+
+test('Coral Dourado: ronda no servidor, bónus e RTP perto de 94%', async () => {
+  const coral = await import('../server/games/coral.mjs');
+  // linha de 5 Wilds paga o máximo da linha; Scatters pagam em qualquer lado
+  const g = [['crown', 'scatter', 'shell'], ['wild', 'scatter', 'crab'], ['wild', 'scatter', 'fish'], ['wild', 'shell', 'fish'], ['crown', 'crab', 'fish']];
+  const e = coral.evaluate(g, 2000);
+  assert.equal(e.scatters, 3); assert.equal(e.scatterWin, 4000);
+  assert.ok(e.wins.some(w => w.index === 1 && w.sym === 'crown' && w.count === 5 && w.amount === 100 * 2000));
+  let bet = 0, win = 0;
+  for (let i = 0; i < 400000; i++) { win += coral.resolve(100).win; bet += 100; }
+  assert.ok(Math.abs(win / bet - 0.94) < 0.04, `RTP simulado ${win / bet}`);
+
+  const { server, db, p } = await boot();
+  try {
+    const reg = await p('/api/register', { email: 'c@x.pt', name: 'Cora', password: 'segredo123', adult: true });
+    await p('/api/deposit', { amount: 100000, method: 'mbway' });
+    assert.equal((await p('/api/games/coral-dourado/spin', { bet: 33, roundId: 'coral-ronda-000' })).status, 400);
+    for (let i = 0; i < 200; i++) {
+      const r = await p('/api/games/coral-dourado/spin', { bet: 200, roundId: `coral-ronda-${String(i + 1).padStart(3, '0')}` });
+      assert.equal(r.status, 200); assert.equal(r.body.grid.length, 5);
+    }
+    ledgerOk(db, reg.body.user.id);
+    assert.equal((await p('/api/social')).body.recent[0], 'coral-dourado');
+  } finally { server.close(); }
+});

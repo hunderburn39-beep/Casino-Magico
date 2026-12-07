@@ -16,6 +16,7 @@ import * as raspadinha from './games/raspadinha.mjs';
 import * as templo from './games/templo.mjs';
 import * as pantanal from './games/pantanal.mjs';
 import * as jardim from './games/jardim.mjs';
+import * as coral from './games/coral.mjs';
 import { GAMES } from './games/catalog.mjs';
 import * as social from './social.mjs';
 import { createPersistence } from './persist.mjs';
@@ -102,6 +103,7 @@ export function createApp({ dbFile = DEFAULT_DB, adminEmail = process.env.CASINO
       return send(res, 200, wallet.playRound(db, u.id, classic.id, b.roundId, b.bet, bet => classic.play(bet)));
     }
 
+    if (route === 'POST /api/games/coral-dourado/spin') { const u = need(); return send(res, 200, coral.spin(db, u.id, await body(req))); }
     if (route === 'POST /api/games/reactor-rush/spin') { const u = need(); return send(res, 200, reactor.spin(db, u.id, await body(req))); }
     if (route === 'POST /api/games/sugar-rush-1000/spin') { const u = need(); return send(res, 200, sugar.spin(db, u.id, await body(req))); }
     if (route === 'GET /api/games/raspadinha-100x/state') { const u = need(); return send(res, 200, raspadinha.state(db, u.id)); }

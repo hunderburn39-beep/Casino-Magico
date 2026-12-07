@@ -5,6 +5,7 @@ const JM = 'https://hunderburn39-beep.github.io/Jardim-Magico';
 const UM = 'https://hunderburn39-beep.github.io/Umbrella';
 
 export const GAMES = [
+  { id: 'coral-dourado', tags: ['bonus','destaque','novo'], name: 'Coral Dourado', theme: 'Fundo do mar · 20 linhas · Free Spins ×3', mode: 'wallet', url: '/games/coral-dourado/', art: '🐚', color: '#0e7c86', rtp: 94 },
   { id: 'classic-slot', tags: ['classicas'], name: 'Classic Slot', theme: 'Fruta clássica 3×3', mode: 'wallet', url: '/games/classic-slot/', art: '🍒', color: '#b3121f', rtp: 90.5 },
   { id: 'farao-eterno', tags: ['bonus','destaque'], name: 'Faraó Eterno', theme: 'Egito · Free Spins · cofre', mode: 'wallet', url: '/games/farao-eterno/', art: '🏺', color: '#b8860b' },
   { id: 'reactor-rush', tags: ['cascatas','destaque'], name: 'Reactor Rush', theme: 'Cascatas 7×7 · Wilds', mode: 'wallet', url: '/games/reactor-rush/', art: '⚛️', color: '#1aa37a' },

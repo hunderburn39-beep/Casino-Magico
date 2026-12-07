@@ -57,7 +57,7 @@
 <script src="/js/app.js"></script>
 <script src="/js/covers.js"></script>
 <script>
-const CATS = [['todos', 'Todos'], ['destaque', '⭐ Destaques'], ['cascatas', 'Cascatas'], ['bonus', 'Com bónus'], ['classicas', 'Clássicas'], ['raspadinhas', 'Raspadinhas']];
+const CATS = [['todos', 'Todos'], ['novo', '✨ Novos'], ['destaque', '⭐ Destaques'], ['cascatas', 'Cascatas'], ['bonus', 'Com bónus'], ['classicas', 'Clássicas'], ['raspadinhas', 'Raspadinhas']];
 let games = [], cat = 'todos', shownPot = 0, favs = [], loggedIn = false, wheelTurn = 0, wheelTimer = null;
 
 function animatePot(to) {
@@ -98,7 +98,7 @@ function renderGames() {
   $('#games').innerHTML = list.map((g, i) => {
     const big = cat === 'todos' && !q && i === 0 ? ' big' : '';
     const fav = loggedIn ? `<button class="fav ${favs.includes(g.id) ? 'on' : ''}" data-f="${esc(g.id)}" aria-label="Favorito">${favs.includes(g.id) ? '❤️' : '🤍'}</button>` : '';
-    const hot = g.tags?.includes('destaque') ? '<span class="hot">Popular</span>' : '';
+    const hot = g.tags?.includes('novo') ? '<span class="hot new">Novo</span>' : g.tags?.includes('destaque') ? '<span class="hot">Popular</span>' : '';
     return `<a class="card${big}" style="--c:${g.color}" href="/jogar.html?id=${encodeURIComponent(g.id)}">
       ${g.mode === 'demo' ? '<span class="tag">Demo</span>' : ''}${hot}
       <div class="art">${cover(g, !!big)}</div>${fav}

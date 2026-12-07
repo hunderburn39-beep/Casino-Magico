@@ -2,6 +2,7 @@
 // Cada capa: fundo em gradiente da cor do jogo, raios, padrão do tema,
 // emblema com brilho e o nome em letras douradas.
 const COVER_THEME = {
+  'coral-dourado': { pattern: 'waves', emblem: '🐚' },
   'classic-slot': { pattern: 'dots', emblem: '🍒' },
   'farao-eterno': { pattern: 'zigzag', emblem: '🏺' },
   'reactor-rush': { pattern: 'hex', emblem: '⚛️' },

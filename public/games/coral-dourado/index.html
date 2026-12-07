@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Coral Dourado</title>
+<style>
+:root{--gold:#f2c14e;--gold2:#c8902a;--deep:#03131f;--sea:#0a3d55;--text:#eefaff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden}
+body{color:var(--text);font:15px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:radial-gradient(120% 70% at 50% 0,#1aa6b7 0,#0a5d79 30%,#06324a 60%,var(--deep) 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px;user-select:none}
+.bubbles{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.bubbles i{position:absolute;bottom:-30px;border-radius:50%;border:1.5px solid #bff6ff66;background:radial-gradient(circle at 30% 30%,#ffffff55,transparent 60%);animation:rise linear infinite}
+@keyframes rise{to{transform:translate(var(--dx),-115vh)}}
+.rays{position:fixed;inset:-20% 0 auto;height:80%;pointer-events:none;background:repeating-linear-gradient(100deg,#ffffff0d 0 30px,transparent 30px 90px);mask-image:linear-gradient(#000,transparent);animation:sway 9s ease-in-out infinite alternate;z-index:0}
+@keyframes sway{to{transform:translateX(40px) skewX(4deg)}}
+.wrap{position:relative;z-index:1;width:min(560px,100%);display:flex;flex-direction:column;gap:10px}
+h1{margin:0;text-align:center;font:900 clamp(26px,7vw,40px)/1 Georgia,serif;letter-spacing:.03em;
+  background:linear-gradient(#fff7d6,var(--gold) 50%,#b9781c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #3a2100) drop-shadow(0 0 14px #ffd97755)}
+.mode{text-align:center;font-size:13px;font-weight:800;letter-spacing:.2em;color:#9fe7f5;min-height:1.2em}
+.mode.free{color:var(--gold);animation:glow 1s ease-in-out infinite alternate}
+@keyframes glow{to{text-shadow:0 0 12px var(--gold)}}
+.frame{position:relative;padding:10px;border-radius:22px;background:linear-gradient(160deg,#ffd977,#a86a14 40%,#ffd977 60%,#7a4b00);box-shadow:0 12px 40px #000a,inset 0 0 0 2px #fff6}
+.reels{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:8px;border-radius:14px;background:linear-gradient(#063a52,#021a28);box-shadow:inset 0 6px 20px #000c;overflow:hidden}
+.reel{position:relative;height:calc(var(--cell)*3 + 12px);overflow:hidden;border-radius:10px;background:linear-gradient(90deg,#ffffff08,#ffffff14,#ffffff08)}
+.strip{position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column;gap:6px}
+.cell{height:var(--cell);display:grid;place-items:center;font-size:calc(var(--cell)*.62);border-radius:10px;transition:background .2s,transform .2s;position:relative}
+.cell.wild{background:radial-gradient(circle,#ffe08a55,transparent 70%)}
+.cell.scatter{background:radial-gradient(circle,#ff9bd255,transparent 70%)}
+.cell.hit{background:radial-gradient(circle,#fff6,#ffd97733 60%,transparent 75%);animation:hit .6s ease-in-out infinite alternate}
+.cell.dim{opacity:.35}
+@keyframes hit{to{transform:scale(1.12)}}
+.reel.spin .strip{filter:blur(2px)}
+svg.lines{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);pointer-events:none}
+.win{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;text-align:center;font:900 clamp(30px,9vw,52px) Georgia,serif;color:var(--gold);text-shadow:0 3px 0 #5a3500,0 0 30px #000;transition:all .3s cubic-bezier(.2,1.6,.4,1);white-space:nowrap}
+.win small{display:block;font:800 14px system-ui;letter-spacing:.2em;color:#fff}
+.win.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.hud{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;background:#021a28cc;border:1px solid #1d5f78;border-radius:18px;padding:10px 12px}
+.box{text-align:center}.box small{display:block;font-size:11px;letter-spacing:.12em;color:#8fd3e3;text-transform:uppercase}
+.box b{font-size:18px;font-variant-numeric:tabular-nums}
+.bet{display:flex;align-items:center;justify-content:center;gap:6px}
+.bet button{width:30px;height:30px;border-radius:50%;border:1px solid #2b7f9b;background:#06324a;color:#fff;font-size:18px;cursor:pointer}
+.spin{width:78px;height:78px;border-radius:50%;border:0;cursor:pointer;font-size:30px;color:#2a1800;
+  background:radial-gradient(circle at 35% 30%,#fff3c4,var(--gold) 45%,var(--gold2));box-shadow:0 0 0 4px #3a2a00,0 6px 0 #5a3500,0 10px 24px #000a;transition:transform .1s}
+.spin:active{transform:translateY(3px)}
+.spin:disabled{filter:grayscale(.5) brightness(.8);cursor:default}
+.spin.busy span{display:inline-block;animation:turn .8s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+.bar{display:flex;justify-content:space-between;gap:8px}
+.bar button{flex:1;padding:9px;border-radius:12px;border:1px solid #1d5f78;background:#021a28cc;color:#cfefff;font-weight:700;cursor:pointer}
+.bar button.on{background:var(--gold);color:#2a1800;border-color:var(--gold)}
+.msg{text-align:center;font-size:13px;color:#bfe9f5;min-height:1.3em}
+.modal{position:fixed;inset:0;z-index:9;background:#000c;display:none;align-items:center;justify-content:center;padding:14px}
+.modal.open{display:flex}
+.modal .card{width:min(460px,100%);max-height:88vh;overflow:auto;background:#04263a;border:1px solid var(--gold2);border-radius:18px;padding:16px}
+.pt{display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:6px 10px;align-items:center;font-variant-numeric:tabular-nums}
+.pt span:first-child{font-size:26px}.pt b{color:var(--gold)}
+.modal h2{margin:0 0 10px;font-family:Georgia,serif;color:var(--gold)}
+.modal p{color:#cfefff;font-size:14px}
+.modal .close{width:100%;margin-top:12px;padding:11px;border-radius:12px;border:0;background:var(--gold);font-weight:800;cursor:pointer}
+.intro{position:fixed;inset:0;z-index:8;display:none;place-items:center;background:#000a}
+.intro.show{display:grid;animation:fade .3s}
+.intro div{text-align:center;font:900 clamp(30px,9vw,54px) Georgia,serif;color:var(--gold);text-shadow:0 4px 0 #5a3500}
+.intro small{display:block;font:700 16px system-ui;color:#fff;margin-top:8px}
+@keyframes fade{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.bubbles,.rays{display:none}}
+</style></head>
+<body>
+<div class="rays"></div><div class="bubbles" id="bubbles"></div>
+<div class="wrap">
+  <h1>Coral Dourado</h1>
+  <div class="mode" id="mode">20 LINHAS · 3 ESTRELAS = FREE SPINS</div>
+  <div class="frame">
+    <div class="reels" id="reels"><svg class="lines" id="lines"></svg></div>
+    <div class="win" id="win"></div>
+  </div>
+  <div class="hud">
+    <div class="box"><small>Saldo</small><b id="bal">—</b></div>
+    <button class="spin" id="spin" aria-label="Girar"><span>⟳</span></button>
+    <div class="box"><small>Aposta</small><div class="bet"><button id="minus" aria-label="Menos">−</button><b id="bet">—</b><button id="plus" aria-label="Mais">+</button></div></div>
+  </div>
+  <div class="bar"><button id="auto">Auto ×10</button><button id="turbo">Turbo</button><button id="info">Tabela</button></div>
+  <div class="msg" id="msg">Boa sorte!</div>
+</div>
+<div class="intro" id="intro"><div id="introTxt"></div></div>
+<div class="modal" id="modal"><div class="card">
+  <h2>Tabela de prémios</h2>
+  <div class="pt" id="pt"></div>
+  <p>🔱 <b>Wild</b> substitui todos os símbolos menos a estrela e só aparece nos tambores 2, 3 e 4.</p>
+  <p>🌟 <b>Estrela</b> paga em qualquer posição: 3 = 2×, 4 = 10×, 5 = 50× a aposta. 3 ou mais dão <b>10 Free Spins</b> com todos os prémios <b>×3</b> e mais Wilds. Durante o bónus, 3 estrelas dão +5 giros (máx. 50).</p>
+  <p>Prémios das linhas em múltiplos da aposta por linha (aposta ÷ 20), da esquerda para a direita. Paga só o melhor prémio de cada linha. Prémio máximo: 5000× a aposta. Retorno teórico: ~94%. Créditos fictícios.</p>
+  <button class="close" id="close">Fechar</button>
+</div></div>
+<script>
+const $ = id => document.getElementById(id);
+const SYM = { shell: '🐚', crab: '🦀', fish: '🐠', squid: '🦑', octopus: '🐙', turtle: '🐢', dolphin: '🐬', crown: '👑', wild: '🔱', scatter: '🌟' };
+const PAYS = { crown: [100, 400, 2000], dolphin: [60, 200, 750], turtle: [40, 150, 500], octopus: [30, 100, 300], squid: [24, 60, 200], fish: [13, 40, 150], crab: [10, 25, 100], shell: [11, 25, 100], wild: [150, 600, 4000] };
+const BETS = [20, 40, 100, 200, 400, 1000, 2000];
+const LINES = [[1,1,1,1,1],[0,0,0,0,0],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2],[0,0,1,2,2],[2,2,1,0,0],[1,0,0,0,1],[1,2,2,2,1],[0,1,1,1,0],[2,1,1,1,2],[1,0,1,2,1],[1,2,1,0,1],[0,1,0,1,0],[2,1,2,1,2],[1,1,0,1,1],[1,1,2,1,1],[0,2,0,2,0],[2,0,2,0,2],[0,2,2,2,0]];
+const FILLER = ['shell', 'crab', 'fish', 'squid', 'octopus', 'turtle', 'dolphin', 'crown'];
+let betI = 3, balance = 0, busy = false, turbo = false, autoLeft = 0, cell = 64;
+const fmt = c => (c / 100).toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const sleep = ms => new Promise(r => setTimeout(r, turbo ? ms / 3 : ms));
+
+// bolhas decorativas
+for (let i = 0; i < 18; i++) { const b = document.createElement('i'); const s = 6 + Math.random() * 18; b.style.cssText = `left:${Math.random() * 100}%;width:${s}px;height:${s}px;animation-duration:${8 + Math.random() * 10}s;animation-delay:${-Math.random() * 15}s;--dx:${(Math.random() - .5) * 80}px`; $('bubbles').append(b); }
+
+// tabela
+$('pt').innerHTML = '<span></span><small>3</small><small>4</small><small>5</small>' + Object.entries(PAYS).map(([k, v]) => `<span>${SYM[k]}</span>${v.map(x => `<b>${x}×</b>`).join('')}`).join('');
+
+// tambores
+const reels = [];
+function layout() {
+  const w = $('reels').clientWidth - 16 - 24;
+  cell = Math.max(44, Math.min(92, Math.floor(w / 5), Math.floor((innerHeight - 330) / 3)));
+  document.documentElement.style.setProperty('--cell', cell + 'px');
+}
+function cellEl(s) { const d = document.createElement('div'); d.className = `cell ${s === 'wild' ? 'wild' : s === 'scatter' ? 'scatter' : ''}`; d.textContent = SYM[s]; d.dataset.s = s; return d; }
+for (let c = 0; c < 5; c++) {
+  const r = document.createElement('div'); r.className = 'reel';
+  const st = document.createElement('div'); st.className = 'strip'; r.append(st);
+  $('reels').insertBefore(r, $('lines'));
+  reels.push({ el: r, strip: st, cells: [] });
+  setColumn(c, [0, 1, 2].map(() => FILLER[Math.floor(Math.random() * FILLER.length)]));
+}
+function setColumn(c, syms) {
+  const R = reels[c]; R.strip.innerHTML = ''; R.strip.style.transition = 'none'; R.strip.style.transform = 'translateY(0)';
+  R.cells = syms.map(s => { const d = cellEl(s); R.strip.append(d); return d; });
+}
+async function spinTo(grid) {
+  clearWins();
+  const step = cell + 6;
+  const jobs = reels.map((R, c) => new Promise(res => {
+    const n = 14 + c * 5;
+    const extra = Array.from({ length: n }, () => FILLER[Math.floor(Math.random() * FILLER.length)]);
+    const all = [...grid[c], ...extra, ...R.cells.map(d => d.dataset.s)];
+    R.strip.innerHTML = '';
+    R.cells = all.map(s => { const d = cellEl(s); R.strip.append(d); return d; });
+    R.strip.style.transition = 'none';
+    R.strip.style.transform = `translateY(${-(all.length - 3) * step}px)`;
+    R.el.classList.add('spin');
+    R.strip.offsetHeight;
+    const dur = (turbo ? 260 : 700) + c * (turbo ? 90 : 220);
+    R.strip.style.transition = `transform ${dur}ms cubic-bezier(.3,.05,.2,1.05)`;
+    R.strip.style.transform = 'translateY(0)';
+    setTimeout(() => { R.el.classList.remove('spin'); setColumn(c, grid[c]); res(); }, dur + 20);
+  }));
+  await Promise.all(jobs);
+}
+function clearWins() {
+  $('lines').innerHTML = ''; $('win').classList.remove('show');
+  reels.forEach(R => R.cells.forEach(d => d.classList.remove('hit', 'dim')));
+}
+function drawLine(idx) {
+  const W = $('lines').clientWidth, H = $('lines').clientHeight, cw = W / 5, ch = H / 3;
+  const pts = LINES[idx].map((r, c) => `${cw * c + cw / 2},${ch * r + ch / 2}`).join(' ');
+  $('lines').setAttribute('viewBox', `0 0 ${W} ${H}`);
+  $('lines').innerHTML += `<polyline points="${pts}" fill="none" stroke="#ffd977" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".9" style="filter:drop-shadow(0 0 6px #ffb300)"/>`;
+}
+async function showWins(r, mult) {
+  if (!r.wins.length && !r.scatterWin) return;
+  reels.forEach(R => R.cells.forEach(d => d.classList.add('dim')));
+  for (const w of r.wins) { drawLine(w.index); LINES[w.index].slice(0, w.count).forEach((row, c) => reels[c].cells[row].classList.replace('dim', 'hit')); }
+  if (r.scatterWin) reels.forEach(R => R.cells.forEach(d => { if (d.dataset.s === 'scatter') d.classList.replace('dim', 'hit'); }));
+  const amt = r.win;
+  $('win').innerHTML = `${amt >= BETS[betI] * 20 ? '<small>MEGA PRÉMIO</small>' : amt >= BETS[betI] * 5 ? '<small>GRANDE PRÉMIO</small>' : ''}+${fmt(amt)}${mult > 1 ? `<small>×${mult}</small>` : ''}`;
+  $('win').classList.add('show');
+  await sleep(amt >= BETS[betI] * 5 ? 1800 : 1000);
+}
+async function intro(text, sub) {
+  $('introTxt').innerHTML = `${text}<small>${sub}</small>`; $('intro').classList.add('show');
+  await sleep(1800); $('intro').classList.remove('show');
+}
+
+function update() { $('bal').textContent = fmt(balance); $('bet').textContent = fmt(BETS[betI]); $('minus').disabled = busy || betI === 0; $('plus').disabled = busy || betI === BETS.length - 1; }
+function notify() { try { if (parent !== window) parent.postMessage({ type: 'casino:balance', balance }, location.origin); } catch {} }
+async function api(url, data) {
+  const r = await fetch(url, { method: data ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', 'X-Casino': '1' }, credentials: 'same-origin', body: data ? JSON.stringify(data) : undefined });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Erro de ligação.'); return j;
+}
+const rid = () => 'coral-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+
+async function play() {
+  if (busy) return;
+  const bet = BETS[betI];
+  if (balance < bet) { $('msg').textContent = 'Saldo insuficiente. Deposita créditos na conta.'; autoLeft = 0; return; }
+  busy = true; $('spin').disabled = true; $('spin').classList.add('busy'); update();
+  balance -= bet; update(); $('msg').textContent = '';
+  try {
+    const r = await api('/api/games/coral-dourado/spin', { bet, roundId: rid() });
+    await spinTo(r.grid);
+    await showWins({ wins: r.wins, scatterWin: r.scatterWin, win: r.baseWin }, 1);
+    if (r.free.length) {
+      await intro('FREE SPINS', `${10} giros · prémios ×3`);
+      $('mode').classList.add('free');
+      let left = 10, sum = 0;
+      for (const f of r.free) {
+        left--; $('mode').textContent = `FREE SPINS · faltam ${left} · ganho ${fmt(sum)}`;
+        await spinTo(f.grid); sum += f.win;
+        if (f.win) await showWins(f, 3); else await sleep(350);
+        if (f.extra) { left += f.extra; await intro(`+${f.extra} GIROS`, 'mais Free Spins'); }
+        $('mode').textContent = `FREE SPINS · faltam ${left} · ganho ${fmt(sum)}`;
+      }
+      await intro(`+${fmt(r.win - r.baseWin)}`, 'total das Free Spins');
+      $('mode').classList.remove('free'); $('mode').textContent = '20 LINHAS · 3 ESTRELAS = FREE SPINS';
+    }
+    balance = r.balance; update(); notify();
+    $('msg').textContent = r.win ? `Ganhaste ${fmt(r.win)} créditos!${r.capped ? ' (prémio máximo)' : ''}` : 'Tenta outra vez!';
+  } catch (e) {
+    $('msg').textContent = e.message; autoLeft = 0; await refresh();
+  } finally {
+    busy = false; $('spin').disabled = false; $('spin').classList.remove('busy'); update();
+    $('auto').textContent = autoLeft > 0 ? `Parar (${autoLeft})` : 'Auto ×10'; $('auto').classList.toggle('on', autoLeft > 0);
+    if (autoLeft > 0) { autoLeft--; setTimeout(play, 350); }
+  }
+}
+async function refresh() {
+  try { const { user } = await api('/api/me'); if (!user) { $('msg').textContent = 'Inicia sessão no casino para jogar.'; $('spin').disabled = true; return; } balance = user.balance; update(); notify(); }
+  catch { $('msg').textContent = 'Sem ligação ao servidor.'; }
+}
+
+$('spin').onclick = () => { autoLeft = 0; play(); };
+$('minus').onclick = () => { if (betI > 0) { betI--; update(); } };
+$('plus').onclick = () => { if (betI < BETS.length - 1) { betI++; update(); } };
+$('auto').onclick = () => { if (autoLeft > 0) { autoLeft = 0; $('auto').textContent = 'Auto ×10'; $('auto').classList.remove('on'); } else { autoLeft = 9; $('auto').textContent = `Parar (${autoLeft})`; $('auto').classList.add('on'); play(); } };
+$('turbo').onclick = () => { turbo = !turbo; $('turbo').classList.toggle('on', turbo); };
+$('info').onclick = () => $('modal').classList.add('open');
+$('close').onclick = () => $('modal').classList.remove('open');
+addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); $('spin').click(); } });
+addEventListener('resize', layout);
+layout(); update(); refresh();
+</script>
+</body></html>

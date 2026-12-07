@@ -53,6 +53,7 @@ Todos os jogos usam o saldo da conta. Cada aposta e cada prémio ficam no livro-
 
 | Jogo | Motor no servidor | Retorno (simulado) |
 |---|---|---|
+| Coral Dourado | `coral.mjs`: slot original do casino (5×3, 20 linhas, Wild, Free Spins ×3); 5 M giros simulados | 93,9% ± 0,3% (bónus 1 em ~162 giros, ganha em 37% dos giros) |
 | Classic Slot | `classic-slot.mjs` (matemática original) | 90,5% |
 | Faraó Eterno | `farao.mjs`: motor, sessão e cofre originais; **cofre partilhado** por todos os jogadores, nível 85–95% no Admin | segundo o cofre |
 | Reactor Rush | `reactor.mjs`: motor original + reserva da casa (94%) partilhada | ≤ 94% |
