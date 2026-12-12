@@ -100,7 +100,7 @@ function renderGames() {
     const fav = loggedIn ? `<button class="fav ${favs.includes(g.id) ? 'on' : ''}" data-f="${esc(g.id)}" aria-label="Favorito">${favs.includes(g.id) ? '❤️' : '🤍'}</button>` : '';
     const hot = g.tags?.includes('novo') ? '<span class="hot new">Novo</span>' : g.tags?.includes('destaque') ? '<span class="hot">Popular</span>' : '';
     return `<a class="card${big}" style="--c:${g.color}" href="/jogar.html?id=${encodeURIComponent(g.id)}">
-      ${g.mode === 'demo' ? '<span class="tag">Demo</span>' : ''}${hot}
+      ${g.mode === 'demo' ? '<span class="tag">Demo</span>' : g.enabled === false ? '<span class="tag">Em manutenção</span>' : ''}${hot}
       <div class="art">${cover(g, !!big)}</div>${fav}
       <div class="info"><small>${esc(g.theme)}</small></div></a>`;
   }).join('') || '<p class="muted">Nenhum jogo encontrado.</p>';

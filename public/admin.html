@@ -8,8 +8,8 @@
   <div class="cols" id="totals"></div>
   <h2>Levantamentos pendentes</h2>
   <div class="panel" style="overflow-x:auto"><table><thead><tr><th>#</th><th>Cliente</th><th>Método</th><th class="num">Montante</th></tr></thead><tbody id="pending"></tbody></table></div>
-  <h2>Jogos</h2>
-  <div class="panel" style="overflow-x:auto"><table><thead><tr><th>Jogo</th><th class="num">Rondas</th><th class="num">Apostado</th><th class="num">Pago</th><th class="num">RTP real</th></tr></thead><tbody id="games"></tbody></table></div>
+  <h2>Jogos <span class="muted" style="font-size:13px;font-weight:400">· a administração dos jogos é feita só aqui</span></h2>
+  <div class="panel" style="overflow-x:auto"><table><thead><tr><th>Jogo</th><th>Estado</th><th class="num">A jogar agora</th><th class="num">Rondas</th><th class="num">Apostado</th><th class="num">Pago</th><th class="num">RTP real</th><th></th></tr></thead><tbody id="games"></tbody></table></div>
   <h2>Cofre do Faraó Eterno <span class="muted" style="font-size:13px;font-weight:400">· partilhado por todos os jogadores</span></h2>
   <form class="panel" id="farao">
     <p id="faraoInfo" class="muted" style="margin-top:0"></p>
@@ -35,8 +35,21 @@ async function load() {
   $('#pending').innerHTML = d.pending.map(w => `<tr><td>${w.id}</td><td>${esc(w.name)}<br><small class="muted">${esc(w.email)}</small></td><td>${esc(w.method)}</td>
     <td class="num">${fmt(w.amount)}</td></tr><tr><td></td><td colspan="3" style="padding-bottom:12px"><button class="btn small gold" data-id="${w.id}" data-ok="1">Aprovar</button> <button class="btn small ghost" data-id="${w.id}">Recusar</button></td></tr>`).join('')
     || '<tr><td colspan="4" class="muted">Nenhum pedido pendente.</td></tr>';
-  $('#games').innerHTML = d.games.map(g => `<tr><td>${esc(g.game)}</td><td class="num">${g.rounds}</td><td class="num">${fmt(g.bet)}</td><td class="num">${fmt(g.win)}</td><td class="num">${(g.win / g.bet * 100).toFixed(2)}%</td></tr>`).join('')
-    || '<tr><td colspan="5" class="muted">Ainda sem rondas.</td></tr>';
+  const stats = Object.fromEntries(d.games.map(g => [g.game, g]));
+  $('#games').innerHTML = d.gameStates.map(s => {
+    const g = stats[s.id] || { rounds: 0, bet: 0, win: 0 };
+    return `<tr><td>${esc(s.name)}</td>
+      <td>${s.enabled ? '<span style="color:var(--green)">● Ativo</span>' : '<span style="color:#f5a524">● Em manutenção</span>'}</td>
+      <td class="num">${s.activeSessions}</td><td class="num">${g.rounds}</td><td class="num">${fmt(g.bet)}</td><td class="num">${fmt(g.win)}</td>
+      <td class="num">${g.bet ? (g.win / g.bet * 100).toFixed(2) + '%' : '—'}</td>
+      <td><button class="btn small ${s.enabled ? 'ghost' : 'gold'}" data-game="${esc(s.id)}" data-on="${s.enabled ? '' : '1'}">${s.enabled ? 'Pôr em manutenção' : 'Ativar'}</button></td></tr>`;
+  }).join('');
+  document.querySelectorAll('[data-game]').forEach(b => b.onclick = async () => {
+    const on = !!b.dataset.on;
+    if (!on && !confirm('Pôr este jogo em manutenção? Quem está a jogar agora fica sem poder girar.')) return;
+    try { await api(`/api/admin/games/${b.dataset.game}/settings`, { enabled: on }); toast(on ? 'Jogo ativado.' : 'Jogo em manutenção.'); load(); }
+    catch (e) { toast(e.message, true); }
+  });
   $('#users').innerHTML = d.users.map(u => `<tr><td>${u.id}</td><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td class="num">${fmt(u.balance)}</td></tr>`).join('');
   const f = d.farao;
   $('#faraoInfo').innerHTML = `Fundo de prémios: <b style="color:var(--text)">${fmt(f.prize)}</b> · lucro acumulado: <b style="color:var(--text)">${fmt(f.houseProfit)}</b>. Com o fundo vazio só saem prémios pequenos; o fundo cresce com ${f.level}% de cada aposta.`;
