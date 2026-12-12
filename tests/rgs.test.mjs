@@ -234,3 +234,17 @@ test('admin do site: pôr um jogo em manutenção bloqueia lançamento e giros',
     assert.equal(ov.gameStates.find(g => g.id === 'coral-dourado').activeSessions, 0);
   } finally { t.close(); }
 });
+
+test('CASINO_ADMIN_EMAIL promove uma conta que já existia', async () => {
+  const { createApp: make } = await import('../server/server.mjs');
+  const { mkdtempSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const { tmpdir } = await import('node:os');
+  const file = join(mkdtempSync(join(tmpdir(), 'casino-')), 'c.db');
+  const a = make({ dbFile: file });
+  a.db.prepare("INSERT INTO users (email, name, pass_hash) VALUES ('Dono@Gmail.com', 'Dono', 'x')").run();
+  assert.equal(a.db.prepare('SELECT is_admin FROM users').get().is_admin, 0);
+  a.db.close?.();
+  const b = make({ dbFile: file, adminEmail: 'dono@gmail.com' });
+  assert.equal(b.db.prepare('SELECT is_admin FROM users').get().is_admin, 1);
+});

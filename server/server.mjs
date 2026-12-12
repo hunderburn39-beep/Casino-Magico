@@ -33,6 +33,9 @@ export const DEFAULT_DB = process.env.CASINO_DB || join(ROOT, '..', 'data', 'cas
 export function createApp({ dbFile = DEFAULT_DB, adminEmail = process.env.CASINO_ADMIN_EMAIL, secureCookie = process.env.NODE_ENV === 'production', persistence = null,
   walletSecret = process.env.RGS_WALLET_SECRET || null, requireGameToken = process.env.RGS_REQUIRE_TOKEN === '1' } = {}) {
   const db = openDb(dbFile);
+  // A conta com o email de CASINO_ADMIN_EMAIL é sempre administradora, mesmo que já existisse.
+  const promoteAdmin = () => { if (adminEmail) db.prepare('UPDATE users SET is_admin = 1 WHERE lower(email) = lower(?)').run(String(adminEmail).trim()); };
+  promoteAdmin();
   persistence?.attach?.(db);
   const attempts = new Map(); // limitador simples de tentativas de login por IP
 
@@ -111,6 +114,7 @@ export function createApp({ dbFile = DEFAULT_DB, adminEmail = process.env.CASINO
       attempts.set(ip, a);
       const b = await body(req);
       const id = route.endsWith('register') ? auth.register(db, b, adminEmail) : auth.login(db, b.email, b.password);
+      promoteAdmin();
       const s = auth.createSession(db, id);
       return send(res, 200, { user: publicUser(db.prepare('SELECT * FROM users WHERE id = ?').get(id)) }, { 'Set-Cookie': setCookie(s.token, s.maxAge) });
     }
