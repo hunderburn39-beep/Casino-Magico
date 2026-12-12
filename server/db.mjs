@@ -137,6 +137,13 @@ export function openDb(file) {
     );
     CREATE INDEX IF NOT EXISTS wallet_ops_round ON wallet_ops(user_id, round_id);
     CREATE INDEX IF NOT EXISTS wallet_ops_ref ON wallet_ops(ref_tx_id);
+
+    -- Gestão dos jogos pelo site (painel de administração).
+    CREATE TABLE IF NOT EXISTS game_settings (
+      game TEXT PRIMARY KEY,
+      enabled INTEGER NOT NULL DEFAULT 1,
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
   `);
   // Colunas acrescentadas depois: bases antigas recebem-nas aqui.
   for (const [t, c] of [['social_profiles', 'last_wheel TEXT'], ['social_profiles', "favorites TEXT NOT NULL DEFAULT '[]'"], ['transactions', 'session_id INTEGER']]) {

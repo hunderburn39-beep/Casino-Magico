@@ -94,7 +94,7 @@ export function createApp({ dbFile = DEFAULT_DB, adminEmail = process.env.CASINO
 
     if (route === 'GET /api/status') return send(res, 200, { ok: true, ...(persistence ? persistence.status() : { persistence: 'off' }) });
     if (route === 'GET /api/me') return send(res, 200, { user: publicUser(me) });
-    if (route === 'GET /api/games') return send(res, 200, { games: GAMES });
+    if (route === 'GET /api/games') return send(res, 200, { games: GAMES.map(g => g.mode === 'wallet' ? { ...g, enabled: rgs.isEnabled(db, g.id) } : g) });
     if (route === 'GET /api/jackpot') return send(res, 200, { ...social.jackpotPublic(db), winners: social.winners(db) });
     if (route === 'GET /api/social') { const u = need(); return send(res, 200, social.state(db, u.id)); }
     if (route === 'POST /api/social/wheel') { const u = need(); return send(res, 200, social.spinWheel(db, u.id)); }
@@ -139,6 +139,7 @@ export function createApp({ dbFile = DEFAULT_DB, adminEmail = process.env.CASINO
       if (gameToken) ({ user: u, session: { id: sessionId } } = rgs.resolve(db, gameToken, m[1]));
       else if (requireGameToken) throw new wallet.WalletError('auth', 'Abre o jogo a partir do casino.');
       else u = need();
+      rgs.assertEnabled(db, m[1]);
       const b = req.method === 'POST' ? await body(req) : {};
       // A partir daqui tudo é síncrono: o contexto marca os movimentos com a sessão.
       return send(res, 200, wallet.withContext({ userId: u.id, sessionId }, () => GAME_ROUTES[route](u.id, b)));
@@ -170,9 +171,14 @@ export function createApp({ dbFile = DEFAULT_DB, adminEmail = process.env.CASINO
           farao: farao.economy(db),
           social: social.economy(db),
           rgs: rgs.stats(db),
+          gameStates: rgs.gameStates(db),
         });
       }
       if (route === 'POST /api/admin/games/farao-eterno') return send(res, 200, farao.adminEconomy(db, await body(req)));
+      if (req.method === 'POST' && (m = path.match(/^\/api\/admin\/games\/([\w-]+)\/settings$/))) {
+        const b = await body(req);
+        return send(res, 200, rgs.setEnabled(db, m[1], b.enabled));
+      }
       if (req.method === 'POST' && (m = path.match(/^\/api\/admin\/withdrawals\/(\d+)$/))) {
         const b = await body(req);
         return send(res, 200, { status: wallet.decideWithdrawal(db, Number(m[1]), b.approve === true) });

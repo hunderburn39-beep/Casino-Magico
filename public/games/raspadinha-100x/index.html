@@ -615,7 +615,7 @@ body[data-ticket-status="started"] .lucky .cell canvas{border-radius:40% 40% 45%
 </div>
 <header><div class="logo" id="logo-mult">10X</div><div class="brand">O DINHEIRO<small>RASPADINHA <span id="header-mode">10X</span></small></div></header>
 <main>
-  <div class="summary"><button id="wallet-open" type="button" class="wallet-trigger" aria-haspopup="dialog" aria-controls="wallet-modal" aria-label="Abrir saldo para depósito ou levantamento"><span class="wallet-caption">SALDO <span class="wallet-arrow">⌄</span></span><strong id="balance">100,00 €</strong></button><button id="sound" type="button" aria-label="Desligar som">🔊 Som ligado</button><button id="scratch-admin-open" class="admin-trigger" type="button" aria-haspopup="dialog" aria-controls="scratch-admin-modal">⚙ ADMIN</button></div>
+  <div class="summary"><button id="wallet-open" type="button" class="wallet-trigger" aria-haspopup="dialog" aria-controls="wallet-modal" aria-label="Abrir saldo para depósito ou levantamento"><span class="wallet-caption">SALDO <span class="wallet-arrow">⌄</span></span><strong id="balance">100,00 €</strong></button><button id="sound" type="button" aria-label="Desligar som">🔊 Som ligado</button></div>
   <div class="stake-bar" role="group" aria-label="Escolher modalidade de raspadinha">
   <button type="button" class="mode-choice selected" data-mode-bet="100" aria-pressed="true"><strong>10X</strong><span>1 €</span></button>
   <button type="button" class="mode-choice" data-mode-bet="200" aria-pressed="false"><strong>20X</strong><span>2 €</span></button>
@@ -666,116 +666,7 @@ body[data-ticket-status="started"] .lucky .cell canvas{border-radius:40% 40% 45%
 </div>
 
 
-<div id="scratch-admin-modal" class="scratch-admin" role="dialog" aria-modal="true" aria-labelledby="scratch-admin-title" aria-hidden="true" hidden>
-  <section id="scratch-admin-panel" class="scratch-admin-panel">
-    <button id="scratch-admin-close" class="scratch-admin-x" type="button" aria-label="Fechar administração">×</button>
-    <h2 id="scratch-admin-title">⚙ Administração</h2>
-    <div id="scratch-admin-login">
-      <p>Consulta os fundos e resultados de cada raspadinha.</p>
-      <form id="scratch-admin-login-form">
-        <label for="scratch-admin-pin">Código de administrador</label>
-        <input id="scratch-admin-pin" type="password" inputmode="numeric" maxlength="5" required autocomplete="off" placeholder="•••••">
-        <button type="submit">ENTRAR</button>
-      </form>
-      <p id="scratch-admin-error" class="scratch-admin-error" role="alert"></p>
-    </div>
-    <div id="scratch-admin-view" hidden>
-      <div class="scratch-admin-total">LUCRO ACUMULADO (VENDAS − PRÉMIOS PAGOS)<strong id="scratch-admin-total">0,00 €</strong></div>
-      <div class="scratch-admin-loss" id="scratch-admin-loss" hidden>PREJUÍZO ACUMULADO <strong id="scratch-admin-loss-amount">0,00 €</strong></div>
-      <div class="scratch-admin-cards" id="scratch-admin-cards"></div>
-      <section class="scratch-fund-settings" aria-labelledby="scratch-fund-title">
-        <h3 id="scratch-fund-title">⚙️ Fundo de prémios ajustável</h3>
-        <p>Escolhe a percentagem das <strong>novas vendas</strong> que fica reservada para prémios em cada raspadinha. Inicial: <strong>60%</strong>. Ajustável entre <strong>10% e 100%</strong>, de 1 em 1%. Os prémios já emitidos e o fundo acumulado mantêm-se intactos.</p>
-        <form id="scratch-fund-form" class="scratch-fund-form">
-          <div class="scratch-fund-inputs">
-            <label for="scratch-fund-10">10X · 1 € <input id="scratch-fund-10" type="number" min="10" max="100" step="1" inputmode="numeric" value="60" required><span>%</span></label>
-            <label for="scratch-fund-20">20X · 2 € <input id="scratch-fund-20" type="number" min="10" max="100" step="1" inputmode="numeric" value="60" required><span>%</span></label>
-            <label for="scratch-fund-50">50X · 5 € <input id="scratch-fund-50" type="number" min="10" max="100" step="1" inputmode="numeric" value="60" required><span>%</span></label>
-            <label for="scratch-fund-100">100X · 10 € <input id="scratch-fund-100" type="number" min="10" max="100" step="1" inputmode="numeric" value="60" required><span>%</span></label>
-          </div>
-          <button type="submit" id="scratch-fund-save">GUARDAR PERCENTAGENS</button>
-        </form>
-        <p id="scratch-fund-note" role="status" aria-live="polite">A configuração é local a este navegador. Não altera resultados de bilhetes já comprados.</p>
-      </section>
-      <section class="scratch-admin-reset-section" aria-labelledby="scratch-reset-title">
-        <h3 id="scratch-reset-title">♻️ Reiniciar contadores e tiragens</h3>
-        <p>Em cada cartão podes iniciar uma nova série, repor a sua tiragem completa e limpar só os contadores dessa raspadinha.</p>
-        <p><strong>REPOSIÇÃO TOTAL:</strong> coloca a zero os quatro cartões, saldo da carteira, vendas, lucro, levantamentos e históricos. Apaga os bilhetes em curso. As próximas quatro tiragens começam do bilhete n.º 00000001.</p>
-        <button type="button" id="scratch-reset-all">REPOR TUDO A ZERO · NOVAS TIRAGENS</button>
-        <p id="scratch-reset-note" aria-live="polite"></p>
-      </section>
-      <section class="scratch-plans-section" aria-labelledby="scratch-plans-heading">
-        <h3 id="scratch-plans-heading">📋 Tabelas oficiais de referência</h3>
-        <p>As quantidades abaixo são da Santa Casa, mas este jogo só emite prémios que o fundo automático (percentagem ajustável por raspadinha) pode pagar. Por isso, as probabilidades e o retorno deste jogo são diferentes dos oficiais.</p>
-        <label for="scratch-plans-mode">Escolhe uma emissão</label>
-        <select id="scratch-plans-mode" aria-label="Emissão da raspadinha">
-          <option value="10">10X · Jogo 659</option>
-          <option value="20">20X · Jogo 667</option>
-          <option value="50">50X · Jogo 669</option>
-          <option value="100">100X · Jogo 677</option>
-        </select>
-        <div id="scratch-plans-summary" class="scratch-plans-summary"></div>
-        <div class="scratch-plans-scroll">
-          <table class="scratch-plans-table">
-            <thead><tr><th>Prémio</th><th>Bilhetes</th><th>1 em</th></tr></thead>
-            <tbody id="scratch-plans-tbody"></tbody>
-          </table>
-        </div>
-        <a id="scratch-plans-source" class="scratch-plans-source" href="https://www.jogossantacasa.pt/web/JogarLotInst/" target="_blank" rel="noopener noreferrer">Ver tabela original da Santa Casa</a>
-        <p class="scratch-plans-notice">Tiragem fechada e independente por modalidade, guardada neste navegador: cada compra retira um bilhete da respetiva emissão, mesmo sem prémio. Os cofres não limitam os prémios. Os símbolos e a composição visual dos bilhetes são ilustrativos, não reproduções dos bilhetes físicos.</p>
-      </section>
 
-      <section class="scratch-commission-section" aria-labelledby="scratch-commission-title">
-        <h3 id="scratch-commission-title">Divisão do lucro — Comerciante e Dono do Jogo</h3>
-        <p><strong>Fundo de prémios:</strong> a percentagem definida para cada raspadinha (60% por defeito) fica protegida automaticamente. Nunca se emite um novo bilhete com prémio superior ao saldo de prémios disponível. Não existe reserva extra de 10% nem carregamento manual de fundo.</p>
-        <p><strong>Lucro contabilístico = vendas − prémios pagos.</strong> Mas só é possível repartir o lucro que sobra depois de proteger o fundo e os prémios já atribuídos. A divisão entre comerciante e dono do jogo é independente da percentagem escolhida para o fundo de prémios.</p>
-        <div id="scratch-profit-summary" class="scratch-profit-summary" aria-live="polite">
-          <div>Vendas <strong id="scratch-profit-sales">0,00 €</strong></div>
-          <div>Prémios pagos <strong id="scratch-profit-paid">0,00 €</strong></div>
-          <div>Por pagar <strong id="scratch-profit-pending">0,00 €</strong></div>
-          <div>Lucro líquido <strong id="scratch-profit-net">0,00 €</strong></div>
-          <div id="scratch-profit-loss-row" hidden>Prejuízo acumulado <strong id="scratch-profit-loss">0,00 €</strong></div>
-          <div>Lucro disponível para divisão <strong id="scratch-profit-distributable">0,00 €</strong></div>
-        </div>
-        <form id="scratch-commission-form" class="scratch-commission-form">
-          <label for="scratch-commission-merchant">Comerciante (%)</label>
-          <input id="scratch-commission-merchant" type="number" min="0" max="100" step="1" value="60" inputmode="numeric">
-          <label for="scratch-commission-technician">Dono do Jogo (%)</label>
-          <input id="scratch-commission-technician" type="number" min="0" max="100" step="1" value="40" inputmode="numeric">
-          <button type="submit" id="scratch-commission-save">GRAVAR 60% / 40%</button>
-        </form>
-        <p id="scratch-commission-note" role="status">As percentagens repartem o lucro disponível; os levantamentos já registados são descontados.</p>
-        <div class="scratch-commission-cards">
-          <div class="scratch-commission-card" id="scratch-commission-merchant-card">
-            <h4>🏪 Comerciante <span id="scratch-commission-merchant-rate">60%</span></h4>
-            <div class="scratch-commission-stat">Quota do lucro <strong id="scratch-commission-merchant-earned">0,00 €</strong></div>
-            <div class="scratch-commission-stat">Já levantado <strong id="scratch-commission-merchant-withdrawn">0,00 €</strong></div>
-            <div class="scratch-commission-available">Disponível para levantar <strong id="scratch-commission-merchant-available">0,00 €</strong></div>
-            <label for="scratch-commission-merchant-amount">Valor a levantar (€)</label>
-            <input id="scratch-commission-merchant-amount" type="text" inputmode="decimal" placeholder="0,00" maxlength="11">
-            <button type="button" id="scratch-commission-merchant-withdraw">LEVANTAR COMERCIANTE</button>
-          </div>
-          <div class="scratch-commission-card" id="scratch-commission-technician-card">
-            <h4>👑 Dono do Jogo <span id="scratch-commission-technician-rate">40%</span></h4>
-            <div class="scratch-commission-stat">Quota do lucro <strong id="scratch-commission-technician-earned">0,00 €</strong></div>
-            <div class="scratch-commission-stat">Já levantado <strong id="scratch-commission-technician-withdrawn">0,00 €</strong></div>
-            <div class="scratch-commission-available">Disponível para levantar <strong id="scratch-commission-technician-available">0,00 €</strong></div>
-            <label for="scratch-commission-technician-amount">Valor a levantar (€)</label>
-            <input id="scratch-commission-technician-amount" type="text" inputmode="decimal" placeholder="0,00" maxlength="11">
-            <button type="button" id="scratch-commission-technician-withdraw">LEVANTAR DONO DO JOGO</button>
-          </div>
-        </div>
-        <p id="scratch-commission-withdraw-note" role="status"></p>
-        <h4>Últimos levantamentos</h4>
-        <div id="scratch-commission-history" class="scratch-commission-history">Ainda não há levantamentos.</div>
-        <p>Os levantamentos são movimentos de créditos de teste, não transferências bancárias. O histórico antigo mantém os valores acumulados antes da mudança da divisão.</p>
-      </section>
-
-      <p>Os prémios são definidos pela tiragem de cada modalidade e não dependem de cofres. Os valores são créditos recreativos locais; a proteção por PIN no navegador não é autenticação segura.</p>
-      <button id="scratch-admin-logout" class="scratch-admin-logout" type="button">SAIR DA ADMINISTRAÇÃO</button>
-    </div>
-  </section>
-</div>
 
 <div id="celebration" class="celebration-overlay" aria-hidden="true" hidden>
   <div class="celebration-stage">

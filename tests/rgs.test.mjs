@@ -199,3 +199,38 @@ test('API de carteira: débito, crédito e anulação idempotentes', async () =>
     assert.equal((await w('balance', { userId })).body.balance, 5450);
   } finally { t.close(); }
 });
+
+test('admin do site: pôr um jogo em manutenção bloqueia lançamento e giros', async () => {
+  const t = await boot({ adminEmail: 'admin@x.pt' });
+  try {
+    const admin = await player(t, 'admin@x.pt');
+    const p = await player(t, 'ana@x.pt');
+    const { body: L } = await p('/api/rgs/launch', { game: 'coral-dourado' });
+
+    // Só o administrador pode mudar.
+    assert.equal((await p('/api/admin/games/coral-dourado/settings', { enabled: false })).status, 403);
+    assert.equal((await admin('/api/admin/games/coral-dourado/settings', { enabled: 'nao' })).status, 400);
+    assert.equal((await admin('/api/admin/games/nao-existe/settings', { enabled: false })).status, 400);
+    assert.equal((await admin('/api/admin/games/coral-dourado/settings', { enabled: false })).status, 200);
+
+    const ov = (await admin('/api/admin/overview')).body;
+    assert.equal(ov.gameStates.find(g => g.id === 'coral-dourado').enabled, false);
+    assert.equal(ov.gameStates.find(g => g.id === 'pantanal').enabled, true);
+    assert.equal((await p('/api/games')).body.games.find(g => g.id === 'coral-dourado').enabled, false);
+
+    // A sessão aberta foi fechada e não se abre outra.
+    assert.equal((await t.game(L.token)('/api/games/coral-dourado/spin', { bet: 100, roundId: 'manut-0001' })).status, 401);
+    const r = await p('/api/rgs/launch', { game: 'coral-dourado' });
+    assert.equal(r.status, 400); assert.equal(r.body.code, 'maintenance');
+    assert.equal((await p.open('coral-dourado')).status, 403);
+    assert.equal((await p('/api/games/coral-dourado/spin', { bet: 100, roundId: 'manut-0002' })).status, 400);
+    // Os outros jogos continuam.
+    assert.equal((await p('/api/rgs/launch', { game: 'pantanal' })).status, 200);
+
+    // Reativar.
+    await admin('/api/admin/games/coral-dourado/settings', { enabled: true });
+    const { body: L2 } = await p('/api/rgs/launch', { game: 'coral-dourado' });
+    assert.equal((await t.game(L2.token)('/api/games/coral-dourado/spin', { bet: 100, roundId: 'manut-0003' })).status, 200);
+    assert.equal(ov.gameStates.find(g => g.id === 'coral-dourado').activeSessions, 0);
+  } finally { t.close(); }
+});

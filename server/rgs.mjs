@@ -29,10 +29,38 @@ export function findGame(gameId) {
   return g;
 }
 
+// ---------- Gestão dos jogos (painel do site) ----------
+
+export function isEnabled(db, gameId) {
+  const r = db.prepare('SELECT enabled FROM game_settings WHERE game = ?').get(gameId);
+  return !r || r.enabled === 1;
+}
+export function assertEnabled(db, gameId) {
+  if (!isEnabled(db, gameId)) throw new WalletError('maintenance', 'Este jogo está em manutenção. Volta mais tarde.');
+}
+export function setEnabled(db, gameId, enabled) {
+  const g = findGame(gameId);
+  if (typeof enabled !== 'boolean') throw new WalletError('input', 'Indica se o jogo fica ativo.');
+  return tx(db, () => {
+    db.prepare(`INSERT INTO game_settings (game, enabled, updated_at) VALUES (?, ?, datetime('now'))
+      ON CONFLICT(game) DO UPDATE SET enabled = excluded.enabled, updated_at = excluded.updated_at`).run(g.id, enabled ? 1 : 0);
+    // Desligar um jogo fecha as sessões abertas: os jogadores deixam de poder girar.
+    if (!enabled) db.prepare('UPDATE game_sessions SET ended_at = ? WHERE game = ? AND ended_at IS NULL').run(iso(Date.now()), g.id);
+    return { game: g.id, enabled };
+  });
+}
+// Estado de cada jogo para o painel: ativo, sessões abertas agora.
+export function gameStates(db) {
+  const now = iso(Date.now());
+  const active = Object.fromEntries(db.prepare('SELECT game, COUNT(*) n FROM game_sessions WHERE ended_at IS NULL AND expires_at > ? GROUP BY game').all(now).map(r => [r.game, r.n]));
+  return GAMES.filter(g => g.mode === 'wallet').map(g => ({ id: g.id, name: g.name, enabled: isEnabled(db, g.id), activeSessions: active[g.id] || 0 }));
+}
+
 // ---------- Sessões de jogo ----------
 
 export function launch(db, userId, gameId) {
   const g = findGame(gameId);
+  assertEnabled(db, g.id);
   const u = db.prepare('SELECT * FROM users WHERE id = ?').get(userId);
   if (!u) throw new WalletError('user', 'Conta não encontrada.');
   if (isExcluded(u)) throw new WalletError('excluded', 'Conta em autoexclusão.');

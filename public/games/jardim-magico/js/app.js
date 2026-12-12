@@ -152,7 +152,6 @@ function update(){
  $('betDown').disabled=blocked||current<=0;
  $('betUp').disabled=blocked||current>=BETS.length-1;
  $('bonusBtn').disabled=blocked;
- $('adminBtn').disabled=blocked;
  $('spinBtn').disabled=running||mutating||!ready||!writable||
   s.mode==='hold'||s.mode==='free';
  $('creditBtn').disabled=!writable||running||mutating;
@@ -1223,10 +1222,7 @@ function infoModal(){
 function vaultModal(){
  if(!sessionCanWrite())return;
  modal('Porquinho Mágico',
- 'O porquinho cresce ao longo das jogadas e rebenta quando completa um ciclo visual. Não atribui prémios adicionais. O fundo está disponível no painel administrativo.',[
-  {name:'⚙ Administrar fundo',detail:'Acesso ao painel com PIN local.',
-   act:()=>requireAdmin(adminModal)}
- ]);
+ 'O porquinho cresce ao longo das jogadas e rebenta quando completa um ciclo visual. Não atribui prémios adicionais.');
 }
 async function creditDemo(){
  return withMutation(async()=>{
@@ -1301,8 +1297,6 @@ function bind(){
  $('bonusBtn').addEventListener('click',bonusModal);
  $('vaultBtn').addEventListener('click',vaultModal);
  $('creditBtn').addEventListener('click',creditDemo);
- $('historyBtn').addEventListener('click',()=>requireAdmin(historyModal));
- $('adminBtn').addEventListener('click',()=>requireAdmin(adminModal));
  $('infoBtn').addEventListener('click',infoModal);
  $('autoBtn').addEventListener('click',autoModal);
  $('holdBtn').addEventListener('click',holdTurn);

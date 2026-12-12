@@ -69,6 +69,13 @@ Notas:
 - Quando um jogo tem cofre ou reserva partilhada, esse fundo começa no valor do jogo original (ou vazio) e enche com as apostas. Por isso, no início saem prémios mais pequenos.
 - Os depósitos e levantamentos de dentro dos jogos levam à conta do casino.
 
+## Administração dos jogos
+
+A administração dos jogos é feita só no painel do site (`/admin.html`). Os jogos não têm menus de administração próprios.
+O painel mostra, para cada jogo, o estado, quem está a jogar agora, as rondas, o total apostado e pago e o RTP real.
+Há também um botão **Pôr em manutenção** / **Ativar** (`POST /api/admin/games/<id>/settings {enabled}`). Um jogo em manutenção não abre, fecha as sessões que estejam abertas, recusa giros e aparece no lobby com a etiqueta "Em manutenção".
+O cofre do Faraó Eterno também se gere no painel.
+
 ## RGS Mágico (servidor de jogos)
 
 Os jogos correm como nos servidores dos fornecedores (RGS, *Remote Game Server*), em `server/rgs.mjs`:
