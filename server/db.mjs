@@ -109,9 +109,37 @@ export function openDb(file) {
       claimed_at TEXT
     );
     CREATE INDEX IF NOT EXISTS social_rewards_user ON social_rewards(user_id, claimed_at);
+
+    -- RGS: sessões de jogo abertas pelo lançamento (token temporário por jogo).
+    CREATE TABLE IF NOT EXISTS game_sessions (
+      id INTEGER PRIMARY KEY,
+      token_hash TEXT NOT NULL UNIQUE,
+      user_id INTEGER NOT NULL REFERENCES users(id),
+      game TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      expires_at TEXT NOT NULL,
+      last_used TEXT,
+      ended_at TEXT
+    );
+    CREATE INDEX IF NOT EXISTS game_sessions_user ON game_sessions(user_id, game);
+
+    -- RGS: API de carteira (débito/crédito/anulação) idempotente por tx_id.
+    CREATE TABLE IF NOT EXISTS wallet_ops (
+      tx_id TEXT PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id),
+      op TEXT NOT NULL CHECK (op IN ('debit','credit','rollback')),
+      amount INTEGER NOT NULL,
+      round_id TEXT,
+      game TEXT,
+      ref_tx_id TEXT,                        -- débito anulado (rollback)
+      balance_after INTEGER,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE INDEX IF NOT EXISTS wallet_ops_round ON wallet_ops(user_id, round_id);
+    CREATE INDEX IF NOT EXISTS wallet_ops_ref ON wallet_ops(ref_tx_id);
   `);
   // Colunas acrescentadas depois: bases antigas recebem-nas aqui.
-  for (const [t, c] of [['social_profiles', 'last_wheel TEXT'], ['social_profiles', "favorites TEXT NOT NULL DEFAULT '[]'"]]) {
+  for (const [t, c] of [['social_profiles', 'last_wheel TEXT'], ['social_profiles', "favorites TEXT NOT NULL DEFAULT '[]'"], ['transactions', 'session_id INTEGER']]) {
     try { db.exec(`ALTER TABLE ${t} ADD COLUMN ${c}`); } catch { /* já existe */ }
   }
   return db;
