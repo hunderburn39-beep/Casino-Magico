@@ -2,6 +2,7 @@
 // Créditos fictícios: não processa pagamentos reais.
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
+import { timingSafeEqual, createHash } from 'node:crypto';
 import { join, normalize, extname, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openDb } from './db.mjs';
@@ -19,6 +20,7 @@ import * as jardim from './games/jardim.mjs';
 import * as coral from './games/coral.mjs';
 import { GAMES } from './games/catalog.mjs';
 import * as social from './social.mjs';
+import * as rgs from './rgs.mjs';
 import { createPersistence } from './persist.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -28,7 +30,8 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': '
 
 export const DEFAULT_DB = process.env.CASINO_DB || join(ROOT, '..', 'data', 'casino.db');
 
-export function createApp({ dbFile = DEFAULT_DB, adminEmail = process.env.CASINO_ADMIN_EMAIL, secureCookie = process.env.NODE_ENV === 'production', persistence = null } = {}) {
+export function createApp({ dbFile = DEFAULT_DB, adminEmail = process.env.CASINO_ADMIN_EMAIL, secureCookie = process.env.NODE_ENV === 'production', persistence = null,
+  walletSecret = process.env.RGS_WALLET_SECRET || null, requireGameToken = process.env.RGS_REQUIRE_TOKEN === '1' } = {}) {
   const db = openDb(dbFile);
   persistence?.attach?.(db);
   const attempts = new Map(); // limitador simples de tentativas de login por IP
@@ -49,15 +52,45 @@ export function createApp({ dbFile = DEFAULT_DB, adminEmail = process.env.CASINO
 
   const publicUser = u => u && ({ id: u.id, name: u.name, email: u.email, balance: u.balance, isAdmin: !!u.is_admin, dailyDepositLimit: u.daily_deposit_limit, excludedUntil: wallet.isExcluded(u) ? u.excluded_until : null });
 
+  // Rotas dos jogos (síncronas): (userId, body) => resposta.
+  const GAME_ROUTES = {
+    'POST /api/games/classic-slot/spin': (uid, b) => wallet.playRound(db, uid, classic.id, b.roundId, b.bet, bet => classic.play(bet)),
+    'POST /api/games/coral-dourado/spin': (uid, b) => coral.spin(db, uid, b),
+    'POST /api/games/reactor-rush/spin': (uid, b) => reactor.spin(db, uid, b),
+    'POST /api/games/sugar-rush-1000/spin': (uid, b) => sugar.spin(db, uid, b),
+    'GET /api/games/raspadinha-100x/state': uid => raspadinha.state(db, uid),
+    'POST /api/games/raspadinha-100x/buy': (uid, b) => raspadinha.buy(db, uid, b),
+    'GET /api/games/templo-do-trovao/state': uid => templo.state(db, uid),
+    'POST /api/games/templo-do-trovao/spin': (uid, b) => templo.spin(db, uid, b),
+    'GET /api/games/pantanal/state': uid => pantanal.state(db, uid),
+    'POST /api/games/pantanal/spin': (uid, b) => pantanal.spin(db, uid, b),
+    'POST /api/games/pantanal/double': uid => pantanal.double(db, uid),
+    'GET /api/games/jardim-magico/state': uid => jardim.state(db, uid),
+    'POST /api/games/jardim-magico/op': (uid, b) => jardim.op(db, uid, b),
+    'GET /api/games/halloween/state': uid => halloween.state(db, uid),
+    'POST /api/games/halloween/op': (uid, b) => halloween.op(db, uid, b),
+    'GET /api/games/farao-eterno/state': uid => farao.state(db, uid),
+    'POST /api/games/farao-eterno/action': (uid, b) => farao.action(db, uid, b),
+  };
+
+  // API de carteira para um RGS externo: só ativa com RGS_WALLET_SECRET.
+  const sha = s => createHash('sha256').update(String(s)).digest();
+  const walletAuthorized = req => walletSecret && timingSafeEqual(sha(req.headers.authorization || ''), sha(`Bearer ${walletSecret}`));
+  const WALLET_OPS = { balance: rgs.walletBalance, debit: rgs.debit, credit: rgs.credit, rollback: rgs.rollback };
+
   async function api(req, res, path) {
+    let m;
+    if (req.method === 'POST' && (m = path.match(/^\/api\/rgs\/wallet\/(\w+)$/))) {
+      if (!walletAuthorized(req) || !Object.hasOwn(WALLET_OPS, m[1])) return send(res, 404, { error: 'Não encontrado.' });
+      return send(res, 200, WALLET_OPS[m[1]](db, await body(req)));
+    }
     // Proteção CSRF: todos os POST precisam do cabeçalho próprio (um site
     // externo não o consegue enviar sem CORS, que não está ativo).
-    if (req.method === 'POST' && req.headers['x-casino'] !== '1') return send(res, 403, { error: 'Pedido recusado.' });
+    if (req.method === 'POST' && req.headers['x-casino'] !== '1' && !req.headers['x-rgs-token']) return send(res, 403, { error: 'Pedido recusado.' });
     const token = cookies(req)[COOKIE];
     const me = auth.sessionUser(db, token);
     const need = () => { if (!me) throw new wallet.WalletError('auth', 'Inicia sessão primeiro.'); return me; };
     const route = `${req.method} ${path}`;
-    let m;
 
     if (route === 'GET /api/status') return send(res, 200, { ok: true, ...(persistence ? persistence.status() : { persistence: 'off' }) });
     if (route === 'GET /api/me') return send(res, 200, { user: publicUser(me) });
@@ -81,7 +114,7 @@ export function createApp({ dbFile = DEFAULT_DB, adminEmail = process.env.CASINO
       const s = auth.createSession(db, id);
       return send(res, 200, { user: publicUser(db.prepare('SELECT * FROM users WHERE id = ?').get(id)) }, { 'Set-Cookie': setCookie(s.token, s.maxAge) });
     }
-    if (route === 'POST /api/logout') { auth.destroySession(db, token); return send(res, 200, { ok: true }, { 'Set-Cookie': setCookie('', 0) }); }
+    if (route === 'POST /api/logout') { if (me) rgs.endAllForUser(db, me.id); auth.destroySession(db, token); return send(res, 200, { ok: true }, { 'Set-Cookie': setCookie('', 0) }); }
 
     if (route === 'GET /api/wallet') {
       const u = need();
@@ -98,27 +131,29 @@ export function createApp({ dbFile = DEFAULT_DB, adminEmail = process.env.CASINO
     if (req.method === 'POST' && (m = path.match(/^\/api\/withdraw\/(\d+)\/cancel$/))) { const u = need(); wallet.cancelWithdrawal(db, u.id, Number(m[1])); return send(res, 200, { ok: true }); }
     if (route === 'POST /api/limits') { const u = need(); wallet.setLimits(db, u.id, await body(req)); return send(res, 200, { ok: true }); }
 
-    if (route === 'POST /api/games/classic-slot/spin') {
-      const u = need(); const b = await body(req);
-      return send(res, 200, wallet.playRound(db, u.id, classic.id, b.roundId, b.bet, bet => classic.play(bet)));
+    // Jogos: cada pedido vem com o token da sessão de jogo (X-RGS-Token),
+    // aberto pelo lançamento. O cookie do casino só serve se RGS_REQUIRE_TOKEN não estiver ativo.
+    if ((m = path.match(/^\/api\/games\/([\w-]+)\/[\w-]+$/)) && GAME_ROUTES[route]) {
+      const gameToken = req.headers['x-rgs-token'];
+      let u, sessionId = null;
+      if (gameToken) ({ user: u, session: { id: sessionId } } = rgs.resolve(db, gameToken, m[1]));
+      else if (requireGameToken) throw new wallet.WalletError('auth', 'Abre o jogo a partir do casino.');
+      else u = need();
+      const b = req.method === 'POST' ? await body(req) : {};
+      // A partir daqui tudo é síncrono: o contexto marca os movimentos com a sessão.
+      return send(res, 200, wallet.withContext({ userId: u.id, sessionId }, () => GAME_ROUTES[route](u.id, b)));
     }
 
-    if (route === 'POST /api/games/coral-dourado/spin') { const u = need(); return send(res, 200, coral.spin(db, u.id, await body(req))); }
-    if (route === 'POST /api/games/reactor-rush/spin') { const u = need(); return send(res, 200, reactor.spin(db, u.id, await body(req))); }
-    if (route === 'POST /api/games/sugar-rush-1000/spin') { const u = need(); return send(res, 200, sugar.spin(db, u.id, await body(req))); }
-    if (route === 'GET /api/games/raspadinha-100x/state') { const u = need(); return send(res, 200, raspadinha.state(db, u.id)); }
-    if (route === 'POST /api/games/raspadinha-100x/buy') { const u = need(); return send(res, 200, raspadinha.buy(db, u.id, await body(req))); }
-    if (route === 'GET /api/games/templo-do-trovao/state') { const u = need(); return send(res, 200, templo.state(db, u.id)); }
-    if (route === 'POST /api/games/templo-do-trovao/spin') { const u = need(); return send(res, 200, templo.spin(db, u.id, await body(req))); }
-    if (route === 'GET /api/games/pantanal/state') { const u = need(); return send(res, 200, pantanal.state(db, u.id)); }
-    if (route === 'POST /api/games/pantanal/spin') { const u = need(); return send(res, 200, pantanal.spin(db, u.id, await body(req))); }
-    if (route === 'POST /api/games/pantanal/double') { const u = need(); return send(res, 200, pantanal.double(db, u.id)); }
-    if (route === 'GET /api/games/jardim-magico/state') { const u = need(); return send(res, 200, jardim.state(db, u.id)); }
-    if (route === 'POST /api/games/jardim-magico/op') { const u = need(); return send(res, 200, jardim.op(db, u.id, await body(req))); }
-    if (route === 'GET /api/games/halloween/state') { const u = need(); return send(res, 200, halloween.state(db, u.id)); }
-    if (route === 'POST /api/games/halloween/op') { const u = need(); return send(res, 200, halloween.op(db, u.id, await body(req))); }
-    if (route === 'GET /api/games/farao-eterno/state') { const u = need(); return send(res, 200, farao.state(db, u.id)); }
-    if (route === 'POST /api/games/farao-eterno/action') { const u = need(); return send(res, 200, farao.action(db, u.id, await body(req))); }
+    // ---------- RGS ----------
+    if (route === 'POST /api/rgs/launch') { const u = need(); const b = await body(req); return send(res, 200, rgs.launch(db, u.id, b.game)); }
+    if (route === 'GET /api/rgs/session') return send(res, 200, rgs.sessionInfo(db, rgs.resolve(db, req.headers['x-rgs-token'])));
+    if (route === 'POST /api/rgs/end') { rgs.end(db, req.headers['x-rgs-token']); return send(res, 200, { ok: true }); }
+    if (route === 'GET /api/rgs/history') {
+      const u = need(); const q = new URL(req.url, 'http://x').searchParams;
+      return send(res, 200, { history: rgs.history(db, u.id, { game: q.get('game'), limit: q.get('limit') }) });
+    }
+    if (req.method === 'GET' && (m = path.match(/^\/api\/rgs\/rounds\/(\d+)$/))) { const u = need(); return send(res, 200, rgs.round(db, u.id, Number(m[1]))); }
+
 
     if (path.startsWith('/api/admin/')) {
       const u = need();
@@ -134,6 +169,7 @@ export function createApp({ dbFile = DEFAULT_DB, adminEmail = process.env.CASINO
             FROM transactions WHERE kind IN ('bet','win') GROUP BY 1`).all(),
           farao: farao.economy(db),
           social: social.economy(db),
+          rgs: rgs.stats(db),
         });
       }
       if (route === 'POST /api/admin/games/farao-eterno') return send(res, 200, farao.adminEconomy(db, await body(req)));
@@ -157,7 +193,11 @@ export function createApp({ dbFile = DEFAULT_DB, adminEmail = process.env.CASINO
         'Referrer-Policy': 'same-origin',
         'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self' https://hunderburn39-beep.github.io; frame-ancestors 'self'",
       });
-      res.end(await readFile(file));
+      let data = await readFile(file);
+      // Páginas dos jogos: o cliente RGS junta o token da sessão a cada pedido.
+      if (extname(file) === '.html' && path.startsWith('/games/'))
+        data = data.toString('utf8').replace(/<head[^>]*>/i, h => `${h}<script src="/js/rgs-client.js"></script>`);
+      res.end(data);
     } catch {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('Página não encontrada');
     }
@@ -172,6 +212,22 @@ export function createApp({ dbFile = DEFAULT_DB, adminEmail = process.env.CASINO
         return await api(req, res, path);
       }
       if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
+      // Lançamento (como o openGame dos fornecedores): abre uma sessão de jogo
+      // e redireciona para o jogo com o token. Sem sessão no casino, volta à página do jogo.
+      if (path === '/rgs/open') {
+        const gameId = new URL(req.url, 'http://x').searchParams.get('game') || '';
+        const me = auth.sessionUser(db, cookies(req)[COOKIE]);
+        let msg = 'Inicia sessão no casino para jogar.';
+        if (me) {
+          try {
+            res.writeHead(302, { Location: rgs.launch(db, me.id, gameId).url, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
+            return res.end();
+          } catch (e) { if (!(e instanceof wallet.WalletError)) throw e; msg = e.message; }
+        }
+        const esc = t => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+        res.writeHead(403, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+        return res.end(`<!doctype html><meta charset="utf-8"><body style="font:16px system-ui;color:#eee;background:#111;display:grid;place-items:center;height:100vh;margin:0"><p>${esc(msg)}</p>`);
+      }
       return await serveStatic(req, res, path);
     } catch (e) {
       if (e instanceof wallet.WalletError || e.code === 'bet') return send(res, e.code === 'auth' ? 401 : 400, { error: e.message, code: e.code });

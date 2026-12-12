@@ -22,7 +22,8 @@
   }
   if (g.mode === 'demo')
     $('#banner').innerHTML = '<div class="banner">Modo demo: este jogo usa os créditos próprios e não mexe no saldo da tua conta.</div>';
-  $('#game').src = g.url;
+  // Jogos ligados à conta abrem pelo RGS: sessão de jogo própria com token temporário.
+  $('#game').src = g.mode === 'wallet' ? `/rgs/open?game=${encodeURIComponent(g.id)}` : g.url;
   // O jogo ligado à conta avisa o saldo novo depois de cada ronda.
   // Prémios do lobby social (Jackpot Mágico, subida de nível) aparecem como aviso.
   if (user) {

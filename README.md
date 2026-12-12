@@ -21,7 +21,7 @@ A conta registada com o email de `CASINO_ADMIN_EMAIL` fica com acesso a `/admin.
 | `NODE_ENV=production` | Cookie só por HTTPS | — |
 | `DATABASE_URL` | Ligação Postgres (Render Postgres ou Neon): guarda uma cópia da base e repõe-na no arranque, para contas e saldos sobreviverem a reinícios e deploys. No Render é preenchida pelo `render.yaml` a partir de `casino-magico-db`. | — (só disco local) |
 
-Testes: `npm test` (contas, carteira, idempotência das rondas, corridas no saldo, limites, RTP).
+Testes: `npm test` (contas, carteira, idempotência das rondas, corridas no saldo, limites, RTP, RGS e API de carteira).
 
 ## O que tem
 
@@ -68,6 +68,35 @@ Notas:
 - Os bónus de escolha (Pantanal: morangos, caldeirão; Halloween: potes, morangos, dados) são sorteados no servidor. O toque do jogador revela o resultado seguinte, o que dá a mesma distribuição. No Halloween, os valores escondidos não chegam ao navegador.
 - Quando um jogo tem cofre ou reserva partilhada, esse fundo começa no valor do jogo original (ou vazio) e enche com as apostas. Por isso, no início saem prémios mais pequenos.
 - Os depósitos e levantamentos de dentro dos jogos levam à conta do casino.
+
+## RGS Mágico (servidor de jogos)
+
+Os jogos correm como nos servidores dos fornecedores (RGS, *Remote Game Server*), em `server/rgs.mjs`:
+
+1. **Lançamento.** O lobby abre o jogo em `/rgs/open?game=<id>`, que cria uma sessão de jogo e redireciona para o jogo com um token temporário (`?t=…`), como o `openGame`/`mgckey` dos fornecedores. Também há `POST /api/rgs/launch {game}` que devolve `{ url, token, expiresAt }`.
+2. **Token em cada pedido.** O servidor junta `public/js/rgs-client.js` a todas as páginas em `/games/`. Esse script guarda o token, tira-o da barra de endereço e envia-o no cabeçalho `X-RGS-Token` em todos os pedidos do jogo à API, sem ser preciso mudar o código dos jogos.
+3. **Regras do token.** Serve só para o jogo para que foi aberto. Expira ao fim de 2 h sem pedidos e nunca dura mais de 12 h. Abrir o mesmo jogo outra vez fecha a sessão anterior, e terminar sessão no casino fecha todas. Com a autoexclusão ativa, não abre.
+4. **Livro-razão por sessão.** Cada aposta e prémio feitos com token ficam marcados com a sessão de jogo (`transactions.session_id`).
+5. **Histórico.** `GET /api/rgs/history?game=&limit=` lista as apostas e os prémios. `GET /api/rgs/rounds/<id>` devolve a ronda gravada (grelha e resultado) nos jogos que usam `playRound`.
+6. **Outros pedidos com o token:** `GET /api/rgs/session` (jogo, jogador, saldo, prazo) e `POST /api/rgs/end`.
+
+| Variável | Para quê |
+|---|---|
+| `RGS_REQUIRE_TOKEN=1` | Os jogos só aceitam pedidos com token de sessão (o cookie do casino deixa de chegar). Por omissão, um jogo aberto diretamente ainda funciona com o cookie. |
+| `RGS_WALLET_SECRET` | Ativa a API de carteira (abaixo). Sem esta variável, a API não existe. |
+
+### API de carteira
+
+Serve para quando o RGS e o casino estão separados, ou para ligar o RGS a outro operador. São pedidos `POST` com `Authorization: Bearer <RGS_WALLET_SECRET>` e corpo JSON:
+
+| Endpoint | Corpo | Faz |
+|---|---|---|
+| `/api/rgs/wallet/balance` | `userId` | Saldo |
+| `/api/rgs/wallet/debit` | `txId, userId, game, roundId, amount` | Desconta a aposta |
+| `/api/rgs/wallet/credit` | `txId, userId, game, roundId, amount` (0 fecha a ronda sem prémio) | Paga o prémio; só se a ronda tiver um débito válido |
+| `/api/rgs/wallet/rollback` | `txId, userId, refTxId` | Anula um débito ainda não pago. Se a anulação chegar antes do débito, esse débito passa a ser recusado. |
+
+Cada `txId` só conta uma vez: repetir o mesmo pedido devolve o mesmo resultado (`duplicate: true`) sem mexer no saldo, e reutilizar um `txId` com outros dados é recusado. Os montantes estão em cêntimos e ficam no livro-razão com a nota `RGS …`.
 
 ## Dinheiro real
 

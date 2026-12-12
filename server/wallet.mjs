@@ -31,13 +31,23 @@ export function isExcluded(u) {
   return u.excluded_until && new Date(u.excluded_until) > new Date();
 }
 
+// Sessão de jogo (RGS) em curso: cada movimento feito dentro de withContext
+// fica marcado com a sessão no livro-razão. Os jogos correm de forma síncrona,
+// por isso o contexto nunca se mistura entre pedidos.
+let context = null;
+export function withContext(ctx, fn) {
+  const prev = context;
+  context = ctx;
+  try { return fn(); } finally { context = prev; }
+}
+
 export function move(db, userId, kind, amount, ref = null, note = null) {
   const u = user(db, userId);
   const after = u.balance + amount;
   if (after < 0) throw new WalletError('funds', 'Saldo insuficiente.');
   db.prepare('UPDATE users SET balance = ? WHERE id = ?').run(after, userId);
-  db.prepare('INSERT INTO transactions (user_id, kind, amount, balance_after, ref, note) VALUES (?,?,?,?,?,?)')
-    .run(userId, kind, amount, after, ref, note);
+  db.prepare('INSERT INTO transactions (user_id, kind, amount, balance_after, ref, note, session_id) VALUES (?,?,?,?,?,?,?)')
+    .run(userId, kind, amount, after, ref, note, context?.userId === userId ? context.sessionId : null);
   // Lobby social: XP, missões e Jackpot Mágico (não mexe no saldo).
   if (kind === 'bet' && amount < 0) onBet(db, userId, -amount, /^R\d+$/.test(ref || '') ? note : ref);
   return after;
