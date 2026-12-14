@@ -10,4 +10,5 @@ Slot horizontal original com tema do Antigo Egipto, com as regras de uma máquin
 |---|---|
 | `jogo/` | Protótipo jogável (`index.html`, gráficos provisórios em SVG) |
 | `matematica/` | Motor do jogo e simulação de RTP |
+| `som/` | Banda sonora original (maqam hijaz: oud, ney, darbuka, gongo, sinos), gerada por `gerar_sons.py`. Para trocar a música, basta substituir `musica_base.mp3` / `musica_freespins.mp3` por outra com o mesmo nome |
 | `graficos/` | Gráficos finais e o canal com o ChatGPT (`COMUNICACAO.md`, `PROMPT_CHATGPT.md`) |

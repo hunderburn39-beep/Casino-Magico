@@ -32,6 +32,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:#05070f;font-family:
 .cell.win{animation:pulse .6s ease-in-out infinite alternate}
 .cell.win:before{content:"";position:absolute;inset:4px;border:4px solid #ffd54a;border-radius:10px;box-shadow:0 0 18px #ffcf3a,inset 0 0 18px rgba(255,207,58,.5)}
 .cell.dim{opacity:.3}
+
+.reel.susp{box-shadow:inset 0 0 26px #ffcf3a,0 0 18px #ffb300}
 @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.08)}}
 #lines{position:absolute;inset:0;pointer-events:none;z-index:3}
 /* barra inferior estilo máquina */
@@ -107,6 +109,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:#05070f;font-family:
 #msg{top:556px !important}
 #fsBanner{top:0 !important;left:150px !important;right:150px !important}
 #fsBanner div{width:300px;height:100px;background:var(--bPlaca) center/100% 100% no-repeat !important;border:none !important;border-radius:0 !important;display:flex;align-items:center;justify-content:center;padding-top:6px !important;font-size:21px !important;text-shadow:0 2px 3px #000}
+#snd{position:absolute;right:18px;top:16px;width:58px;height:58px;border:none;cursor:pointer;z-index:25;background:var(--bRound) center/contain no-repeat;display:flex;align-items:center;justify-content:center;padding:0}
+#snd:active{transform:scale(.93)}
 @keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
 @media (orientation:portrait) and (max-width:900px){#rotate{display:flex}}
 </style>
@@ -130,6 +134,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#05070f;font-family:
   <button class="btn" id="auto">AUTO</button>
   <button class="btn" id="spin">GIRAR</button>
  </div>
+ <button id="snd" aria-label="Som"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path id="sndW" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><path id="sndX" d="M16 9l6 6M22 9l-6 6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></button>
  <div id="bigwin"><img id="bwImg" alt="" style="width:760px;filter:drop-shadow(0 0 30px rgba(255,190,60,.6));animation:pulse .5s infinite alternate"><div class="a" id="bwA">0.00</div></div>
  <div class="modal" id="pickModal"><div class="panel"><h2 id="pickTitle">BÓNUS DA ESFINGE</h2><p id="pickText">Escolhe uma caixa para revelar os teus free spins!</p><div id="boxes"></div><p id="pickNote">Em cada free spin o multiplicador sobe +1 (×1, ×2, ×3…)</p></div></div>
  <div class="modal" id="endModal"><div class="panel"><h2>FREE SPINS TERMINADOS</h2><p>Ganhaste</p><p style="font-size:60px;font-weight:900;color:#7dff7a" id="endWin">0.00</p><button class="btn" id="endOk" style="margin-top:14px">CONTINUAR</button></div></div>
@@ -228,8 +233,29 @@ function bet(){return BETS[betIdx];}
 function upd(){ $('credit').textContent=fmt(credit); $('bet').textContent=fmt(bet()); }
 
 // ===== Som simples =====
-let AC=null; function tone(f,d=.08,type='triangle',v=.08,delay=0){ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); const o=AC.createOscillator(),g=AC.createGain(); o.type=type;o.frequency.value=f; const t=AC.currentTime+delay; g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t+d+.02);}catch(e){} }
-const sStop=()=>tone(180,.07,'square',.05), sWin=()=>[523,659,784,1046].forEach((f,i)=>tone(f,.18,'triangle',.07,i*.08)), sScat=n=>tone(392+n*130,.25,'sine',.1);
+// ===== Som (banda sonora original em ../som, maqam hijaz) =====
+const SND=(window.NILO_SND||'../som/');
+const SFX=['click','girar','paragem','esfinge1','esfinge2','esfinge3','esfinge4','esfinge5','suspense','premio','premio_medio','moeda','grande','mega','epico','bonus','caixa','fim_free_spins','musica_base','musica_freespins'];
+const LOOP={musica_base:8*4*60/88, musica_freespins:8*4*60/116};
+let AC=null, BUF={}, gMus=null, gSfx=null, curMus=null, curName=null, soundOn=true;
+try{ soundOn=localStorage.getItem('nilo_som')!=='0'; }catch(e){}
+function audioInit(){ if(AC) { if(AC.state==='suspended') AC.resume(); return; }
+  try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return; }
+  gMus=AC.createGain(); gSfx=AC.createGain(); gMus.gain.value=soundOn?0.32:0; gSfx.gain.value=soundOn?0.9:0;
+  gMus.connect(AC.destination); gSfx.connect(AC.destination);
+  SFX.forEach(n=>fetch(SND+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ko)=>AC.decodeAudioData(b,ok,ko))).then(buf=>{ BUF[n]=buf; if(n===wantMus) music(n); }).catch(()=>{}));
+  music(fs?'musica_freespins':'musica_base');
+}
+function play(n,vol=1,rate=1){ if(!AC||!BUF[n]) return; try{ const s=AC.createBufferSource(), g=AC.createGain(); s.buffer=BUF[n]; s.playbackRate.value=rate; g.gain.value=vol; s.connect(g).connect(gSfx); s.start(); return s; }catch(e){} }
+let wantMus=null;
+function music(n){ wantMus=n; if(!AC||!BUF[n]||curName===n) return; const now=AC.currentTime;
+  if(curMus){ const old=curMus; old.g.gain.setTargetAtTime(0,now,.4); setTimeout(()=>{ try{old.s.stop();}catch(e){} },2500); }
+  const s=AC.createBufferSource(), g=AC.createGain(); s.buffer=BUF[n]; s.loop=true; s.loopStart=0; s.loopEnd=Math.min(LOOP[n]||BUF[n].duration,BUF[n].duration);
+  g.gain.value=0; g.gain.setTargetAtTime(1,now,.5); s.connect(g).connect(gMus); s.start(); curMus={s,g}; curName=n; }
+function setSound(on){ soundOn=on; try{localStorage.setItem('nilo_som',on?'1':'0');}catch(e){} if(gMus){ gMus.gain.value=on?0.32:0; gSfx.gain.value=on?0.9:0; } updSnd(); }
+const sStop=()=>play('paragem',.8), sScat=n=>play('esfinge'+Math.min(5,n),1);
+function sWin(x){ if(x>=5) play('premio_medio'); else play('premio',.9); }
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,audioInit,{passive:true}));
 
 // ===== Rolos =====
 const reelsEl=$('reels'); const strips=[];
@@ -242,18 +268,23 @@ function randomSymForStrip(){ const o=['EYE','ANKH','LOTUS','A','K','Q','J','T',
 
 async function animateTo(g){
   const turbo=false; const base=fs?520:700, step=fs?150:190;
-  const proms=[]; let scatSeen=0;
+  const proms=[]; let scatSeen=0, before=0, add=0, susp=-1;
+  if(!skipReq) play('girar',.7);
   for(let c=0;c<5;c++){
+    if(c>=2 && before>=2 && !skipReq){ add+=900; if(susp<0) susp=c-1; }
+    before+=g[c].filter(x=>x==='SCAT').length;
     const cur=[...cellsOf(c)].map(e=>e.dataset.s);
-    const extra=14+c*5; const mid=[]; for(let i=0;i<extra;i++) mid.push(randomSymForStrip());
+    const extra=14+c*5+Math.round(add/45); const mid=[]; for(let i=0;i<extra;i++) mid.push(randomSymForStrip());
     const all=[...g[c],...mid,...cur];
     const s=strips[c]; s.style.transition='none'; s.innerHTML=all.map(cellHTML).join('');
     const startY=-(all.length-3)*CELL; s.style.transform=`translateY(${startY}px)`; void s.offsetHeight;
-    const dur=skipReq?120:(base+c*step);
+    const dur=skipReq?120:(base+c*step+add); const cc=c;
+    if(add>0) strips[c].parentElement.classList.add('susp');
     s.style.transition=`transform ${dur}ms cubic-bezier(.25,.1,.25,1.08)`;
     s.style.transform='translateY(0)';
-    proms.push(sleep(dur).then(()=>{ s.style.transition='none'; s.innerHTML=g[c].map(cellHTML).join(''); sStop();
-      const n=g[c].filter(x=>x==='SCAT').length; if(n){ scatSeen+=n; sScat(scatSeen);} }));
+    proms.push(sleep(dur).then(()=>{ s.style.transition='none'; s.innerHTML=g[cc].map(cellHTML).join(''); sStop(); s.parentElement.classList.remove('susp');
+      const n=g[cc].filter(x=>x==='SCAT').length; if(n){ scatSeen+=n; sScat(scatSeen);}
+      if(cc===susp) play('suspense',.8); }));
   }
   await Promise.all(proms);
 }
@@ -271,8 +302,8 @@ function showWins(res){
     show(); if(res.wins.length>1) lineTimer=setInterval(show,1300); }
   else if(res.scatWin) $('msg').textContent=`Esfinges: ${fmt(res.scatWin)}`;
 }
-async function countUp(el,to,ms){ const t0=performance.now(); return new Promise(res=>{ const f=t=>{ const p=Math.min(1,(t-t0)/ms); el.textContent=fmt(to*p); if(p<1&&!skipReq) requestAnimationFrame(f); else { el.textContent=fmt(to); res(); } }; requestAnimationFrame(f); }); }
-async function bigWin(amount){ const x=amount/bet(); if(x<15) return; $('bwImg').src=ART+(x>=100?'banner_epico.png':x>=40?'banner_mega.png':'banner_grande.png'); $('bigwin').classList.add('show'); sWin(); await countUp($('bwA'),amount,Math.min(4000,1200+x*20)); await sleep(1200); $('bigwin').classList.remove('show'); }
+async function countUp(el,to,ms,coins=true){ const t0=performance.now(); let lastC=0; return new Promise(res=>{ const f=t=>{ const p=Math.min(1,(t-t0)/ms); el.textContent=fmt(to*p); if(coins&&t-lastC>95&&p<1){ lastC=t; play('moeda',.35,0.9+Math.random()*.3); } if(p<1&&!skipReq) requestAnimationFrame(f); else { el.textContent=fmt(to); res(); } }; requestAnimationFrame(f); }); }
+async function bigWin(amount){ const x=amount/bet(); if(x<15) return; $('bwImg').src=ART+(x>=100?'banner_epico.png':x>=40?'banner_mega.png':'banner_grande.png'); $('bigwin').classList.add('show'); play(x>=100?'epico':x>=40?'mega':'grande'); await countUp($('bwA'),amount,Math.min(4000,1200+x*20)); await sleep(1200); $('bigwin').classList.remove('show'); }
 
 // ===== Bónus: escolher caixa =====
 function pickBox(n,retrig){ return new Promise(res=>{
@@ -281,7 +312,7 @@ function pickBox(n,retrig){ return new Promise(res=>{
   $('pickText').textContent=`${n} Esfinges! Escolhe uma caixa (${a}–${b} free spins)`;
   const bx=$('boxes'); bx.innerHTML=''; const n5=5;
   for(let i=0;i<n5;i++){ const d=document.createElement('div'); d.className='box'; bx.appendChild(d);
-    d.onclick=async()=>{ if(bx.dataset.done) return; bx.dataset.done=1; d.classList.add('glow'); await sleep(350); d.classList.remove('glow'); d.classList.add('open'); d.textContent=val; sWin();
+    d.onclick=async()=>{ if(bx.dataset.done) return; bx.dataset.done=1; d.classList.add('glow'); await sleep(350); d.classList.remove('glow'); d.classList.add('open'); d.textContent=val; play('caixa');
       [...bx.children].forEach(o=>{ if(o!==d){ o.classList.add('other'); o.textContent=a+Math.floor(Math.random()*(b-a+1)); } });
       await sleep(1600); $('pickModal').classList.remove('show'); delete bx.dataset.done; res(val); }; }
   $('pickModal').classList.add('show');
@@ -289,7 +320,7 @@ function pickBox(n,retrig){ return new Promise(res=>{
 });}
 
 // ===== Jogo =====
-async function play(){
+async function play_(){
   if(spinning) { skipReq=true; return; }
   if(credit < bet()-1e-9){ $('msg').textContent='Créditos insuficientes — repõe na tabela (i).'; autoLeft=0; updAuto(); return; }
   spinning=true; skipReq=false; clearWins(); lockUI(true);
@@ -297,23 +328,24 @@ async function play(){
   grid=genGrid(rng); const res=evaluate(grid,bet(),1);
   await animateTo(grid);
   let total=res.win;
-  if(res.win>0){ showWins(res); sWin(); await bigWin(res.win); await countUp($('win'),res.win,600); }
+  if(res.win>0){ showWins(res); if(res.win/bet()<15) sWin(res.win/bet()); await bigWin(res.win); await countUp($('win'),res.win,600); }
   if(res.fs){ await sleep(900); total+=await runFreeSpins(res.fs); $('win').textContent=fmt(total); }
   credit+=total; upd(); save();
   spinning=false; skipReq=false; lockUI(false);
-  if(autoLeft>0){ autoLeft--; updAuto(); if(autoLeft>0){ await sleep(total>0?1400:350); if(autoLeft>0&&!spinning) play(); } }
+  if(autoLeft>0){ autoLeft--; updAuto(); if(autoLeft>0){ await sleep(total>0?1400:350); if(autoLeft>0&&!spinning) play_(); } }
 }
 async function runFreeSpins(n){
+  play('bonus'); music('musica_freespins'); await sleep(900);
   let total=Math.min(FS_MAX,await pickBox(n,false)); fs={k:0,total,won:0};
   $('fsBanner').style.display='flex'; $('title').style.visibility='hidden'; $('stage').classList.add('fs');
   while(fs.k<fs.total){
     fs.k++; updFS(); clearWins(); $('msg').textContent=''; await sleep(450); skipReq=false;
     const g=genGrid(rng); const r=evaluate(g,bet(),fs.k); await animateTo(g);
-    if(r.win>0){ showWins(r); sWin(); fs.won+=r.win; await bigWin(r.win); updFS(); await sleep(1100); }
-    if(r.fs && fs.total<FS_MAX){ await sleep(700); const add=await pickBox(r.fs,true); fs.total=Math.min(FS_MAX,fs.total+add); updFS(); $('msg').textContent=`+${add} free spins!`; }
+    if(r.win>0){ showWins(r); if(r.win/bet()<15) sWin(r.win/bet()); fs.won+=r.win; await bigWin(r.win); updFS(); await sleep(1100); }
+    if(r.fs && fs.total<FS_MAX){ play('bonus',.8); await sleep(700); const add=await pickBox(r.fs,true); fs.total=Math.min(FS_MAX,fs.total+add); updFS(); $('msg').textContent=`+${add} free spins!`; }
   }
   await sleep(800); clearWins();
-  $('endWin').textContent=fmt(fs.won); $('endModal').classList.add('show');
+  $('endWin').textContent=fmt(fs.won); $('endModal').classList.add('show'); play('fim_free_spins'); music('musica_base');
   await new Promise(res=>{ $('endOk').onclick=()=>{ $('endModal').classList.remove('show'); res(); }; if(autoLeft>0) setTimeout(()=>$('endOk').click(),3000); });
   const won=fs.won; fs=null; $('fsBanner').style.display='none'; $('title').style.visibility=''; $('stage').classList.remove('fs'); $('msg').textContent=`Free spins: ${fmt(won)}`;
   return won;
@@ -322,16 +354,18 @@ function updFS(){ $('fsCount').textContent=`${fs.k}/${fs.total}`; $('fsMult').te
 function lockUI(on){ ['betMinus','betPlus','info'].forEach(id=>$(id).disabled=on); $('spin').textContent=on?'PARAR':'GIRAR'; $('spin').classList.toggle('stop',on); }
 function updAuto(){ $('auto').classList.toggle('on',autoLeft>0); $('auto').textContent=autoLeft>0?`PARAR ${autoLeft}`:'AUTO'; }
 
-$('spin').onclick=()=>play();
-$('betMinus').onclick=()=>{ if(betIdx>0){betIdx--;upd();save();} };
-$('betPlus').onclick=()=>{ if(betIdx<BETS.length-1){betIdx++;upd();save();} };
+$('spin').onclick=()=>play_();
+function updSnd(){ $('sndW').style.display=soundOn?'':'none'; $('sndX').style.display=soundOn?'none':''; }
+$('snd').onclick=()=>{ audioInit(); setSound(!soundOn); play('click'); }; updSnd();
+$('betMinus').onclick=()=>{ play('click'); if(betIdx>0){betIdx--;upd();save();} };
+$('betPlus').onclick=()=>{ play('click'); if(betIdx<BETS.length-1){betIdx++;upd();save();} };
 $('auto').onclick=()=>{ if(autoLeft>0){ autoLeft=0; updAuto(); return; } $('autoModal').classList.add('show'); };
-[10,25,50,100,250].forEach(n=>{ const b=document.createElement('button'); b.className='btn'; b.textContent=n; b.onclick=()=>{ $('autoModal').classList.remove('show'); autoLeft=n; updAuto(); if(!spinning) play(); }; $('autoOpts').appendChild(b); });
+[10,25,50,100,250].forEach(n=>{ const b=document.createElement('button'); b.className='btn'; b.textContent=n; b.onclick=()=>{ $('autoModal').classList.remove('show'); autoLeft=n; updAuto(); if(!spinning) play_(); }; $('autoOpts').appendChild(b); });
 $('autoCancel').onclick=()=>$('autoModal').classList.remove('show');
-$('info').onclick=()=>{ buildPay(); $('payModal').classList.add('show'); };
+$('info').onclick=()=>{ play('click'); buildPay(); $('payModal').classList.add('show'); };
 $('payClose').onclick=()=>$('payModal').classList.remove('show');
 $('reset').onclick=()=>{ credit=1000; upd(); save(); $('payModal').classList.remove('show'); $('msg').textContent='Créditos repostos: 1000.00'; };
-document.addEventListener('keydown',e=>{ if(e.code==='Space'){ e.preventDefault(); if(!document.querySelector('.modal.show')) play(); } });
+document.addEventListener('keydown',e=>{ if(e.code==='Space'){ e.preventDefault(); if(!document.querySelector('.modal.show')) play_(); } });
 function buildPay(){ const lb=bet()/20; const order=['WILD','EYE','ANKH','LOTUS','A','K','Q','J','T','N'];
   let h=order.map(s=>`<div class="pi">${SVG[s]}<div>${Object.keys(PAYS[s]).sort((a,b)=>b-a).map(k=>`${k}× <b>${fmt(PAYS[s][k]*lb)}</b>`).join('<br>')}</div></div>`).join('');
   h+=`<div class="pi">${SVG.SCAT}<div>${Object.keys(SCAT_PAYS).sort((a,b)=>b-a).map(k=>`${k}× <b>${fmt(SCAT_PAYS[k]*bet())}</b>`).join('<br>')}</div></div>`;
