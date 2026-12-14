@@ -18,6 +18,7 @@ import * as templo from './games/templo.mjs';
 import * as pantanal from './games/pantanal.mjs';
 import * as jardim from './games/jardim.mjs';
 import * as coral from './games/coral.mjs';
+import * as rainha from './games/rainha.mjs';
 import { GAMES } from './games/catalog.mjs';
 import * as social from './social.mjs';
 import * as rgs from './rgs.mjs';
@@ -26,7 +27,7 @@ import { createPersistence } from './persist.mjs';
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const PUBLIC = join(ROOT, '..', 'public');
 const COOKIE = 'casino_sid';
-const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.json': 'application/json', '.ico': 'image/x-icon', '.mp3': 'audio/mpeg' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.ico': 'image/x-icon', '.mp3': 'audio/mpeg' };
 
 export const DEFAULT_DB = process.env.CASINO_DB || join(ROOT, '..', 'data', 'casino.db');
 
@@ -59,6 +60,7 @@ export function createApp({ dbFile = DEFAULT_DB, adminEmail = process.env.CASINO
   const GAME_ROUTES = {
     'POST /api/games/classic-slot/spin': (uid, b) => wallet.playRound(db, uid, classic.id, b.roundId, b.bet, bet => classic.play(bet)),
     'POST /api/games/coral-dourado/spin': (uid, b) => coral.spin(db, uid, b),
+    'POST /api/games/rainha-do-nilo/spin': (uid, b) => rainha.spin(db, uid, b),
     'POST /api/games/reactor-rush/spin': (uid, b) => reactor.spin(db, uid, b),
     'POST /api/games/sugar-rush-1000/spin': (uid, b) => sugar.spin(db, uid, b),
     'GET /api/games/raspadinha-100x/state': uid => raspadinha.state(db, uid),
