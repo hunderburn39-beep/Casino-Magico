@@ -145,14 +145,14 @@ html,body{width:100%;height:100%;overflow:hidden;background:#05070f;font-family:
   <p><b style="color:#ffd54a">RAINHA (WILD)</b> substitui todos os símbolos exceto a Esfinge e <b>dobra</b> os prémios em que entra.</p>
   <p><b style="color:#ffd54a">ESFINGE</b> paga em qualquer posição. 3, 4 ou 5 Esfinges dão o <b>Bónus da Esfinge</b>: escolhe uma caixa e recebe 5–15, 8–18 ou 10–20 free spins.</p>
   <p>Nos free spins o multiplicador começa em ×1 e sobe +1 em cada giro. Pode voltar a ser ativado, até 50 free spins (multiplicador máx. ×50).</p>
-  <p style="opacity:.8">RTP teórico ≈ 95,7% (validado em 20 milhões de giros). Créditos fictícios, sem dinheiro real.</p>
+  <p style="opacity:.8">RTP teórico ≈ 94% (validado em 16 milhões de giros). Créditos fictícios, sem dinheiro real.</p>
   <div style="display:flex;gap:14px;justify-content:center;margin-top:14px"><button class="btn" id="reset">REPOR CRÉDITOS</button><button class="btn" id="payClose">FECHAR</button></div>
  </div></div>
 </div></div>
 <script>
 // ===== Rainha do Nilo — motor (partilhado pelo jogo e pela simulação) =====
 const SYMS = ['WILD','SCAT','EYE','ANKH','LOTUS','A','K','Q','J','T','N'];
-const WEIGHTS = {WILD:2,SCAT:2.24,EYE:5,ANKH:6,LOTUS:7,A:9,K:10,Q:11,J:12,T:13,N:14};
+const WEIGHTS = {WILD:2,SCAT:2.215,EYE:5,ANKH:6,LOTUS:7,A:9,K:10,Q:11,J:12,T:13,N:14};
 // prémios por linha (multiplicador da aposta por linha), índice = nº de símbolos
 const PAYS = {
   WILD:{2:10,3:200,4:2000,5:5000},
@@ -220,14 +220,15 @@ document.getElementById('logoImg').src=ART+'logo.png';
 const NAMES={WILD:'Rainha (Wild)',SCAT:'Esfinge',EYE:'Olho',ANKH:'Ankh',LOTUS:'Lótus',A:'A',K:'K',Q:'Q',J:'J',T:'10',N:'9'};
 
 // ===== Estado =====
-const BETS=[0.20,0.40,1,2,4,10,20,40,100];
+const SITE=location.pathname.indexOf('/games/rainha-do-nilo')===0; // dentro do Casino Mágico: giros no servidor, saldo da conta
+const BETS=SITE?[0.20,0.40,1,2,4,10,20]:[0.20,0.40,1,2,4,10,20,40,100];
 const CELL=130;
 let credit=1000, betIdx=2, spinning=false, autoLeft=0, grid=null, skipReq=false, lineTimer=null;
 let fs=null; // {k,total,won}
 const $=id=>document.getElementById(id);
 const rng=()=>{ if(window.crypto&&crypto.getRandomValues){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296;} return Math.random(); };
-try{ const s=localStorage.getItem('nilo_credit'); if(s!==null&&!isNaN(+s)) credit=+s; const b=localStorage.getItem('nilo_bet'); if(b!==null) betIdx=Math.min(BETS.length-1,Math.max(0,+b)); }catch(e){}
-function save(){ try{ localStorage.setItem('nilo_credit',credit.toFixed(2)); localStorage.setItem('nilo_bet',betIdx);}catch(e){} }
+try{ const s=SITE?null:localStorage.getItem('nilo_credit'); if(s!==null&&!isNaN(+s)) credit=+s; const b=localStorage.getItem('nilo_bet'); if(b!==null) betIdx=Math.min(BETS.length-1,Math.max(0,+b)); }catch(e){}
+function save(){ try{ if(!SITE) localStorage.setItem('nilo_credit',credit.toFixed(2)); localStorage.setItem('nilo_bet',betIdx);}catch(e){} }
 const fmt=v=>v.toFixed(2);
 function bet(){return BETS[betIdx];}
 function upd(){ $('credit').textContent=fmt(credit); $('bet').textContent=fmt(bet()); }
@@ -306,43 +307,70 @@ async function countUp(el,to,ms,coins=true){ const t0=performance.now(); let las
 async function bigWin(amount){ const x=amount/bet(); if(x<15) return; $('bwImg').src=ART+(x>=100?'banner_epico.png':x>=40?'banner_mega.png':'banner_grande.png'); $('bigwin').classList.add('show'); play(x>=100?'epico':x>=40?'mega':'grande'); await countUp($('bwA'),amount,Math.min(4000,1200+x*20)); await sleep(1200); $('bigwin').classList.remove('show'); }
 
 // ===== Bónus: escolher caixa =====
-function pickBox(n,retrig){ return new Promise(res=>{
-  const val=pickSpins(n,rng); const [a,b]=FS_RANGE[Math.min(n,5)];
+function pickBox(n,retrig,val,others){ return new Promise(res=>{
+  const [a,b]=FS_RANGE[Math.min(n,5)];
   $('pickTitle').textContent=retrig?'NOVO BÓNUS!':'BÓNUS DA ESFINGE';
   $('pickText').textContent=`${n} Esfinges! Escolhe uma caixa (${a}–${b} free spins)`;
-  const bx=$('boxes'); bx.innerHTML=''; const n5=5;
-  for(let i=0;i<n5;i++){ const d=document.createElement('div'); d.className='box'; bx.appendChild(d);
+  const bx=$('boxes'); bx.innerHTML='';
+  for(let i=0;i<5;i++){ const d=document.createElement('div'); d.className='box'; bx.appendChild(d);
     d.onclick=async()=>{ if(bx.dataset.done) return; bx.dataset.done=1; d.classList.add('glow'); await sleep(350); d.classList.remove('glow'); d.classList.add('open'); d.textContent=val; play('caixa');
-      [...bx.children].forEach(o=>{ if(o!==d){ o.classList.add('other'); o.textContent=a+Math.floor(Math.random()*(b-a+1)); } });
+      let k=0; [...bx.children].forEach(o=>{ if(o!==d){ o.classList.add('other'); o.textContent=others[k++]; } });
       await sleep(1600); $('pickModal').classList.remove('show'); delete bx.dataset.done; res(val); }; }
   $('pickModal').classList.add('show');
   if(autoLeft>0) setTimeout(()=>{ if(!bx.dataset.done) bx.children[2].click(); },2500);
 });}
+// Ronda completa no mesmo formato que o servidor devolve (modo fora do casino).
+function localRound(b){
+  const base=evaluate(genGrid(rng),b,1); let total=base.win; const picks=[], free=[];
+  const pk=n=>{ const [a,c]=FS_RANGE[Math.min(n,5)]; return {esfinges:n, spins:pickSpins(n,rng), others:[0,1,2,3].map(()=>a+Math.floor(rng()*(c-a+1)))}; };
+  if(base.fs){ const p=pk(base.fs); picks.push({...p,at:0}); let left=Math.min(FS_MAX,p.spins), k=0;
+    while(k<left){ k++; const s=evaluate(genGrid(rng),b,k); total+=s.win; let extra=0;
+      if(s.fs && left<FS_MAX){ const q=pk(s.fs); extra=Math.min(q.spins,FS_MAX-left); left+=extra; picks.push({...q,spins:extra,at:k}); }
+      free.push({k,grid:s.grid,wins:s.wins,scat:s.scat,scatWin:s.scatWin,win:s.win,extra}); } }
+  return {grid:base.grid,wins:base.wins,scat:base.scat,scatWin:base.scatWin,baseWin:base.win,picks,free,win:total};
+}
+// Servidor do casino: valores em cêntimos → créditos.
+const c2=v=>v/100;
+function fromServer(r){ const w=x=>x.map(o=>({...o,amount:c2(o.amount)}));
+  return {...r,wins:w(r.wins),scatWin:c2(r.scatWin),baseWin:c2(r.baseWin),win:c2(r.win),balance:c2(r.balance),free:r.free.map(f=>({...f,wins:w(f.wins),scatWin:c2(f.scatWin),win:c2(f.win)}))}; }
+async function api(url,data){ const r=await fetch(url,{method:data?'POST':'GET',headers:{'Content-Type':'application/json','X-Casino':'1'},credentials:'same-origin',body:data?JSON.stringify(data):undefined});
+  const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||'Sem ligação ao casino.'); return j; }
+const rid=()=>'nilo-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
+function notify(){ try{ if(SITE&&parent!==window) parent.postMessage({type:'casino:balance',balance:Math.round(credit*100)},location.origin); }catch(e){} }
+async function refreshSite(){ try{ const {user}=await api('/api/me'); if(!user){ $('msg').textContent='Inicia sessão no casino para jogar.'; $('spin').disabled=true; return; } credit=user.balance/100; upd(); notify(); }catch(e){ $('msg').textContent='Sem ligação ao servidor.'; } }
+
 
 // ===== Jogo =====
 async function play_(){
   if(spinning) { skipReq=true; return; }
-  if(credit < bet()-1e-9){ $('msg').textContent='Créditos insuficientes — repõe na tabela (i).'; autoLeft=0; updAuto(); return; }
+  if(credit < bet()-1e-9){ $('msg').textContent=SITE?'Saldo insuficiente. Deposita créditos na conta.':'Créditos insuficientes — repõe na tabela (i).'; autoLeft=0; updAuto(); return; }
   spinning=true; skipReq=false; clearWins(); lockUI(true);
   credit-=bet(); upd(); $('win').textContent='0.00'; $('msg').textContent='';
-  grid=genGrid(rng); const res=evaluate(grid,bet(),1);
-  await animateTo(grid);
-  let total=res.win;
-  if(res.win>0){ showWins(res); if(res.win/bet()<15) sWin(res.win/bet()); await bigWin(res.win); await countUp($('win'),res.win,600); }
-  if(res.fs){ await sleep(900); total+=await runFreeSpins(res.fs); $('win').textContent=fmt(total); }
-  credit+=total; upd(); save();
+  let r;
+  try{ r=SITE? fromServer(await api('/api/games/rainha-do-nilo/spin',{bet:Math.round(bet()*100),roundId:rid()})) : localRound(bet()); }
+  catch(e){ $('msg').textContent=e.message; autoLeft=0; updAuto(); await refreshSite(); spinning=false; lockUI(false); return; }
+  grid=r.grid; await animateTo(r.grid);
+  const base={wins:r.wins,scat:r.scat,scatWin:r.scatWin,win:r.baseWin,fs:r.picks.length?r.scat.length:0};
+  if(base.win>0){ showWins(base); if(base.win/bet()<15) sWin(base.win/bet()); await bigWin(base.win); await countUp($('win'),base.win,600); }
+  else if(base.fs) showWins(base);
+  if(r.free.length){ await sleep(900); await runFreeSpins(r); $('win').textContent=fmt(r.win); }
+  if(SITE) credit=r.balance; else credit+=r.win;
+  upd(); save(); notify();
+  if(r.capped) $('msg').textContent='Prémio máximo atingido!';
   spinning=false; skipReq=false; lockUI(false);
-  if(autoLeft>0){ autoLeft--; updAuto(); if(autoLeft>0){ await sleep(total>0?1400:350); if(autoLeft>0&&!spinning) play_(); } }
+  if(autoLeft>0){ autoLeft--; updAuto(); if(autoLeft>0){ await sleep(r.win>0?1400:350); if(autoLeft>0&&!spinning) play_(); } }
 }
-async function runFreeSpins(n){
+async function runFreeSpins(R){
   play('bonus'); music('musica_freespins'); await sleep(900);
-  let total=Math.min(FS_MAX,await pickBox(n,false)); fs={k:0,total,won:0};
+  const p0=R.picks[0];
+  let total=Math.min(FS_MAX,await pickBox(p0.esfinges,false,p0.spins,p0.others)); fs={k:0,total,won:0};
   $('fsBanner').style.display='flex'; $('title').style.visibility='hidden'; $('stage').classList.add('fs');
-  while(fs.k<fs.total){
-    fs.k++; updFS(); clearWins(); $('msg').textContent=''; await sleep(450); skipReq=false;
-    const g=genGrid(rng); const r=evaluate(g,bet(),fs.k); await animateTo(g);
-    if(r.win>0){ showWins(r); if(r.win/bet()<15) sWin(r.win/bet()); fs.won+=r.win; await bigWin(r.win); updFS(); await sleep(1100); }
-    if(r.fs && fs.total<FS_MAX){ play('bonus',.8); await sleep(700); const add=await pickBox(r.fs,true); fs.total=Math.min(FS_MAX,fs.total+add); updFS(); $('msg').textContent=`+${add} free spins!`; }
+  for(const f of R.free){
+    fs.k=f.k; updFS(); clearWins(); $('msg').textContent=''; await sleep(450); skipReq=false;
+    await animateTo(f.grid);
+    const ev={wins:f.wins,scat:f.scat,scatWin:f.scatWin,win:f.win,fs:f.extra?f.scat.length:0};
+    if(f.win>0){ showWins(ev); if(f.win/bet()<15) sWin(f.win/bet()); fs.won+=f.win; await bigWin(f.win); updFS(); await sleep(1100); }
+    if(f.extra){ const q=R.picks.find(p=>p.at===f.k); play('bonus',.8); await sleep(700); await pickBox(q.esfinges,true,q.spins,q.others); fs.total+=q.spins; updFS(); $('msg').textContent=`+${q.spins} free spins!`; }
   }
   await sleep(800); clearWins();
   $('endWin').textContent=fmt(fs.won); $('endModal').classList.add('show'); play('fim_free_spins'); music('musica_base');
@@ -375,6 +403,7 @@ function buildPay(){ const lb=bet()/20; const order=['WILD','EYE','ANKH','LOTUS'
 function fit(){ const s=Math.min(innerWidth/1280,innerHeight/720); $('stage').style.transform=`translate(-50%,-50%) scale(${s})`; }
 addEventListener('resize',fit); fit();
 setStatic(genGrid(rng)); upd();
+if(SITE){ $('reset').style.display='none'; refreshSite(); }
 </script>
 </body>
 </html>

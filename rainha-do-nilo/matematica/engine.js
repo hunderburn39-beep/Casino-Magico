@@ -1,6 +1,6 @@
 // ===== Rainha do Nilo — motor (partilhado pelo jogo e pela simulação) =====
 const SYMS = ['WILD','SCAT','EYE','ANKH','LOTUS','A','K','Q','J','T','N'];
-const WEIGHTS = {WILD:2,SCAT:2.24,EYE:5,ANKH:6,LOTUS:7,A:9,K:10,Q:11,J:12,T:13,N:14};
+const WEIGHTS = {WILD:2,SCAT:2.215,EYE:5,ANKH:6,LOTUS:7,A:9,K:10,Q:11,J:12,T:13,N:14};
 // prémios por linha (multiplicador da aposta por linha), índice = nº de símbolos
 const PAYS = {
   WILD:{2:10,3:200,4:2000,5:5000},

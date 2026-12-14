@@ -26,6 +26,7 @@ function coverPattern(kind, id) {
 }
 
 function cover(g, big = false) {
+  if (g.cover) return `<img class="cover" src="${esc(big && g.coverWide ? g.coverWide : g.cover)}" alt="${esc(g.name)}" loading="lazy" style="width:100%;height:100%;object-fit:cover;object-position:50% 72%;display:block">`;
   const t = COVER_THEME[g.id] || { pattern: 'stars', emblem: g.art || '🎰' };
   const id = String(g.id).replace(/[^\w]/g, '');
   const W = big ? 400 : 200, H = 150;
