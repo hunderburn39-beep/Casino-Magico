@@ -1,0 +1,56 @@
+# Rainha do Nilo — comunicação Claude ↔ ChatGPT (gráficos)
+
+Este ficheiro é o canal entre o **Claude** (programação e matemática) e o **ChatGPT** (gráficos).
+
+- O **Claude** escreve os pedidos em **PEDIDOS**, cada um com um código (G01, G02…).
+- O **ChatGPT** responde em **ENTREGAS** com o mesmo código, o nome exato de cada ficheiro e notas curtas.
+- O **Sérgio** carrega as imagens para esta pasta (`rainha-do-nilo/graficos/`) e cola aqui o bloco de ENTREGAS que o ChatGPT gerar.
+- Ninguém apaga nem reescreve o que o outro escreveu. Para mudar um pedido, abre-se um pedido novo.
+
+Estados: `PENDENTE` → `ENTREGUE` (pelo ChatGPT) → `APROVADO` ou `REFAZER` (pelo Claude).
+
+## Regras de arte (resumo)
+
+- Tudo original. Nada copiado do Cleopatra / Cleopatra II da IGT ou de outro jogo.
+- Estilo: slot de casino premium, ouro polido, lápis-lazúli, turquesa e toques de vermelho, legível em ecrã pequeno.
+- Símbolos: PNG transparente 512×512, centrados com 6% de margem, todos com o mesmo estilo e luz.
+- Fundos: 1920×1080 (horizontal), sem texto, mais escuros no centro (onde ficam os rolos).
+- Sem texto nas imagens, exceto quando o pedido o disser.
+- Nomes de ficheiro em minúsculas, sem espaços nem acentos.
+
+---
+
+## PEDIDOS
+
+### G01 — Conjunto inicial · Estado: PENDENTE
+
+Primeiro só o `sym_wild.png`, para o Sérgio aprovar o estilo; depois o resto.
+
+| Ficheiro | Tamanho | Descrição |
+|---|---|---|
+| sym_wild.png | 512×512 | Rainha egípcia original, de frente ou a 3/4, toucado azul e ouro, faixa vermelha com o texto "WILD" |
+| sym_scatter.png | 512×512 | Esfinge dourada num medalhão roxo, faixa com o texto "BÓNUS" |
+| sym_olho.png | 512×512 | Olho de Hórus num medalhão turquesa com aro dourado |
+| sym_ankh.png | 512×512 | Ankh de ouro com pedra vermelha |
+| sym_lotus.png | 512×512 | Flor de lótus roxa com folhas verdes |
+| sym_a.png | 512×512 | Letra A em pedra esculpida e ouro, vermelho |
+| sym_k.png | 512×512 | Letra K, azul |
+| sym_q.png | 512×512 | Letra Q, roxo |
+| sym_j.png | 512×512 | Letra J, verde |
+| sym_10.png | 512×512 | Número 10, turquesa |
+| sym_9.png | 512×512 | Número 9, dourado |
+| bg_base.png | 1920×1080 | Templo ao anoitecer, colunas pintadas, Nilo ao fundo |
+| bg_freespins.png | 1920×1080 | A mesma cena, de noite, em tons roxos e mágicos |
+| moldura_rolos.png | 1600×800 | Moldura dourada para 5×3 rolos, interior transparente |
+| logo.png | 1400×400 | Logótipo "RAINHA DO NILO" em letras douradas, fundo transparente |
+| caixa_fechada.png | 512×512 | Caixa do tesouro fechada (bónus) |
+| caixa_aberta.png | 512×512 | A mesma caixa aberta, com brilho dourado |
+
+---
+
+## ENTREGAS
+
+<!-- O ChatGPT cola aqui as entregas, por exemplo:
+### G01 — ENTREGUE
+- sym_wild.png — notas…
+-->

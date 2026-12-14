@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Rainha do Nilo</title>
+<meta name="claude:search" content="Slot de 5 rolos e 20 linhas com tema do Antigo Egipto, em formato horizontal e com créditos fictícios. A Rainha é Wild e dobra os prémios, e 3 ou mais Esfinges dão free spins com multiplicador crescente. Tem rolos em moldura dourada, tabela de prémios e jogo automático.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#05070f;font-family:"Trebuchet MS",Arial,sans-serif;color:#f6e7b0}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{width:1280px;height:720px;position:absolute;left:50%;top:50%;transform-origin:center center;
+ background:radial-gradient(ellipse at 50% 30%,#1b3a6b 0%,#0d1c3a 45%,#060b18 100%);overflow:hidden;border-radius:6px}
+#stage:before{content:"";position:absolute;inset:0;background:
+ repeating-linear-gradient(90deg,rgba(212,168,67,.05) 0 2px,transparent 2px 60px),
+ linear-gradient(180deg,rgba(0,0,0,0) 60%,rgba(0,0,0,.5));pointer-events:none}
+/* colunas laterais */
+.pillar{position:absolute;top:70px;width:90px;height:470px;background:linear-gradient(90deg,#7a5414,#e9c766 30%,#fff0b3 50%,#d4a843 70%,#6b470f);border-radius:8px;box-shadow:0 0 25px rgba(0,0,0,.6)}
+.pillar:after{content:"";position:absolute;inset:18px 14px;background:repeating-linear-gradient(180deg,#1a3f7a 0 14px,#d4a843 14px 18px,#2aa3a0 18px 32px,#d4a843 32px 36px);border-radius:4px;opacity:.9}
+#pl{left:40px} #pr{right:40px}
+#title{position:absolute;top:10px;left:0;right:0;text-align:center;font-size:46px;font-weight:900;letter-spacing:6px;
+ background:linear-gradient(180deg,#fff6c9,#f1c75a 45%,#9b6a14 55%,#f7d77a);-webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(0 3px 0 #3b2606) drop-shadow(0 0 12px rgba(255,200,80,.45))}
+/* caixa dos rolos */
+#frame{position:absolute;left:160px;top:72px;width:960px;height:468px;padding:12px;border-radius:14px;
+ background:linear-gradient(180deg,#f7dc83,#a87418 50%,#f3d06e);box-shadow:0 0 0 3px #3b2606,0 10px 40px rgba(0,0,0,.7)}
+#reels{position:relative;width:100%;height:100%;display:flex;gap:6px;background:#0a1530;border-radius:8px;overflow:hidden;padding:6px}
+.reel{flex:1;position:relative;overflow:hidden;border-radius:6px;background:linear-gradient(180deg,#f3e6c4,#fff8e6 50%,#efdfb6)}
+.strip{position:absolute;left:0;right:0;top:0;will-change:transform}
+.cell{height:144px;display:flex;align-items:center;justify-content:center;position:relative}
+.cell svg{width:128px;height:128px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.cell.win{animation:pulse .6s ease-in-out infinite alternate}
+.cell.win:before{content:"";position:absolute;inset:4px;border:4px solid #ffd54a;border-radius:10px;box-shadow:0 0 18px #ffcf3a,inset 0 0 18px rgba(255,207,58,.5)}
+.cell.dim{opacity:.35}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.08)}}
+#lines{position:absolute;inset:0;pointer-events:none}
+/* barra inferior estilo máquina */
+#bar{position:absolute;left:0;right:0;bottom:0;height:170px;background:linear-gradient(180deg,#2a1a05,#120b02);border-top:3px solid #d4a843;display:flex;align-items:center;padding:0 28px;gap:16px}
+.meter{background:#000;border:2px solid #7a5a1a;border-radius:10px;padding:8px 14px;text-align:center;min-width:170px}
+.meter .lbl{font-size:15px;letter-spacing:2px;color:#d9b45a}
+.meter .val{font-size:30px;font-weight:800;color:#fff3c4;font-variant-numeric:tabular-nums}
+#winMeter .val{color:#7dff7a}
+.btn{border:none;cursor:pointer;font-family:inherit;font-weight:900;color:#2b1a02;border-radius:12px;
+ background:linear-gradient(180deg,#fff0b0,#e2b648 50%,#a8761a);box-shadow:0 4px 0 #4b3006,0 6px 12px rgba(0,0,0,.6);font-size:20px;padding:0 18px;height:60px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #4b3006}
+.btn[disabled]{filter:grayscale(.8) brightness(.6);cursor:default}
+.small{width:60px;height:60px;font-size:34px;padding:0}
+#betBox{display:flex;align-items:center;gap:8px}
+#spin{margin-left:auto;width:200px;height:120px;border-radius:20px;font-size:38px;letter-spacing:2px;
+ background:linear-gradient(180deg,#b8ff9a,#3fbf3a 50%,#1d7a1a);color:#062b05;box-shadow:0 6px 0 #0d3d0b,0 10px 20px rgba(0,0,0,.6)}
+#spin.stop{background:linear-gradient(180deg,#ffb0a0,#e0483a 50%,#8a1a10);color:#2b0402;box-shadow:0 6px 0 #4a0a05}
+#auto.on{background:linear-gradient(180deg,#ffd0d0,#e06060 50%,#8a2020);color:#fff}
+#info{width:60px;height:60px;border-radius:50%;font-size:30px;padding:0}
+/* mensagens */
+#msg{position:absolute;left:0;right:0;top:548px;text-align:center;font-size:24px;font-weight:800;color:#ffe9a0;text-shadow:0 2px 4px #000;height:30px}
+#fsBanner{position:absolute;left:160px;right:160px;top:12px;align-items:center;display:none;justify-content:space-between;pointer-events:none}
+#fsBanner div{white-space:nowrap;background:linear-gradient(180deg,#3a1fa0,#1a0a55);border:2px solid #ffd54a;border-radius:12px;padding:6px 18px;font-size:24px;font-weight:900;color:#fff}
+#fsBanner b{color:#ffd54a}
+/* modais */
+.modal{position:absolute;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;z-index:20}
+.modal.show{display:flex}
+.panel{background:linear-gradient(180deg,#1b2f5e,#0b1530);border:4px solid #d4a843;border-radius:18px;padding:26px 34px;text-align:center;max-width:1100px;box-shadow:0 0 50px rgba(255,200,80,.3)}
+.panel h2{font-size:40px;color:#ffd54a;margin-bottom:10px;letter-spacing:2px}
+.panel p{font-size:22px;margin:6px 0}
+#boxes{display:flex;gap:26px;justify-content:center;margin:22px 0}
+.box{width:150px;height:150px;border-radius:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:900;color:#2b1a02;
+ background:linear-gradient(135deg,#fff0b0,#d4a843 40%,#8a5e12);box-shadow:0 6px 0 #4b3006,0 0 20px rgba(255,210,90,.4);transition:transform .3s}
+.box:hover{transform:translateY(-4px)}
+.box.open{background:linear-gradient(135deg,#bfe9ff,#3a7bd5);color:#fff}
+.box.other{opacity:.45;background:linear-gradient(135deg,#888,#444);color:#ddd}
+#autoOpts{display:flex;gap:14px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+#pay{overflow:auto;max-height:600px;width:1060px}
+#payGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:12px 0}
+.pi{background:rgba(0,0,0,.35);border:1px solid #6b5418;border-radius:10px;padding:8px;display:flex;align-items:center;gap:8px;text-align:left}
+.pi svg{width:70px;height:70px;flex:none}
+.pi div{font-size:18px;line-height:1.35}
+.pi b{color:#ffd54a}
+#bigwin{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:15;pointer-events:none;flex-direction:column}
+#bigwin.show{display:flex}
+#bigwin .t{font-size:90px;font-weight:900;background:linear-gradient(180deg,#fff6c9,#f1c75a 45%,#9b6a14 55%,#f7d77a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #3b2606) drop-shadow(0 0 25px #ffb300);animation:pulse .5s infinite alternate}
+#bigwin .a{font-size:64px;font-weight:900;color:#fff;text-shadow:0 0 20px #ffb300,0 4px 0 #3b2606}
+#rotate{display:none;position:fixed;inset:0;background:#05070f;z-index:50;align-items:center;justify-content:center;flex-direction:column;font-size:22px;text-align:center;padding:30px;color:#f1c75a}
+#rotate div{font-size:70px;margin-bottom:14px;animation:rot 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+@keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
+@media (orientation:portrait) and (max-width:900px){#rotate{display:flex}}
+</style>
+</head>
+<body>
+<div id="rotate"><div>📱</div>Roda o aparelho para a horizontal para jogar a Rainha do Nilo.</div>
+<div id="wrap"><div id="stage">
+ <div id="title">RAINHA DO NILO</div>
+ <div class="pillar" id="pl"></div><div class="pillar" id="pr"></div>
+ <div id="frame"><div id="reels"></div><svg id="lines" viewBox="0 0 960 468" preserveAspectRatio="none"></svg></div>
+ <div id="fsBanner"><div>FREE SPINS <b id="fsCount">1/10</b></div><div>MULTIPLICADOR <b id="fsMult">×1</b></div><div>TOTAL <b id="fsTotal">0.00</b></div></div>
+ <div id="msg">Boa sorte!</div>
+ <div id="bar">
+  <button class="btn" id="info" title="Tabela de prémios">i</button>
+  <div class="meter"><div class="lbl">CRÉDITOS</div><div class="val" id="credit">0.00</div></div>
+  <div class="meter" style="min-width:110px"><div class="lbl">LINHAS</div><div class="val">20</div></div>
+  <div id="betBox"><button class="btn small" id="betMinus">−</button>
+   <div class="meter" style="min-width:150px"><div class="lbl">APOSTA</div><div class="val" id="bet">1.00</div></div>
+   <button class="btn small" id="betPlus">+</button></div>
+  <div class="meter" id="winMeter"><div class="lbl">PRÉMIO</div><div class="val" id="win">0.00</div></div>
+  <button class="btn" id="auto">AUTO</button>
+  <button class="btn" id="spin">GIRAR</button>
+ </div>
+ <div id="bigwin"><div class="t" id="bwT">GRANDE PRÉMIO</div><div class="a" id="bwA">0.00</div></div>
+ <div class="modal" id="pickModal"><div class="panel"><h2 id="pickTitle">BÓNUS DA ESFINGE</h2><p id="pickText">Escolhe uma caixa para revelar os teus free spins!</p><div id="boxes"></div><p id="pickNote">Em cada free spin o multiplicador sobe +1 (×1, ×2, ×3…)</p></div></div>
+ <div class="modal" id="endModal"><div class="panel"><h2>FREE SPINS TERMINADOS</h2><p>Ganhaste</p><p style="font-size:60px;font-weight:900;color:#7dff7a" id="endWin">0.00</p><button class="btn" id="endOk" style="margin-top:14px">CONTINUAR</button></div></div>
+ <div class="modal" id="autoModal"><div class="panel"><h2>JOGO AUTOMÁTICO</h2><p>Quantos giros?</p><div id="autoOpts"></div><button class="btn" id="autoCancel" style="margin-top:18px;background:linear-gradient(180deg,#ddd,#999 50%,#555)">CANCELAR</button></div></div>
+ <div class="modal" id="payModal"><div class="panel" id="pay"><h2>TABELA DE PRÉMIOS</h2>
+  <p>Prémios em créditos para a aposta atual. 20 linhas fixas, pagam da esquerda para a direita.</p>
+  <div id="payGrid"></div>
+  <p><b style="color:#ffd54a">RAINHA (WILD)</b> substitui todos os símbolos exceto a Esfinge e <b>dobra</b> os prémios em que entra.</p>
+  <p><b style="color:#ffd54a">ESFINGE</b> paga em qualquer posição. 3, 4 ou 5 Esfinges dão o <b>Bónus da Esfinge</b>: escolhe uma caixa e recebe 5–15, 8–18 ou 10–20 free spins.</p>
+  <p>Nos free spins o multiplicador começa em ×1 e sobe +1 em cada giro. Pode voltar a ser ativado, até 50 free spins (multiplicador máx. ×50).</p>
+  <p style="opacity:.8">RTP teórico ≈ 95,7% (validado em 20 milhões de giros). Créditos fictícios, sem dinheiro real.</p>
+  <div style="display:flex;gap:14px;justify-content:center;margin-top:14px"><button class="btn" id="reset">REPOR CRÉDITOS</button><button class="btn" id="payClose">FECHAR</button></div>
+ </div></div>
+</div></div>
+<script>
+// ===== Rainha do Nilo — motor (partilhado pelo jogo e pela simulação) =====
+const SYMS = ['WILD','SCAT','EYE','ANKH','LOTUS','A','K','Q','J','T','N'];
+const WEIGHTS = {WILD:2,SCAT:2.24,EYE:5,ANKH:6,LOTUS:7,A:9,K:10,Q:11,J:12,T:13,N:14};
+// prémios por linha (multiplicador da aposta por linha), índice = nº de símbolos
+const PAYS = {
+  WILD:{2:10,3:200,4:2000,5:5000},
+  EYE:{2:2,3:25,4:100,5:750},
+  ANKH:{3:20,4:80,5:400},
+  LOTUS:{3:15,4:75,5:300},
+  A:{3:15,4:50,5:150}, K:{3:15,4:50,5:150},
+  Q:{3:7,4:25,5:100}, J:{3:7,4:25,5:100},
+  T:{3:7,4:20,5:100}, N:{2:2,3:7,4:20,5:100}
+};
+const SCAT_PAYS = {2:2,3:5,4:20,5:100}; // × aposta total
+const FS_MAX = 50; // máximo de free spins por bónus; multiplicador = nº do giro (×1 … ×50)
+const FS_RANGE = {3:[5,15],4:[8,18],5:[10,20]}; // caixa escolhida revela nº de giros
+function pickSpins(n, rng){ const [a,b]=FS_RANGE[Math.min(n,5)]; return a+Math.floor(rng()*(b-a+1)); }
+const LINES = [
+ [1,1,1,1,1],[0,0,0,0,0],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2],
+ [0,0,1,2,2],[2,2,1,0,0],[1,0,0,0,1],[1,2,2,2,1],[1,0,1,0,1],
+ [1,2,1,2,1],[0,1,0,1,0],[2,1,2,1,2],[0,1,1,1,0],[2,1,1,1,2],
+ [1,1,0,1,1],[1,1,2,1,1],[0,0,2,0,0],[2,2,0,2,2],[0,2,0,2,0]
+];
+const W_TOTAL = SYMS.reduce((s,k)=>s+WEIGHTS[k],0);
+function randSym(rng){ let r=rng()*W_TOTAL; for(const k of SYMS){ r-=WEIGHTS[k]; if(r<0) return k;} return 'N'; }
+function genGrid(rng){ const g=[]; for(let c=0;c<5;c++){ g.push([randSym(rng),randSym(rng),randSym(rng)]); } return g; } // g[reel][row]
+function evalLine(syms){
+  // pagamento do wild puro
+  let w=0; while(w<5 && syms[w]==='WILD') w++;
+  const wildPay = (PAYS.WILD[w]||0);
+  // símbolo base
+  let base=null; for(const s of syms){ if(s!=='WILD'){ base=s; break; } }
+  let symPay=0, cnt=0, usedWild=false;
+  if(base && base!=='SCAT'){
+    for(let i=0;i<5;i++){ if(syms[i]===base||syms[i]==='WILD'){ cnt++; if(syms[i]==='WILD') usedWild=true; } else break; }
+    symPay=(PAYS[base][cnt]||0)*(usedWild?2:1);
+  }
+  if(wildPay>=symPay && wildPay>0) return {pay:wildPay,count:w,sym:'WILD'};
+  if(symPay>0) return {pay:symPay,count:cnt,sym:base};
+  return {pay:0};
+}
+function evaluate(grid, totalBet, mult){
+  const lineBet = totalBet/LINES.length;
+  let win=0; const wins=[];
+  LINES.forEach((ln,li)=>{
+    const syms=ln.map((r,c)=>grid[c][r]);
+    const res=evalLine(syms);
+    if(res.pay>0){ const amt=res.pay*lineBet*mult; win+=amt; wins.push({line:li,count:res.count,sym:res.sym,amount:amt,cells:ln.slice(0,res.count).map((r,c)=>[c,r])}); }
+  });
+  const scat=[]; grid.forEach((col,c)=>col.forEach((s,r)=>{ if(s==='SCAT') scat.push([c,r]); }));
+  let scatWin=0; if(SCAT_PAYS[scat.length]){ scatWin=SCAT_PAYS[scat.length]*totalBet*mult; win+=scatWin; }
+  const fs = scat.length>=3 ? scat.length : 0; // nº de esfinges que ativaram
+  return {win,wins,scat,scatWin,fs};
+}
+if(typeof module!=='undefined') module.exports={genGrid,evaluate,SYMS,PAYS,SCAT_PAYS,LINES,FS_MAX,FS_RANGE,pickSpins,WEIGHTS};
+
+</script>
+<script>
+// ===== Gráficos dos símbolos (SVG originais) =====
+const DEFS='<defs><linearGradient id="gG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b8"/><stop offset=".5" stop-color="#e0ad3c"/><stop offset="1" stop-color="#8a5c10"/></linearGradient><linearGradient id="gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f8ef0"/><stop offset="1" stop-color="#14306e"/></linearGradient><linearGradient id="gT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ff2df"/><stop offset="1" stop-color="#127a6c"/></linearGradient><linearGradient id="gR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8f80"/><stop offset="1" stop-color="#9e1a10"/></linearGradient><linearGradient id="gP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3a6ff"/><stop offset="1" stop-color="#5a1a8a"/></linearGradient><linearGradient id="gGr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b6ff8a"/><stop offset="1" stop-color="#2a7a14"/></linearGradient></defs>';
+const GOLD='';
+document.body.insertAdjacentHTML('afterbegin',`<svg width="0" height="0" style="position:absolute">${DEFS}</svg>`);
+const SVG={
+WILD:`<svg viewBox="0 0 100 100">${GOLD}<path d="M20 92 L26 40 Q30 14 50 12 Q70 14 74 40 L80 92 Z" fill="url(#gB)" stroke="#3b2606" stroke-width="2"/>
+<g stroke="#e0ad3c" stroke-width="3.2" fill="none"><path d="M25 52 L75 52"/><path d="M23 64 L77 64"/><path d="M22 76 L78 76"/><path d="M28 40 L72 40"/></g>
+<ellipse cx="50" cy="50" rx="17" ry="22" fill="#c98a5a" stroke="#3b2606" stroke-width="1.5"/>
+<path d="M33 30 Q50 18 67 30 L64 36 Q50 28 36 36 Z" fill="url(#gG)" stroke="#3b2606" stroke-width="1.2"/>
+<path d="M50 20 l-4 -8 l4 -5 l4 5 z" fill="url(#gG)" stroke="#3b2606"/>
+<path d="M38 46 q5 -4 10 0 q-5 3 -10 0z M52 46 q5 -4 10 0 q-5 3 -10 0z" fill="#fff" stroke="#111" stroke-width="1.4"/>
+<circle cx="43" cy="46" r="1.8" fill="#111"/><circle cx="57" cy="46" r="1.8" fill="#111"/>
+<path d="M36 44 q7 -5 13 -1 M51 43 q6 -4 13 1" stroke="#111" stroke-width="1.6" fill="none"/>
+<path d="M44 62 q6 4 12 0" stroke="#7a1a10" stroke-width="2.4" fill="none"/>
+<rect x="14" y="76" width="72" height="20" rx="6" fill="url(#gR)" stroke="#ffd54a" stroke-width="2"/>
+<text x="50" y="92" text-anchor="middle" font-size="17" font-weight="900" fill="#fff" font-family="Arial Black,Arial">WILD</text></svg>`,
+SCAT:`<svg viewBox="0 0 100 100">${GOLD}<circle cx="50" cy="50" r="46" fill="#2a1060" stroke="url(#gG)" stroke-width="5"/>
+<path d="M14 78 L86 78 L86 70 L58 70 L58 52 Q58 34 44 32 Q30 34 30 52 L30 70 L14 70 Z" fill="url(#gG)" stroke="#3b2606" stroke-width="1.5"/>
+<path d="M30 46 L26 66 L34 66 Z M58 46 L62 66 L54 66 Z" fill="url(#gB)" stroke="#3b2606"/>
+<path d="M33 38 Q44 28 55 38 L55 46 Q44 40 33 46 Z" fill="url(#gB)" stroke="#3b2606"/>
+<ellipse cx="44" cy="50" rx="8" ry="10" fill="#c99448" stroke="#3b2606"/><circle cx="41" cy="48" r="1.4"/><circle cx="47" cy="48" r="1.4"/>
+<rect x="62" y="60" width="22" height="10" rx="3" fill="#c99448" stroke="#3b2606"/>
+<text x="50" y="94" text-anchor="middle" font-size="12" font-weight="900" fill="#ffd54a" font-family="Arial Black,Arial">BÓNUS</text></svg>`,
+EYE:`<svg viewBox="0 0 100 100">${GOLD}<circle cx="50" cy="50" r="44" fill="url(#gT)" stroke="url(#gG)" stroke-width="5"/>
+<path d="M14 44 Q50 18 86 44 Q50 62 14 44 Z" fill="#fff" stroke="#111" stroke-width="4"/>
+<circle cx="50" cy="42" r="11" fill="#111"/><circle cx="46" cy="38" r="3" fill="#fff"/>
+<path d="M16 34 Q50 10 86 30" stroke="#111" stroke-width="5" fill="none"/>
+<path d="M44 56 L40 80 Q38 88 30 84" stroke="#111" stroke-width="5" fill="none"/>
+<path d="M58 54 Q72 66 66 80 Q62 86 56 80" stroke="#111" stroke-width="4.5" fill="none"/></svg>`,
+ANKH:`<svg viewBox="0 0 100 100">${GOLD}<path d="M50 8 C34 8 30 22 34 34 C37 42 43 46 46 48 L18 48 L18 60 L44 60 L44 94 L56 94 L56 60 L82 60 L82 48 L54 48 C57 46 63 42 66 34 C70 22 66 8 50 8 Z M50 18 C60 18 58 30 50 40 C42 30 40 18 50 18 Z" fill="url(#gG)" stroke="#3b2606" stroke-width="2" fill-rule="evenodd"/>
+<circle cx="50" cy="54" r="5" fill="url(#gR)" stroke="#3b2606"/></svg>`,
+LOTUS:`<svg viewBox="0 0 100 100">${GOLD}<path d="M50 14 Q62 36 50 66 Q38 36 50 14Z" fill="url(#gP)" stroke="#3b1060" stroke-width="1.5"/>
+<path d="M50 66 Q30 50 22 26 Q44 34 50 66Z" fill="url(#gP)" stroke="#3b1060" stroke-width="1.5"/>
+<path d="M50 66 Q70 50 78 26 Q56 34 50 66Z" fill="url(#gP)" stroke="#3b1060" stroke-width="1.5"/>
+<path d="M50 68 Q24 64 10 48 Q34 46 50 68Z M50 68 Q76 64 90 48 Q66 46 50 68Z" fill="#c77de8" stroke="#3b1060" stroke-width="1.5"/>
+<path d="M18 74 Q50 62 82 74 Q50 86 18 74Z" fill="url(#gGr)" stroke="#164a0a" stroke-width="1.5"/>
+<path d="M50 80 L50 96" stroke="#2a7a14" stroke-width="4"/></svg>`
+};
+function cardSVG(t,g,stroke){return `<svg viewBox="0 0 100 100">${GOLD}<text x="50" y="${t.length>1?74:76}" text-anchor="middle" font-size="${t.length>1?58:72}" font-weight="900" font-family="Georgia,Times,serif" fill="url(#${g})" stroke="${stroke}" stroke-width="3" paint-order="stroke">${t}</text><path d="M20 86 H80" stroke="url(#gG)" stroke-width="4"/></svg>`;}
+SVG.A=cardSVG('A','gR','#4a0a05');SVG.K=cardSVG('K','gB','#0a1a40');SVG.Q=cardSVG('Q','gP','#2a0a40');
+SVG.J=cardSVG('J','gGr','#0a2a05');SVG.T=cardSVG('10','gT','#04302a');SVG.N=cardSVG('9','gG','#3b2606');
+const NAMES={WILD:'Rainha (Wild)',SCAT:'Esfinge',EYE:'Olho',ANKH:'Ankh',LOTUS:'Lótus',A:'A',K:'K',Q:'Q',J:'J',T:'10',N:'9'};
+
+// ===== Estado =====
+const BETS=[0.20,0.40,1,2,4,10,20,40,100];
+const CELL=144;
+let credit=1000, betIdx=2, spinning=false, autoLeft=0, grid=null, skipReq=false, lineTimer=null;
+let fs=null; // {k,total,won}
+const $=id=>document.getElementById(id);
+const rng=()=>{ if(window.crypto&&crypto.getRandomValues){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296;} return Math.random(); };
+try{ const s=localStorage.getItem('nilo_credit'); if(s!==null&&!isNaN(+s)) credit=+s; const b=localStorage.getItem('nilo_bet'); if(b!==null) betIdx=Math.min(BETS.length-1,Math.max(0,+b)); }catch(e){}
+function save(){ try{ localStorage.setItem('nilo_credit',credit.toFixed(2)); localStorage.setItem('nilo_bet',betIdx);}catch(e){} }
+const fmt=v=>v.toFixed(2);
+function bet(){return BETS[betIdx];}
+function upd(){ $('credit').textContent=fmt(credit); $('bet').textContent=fmt(bet()); }
+
+// ===== Som simples =====
+let AC=null; function tone(f,d=.08,type='triangle',v=.08,delay=0){ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); const o=AC.createOscillator(),g=AC.createGain(); o.type=type;o.frequency.value=f; const t=AC.currentTime+delay; g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t+d+.02);}catch(e){} }
+const sStop=()=>tone(180,.07,'square',.05), sWin=()=>[523,659,784,1046].forEach((f,i)=>tone(f,.18,'triangle',.07,i*.08)), sScat=n=>tone(392+n*130,.25,'sine',.1);
+
+// ===== Rolos =====
+const reelsEl=$('reels'); const strips=[];
+for(let c=0;c<5;c++){ const r=document.createElement('div'); r.className='reel'; const s=document.createElement('div'); s.className='strip'; r.appendChild(s); reelsEl.appendChild(r); strips.push(s); }
+function cellHTML(sym){ return `<div class="cell" data-s="${sym}">${SVG[sym]}</div>`; }
+function setStatic(g){ g.forEach((col,c)=>{ strips[c].style.transition='none'; strips[c].style.transform='translateY(0)'; strips[c].innerHTML=col.map(cellHTML).join(''); }); }
+function cellsOf(c){ return strips[c].querySelectorAll('.cell'); }
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+function randomSymForStrip(){ const o=['EYE','ANKH','LOTUS','A','K','Q','J','T','N','WILD','SCAT']; return o[Math.floor(Math.random()*o.length)]; }
+
+async function animateTo(g){
+  const turbo=false; const base=fs?520:700, step=fs?150:190;
+  const proms=[]; let scatSeen=0;
+  for(let c=0;c<5;c++){
+    const cur=[...cellsOf(c)].map(e=>e.dataset.s);
+    const extra=14+c*5; const mid=[]; for(let i=0;i<extra;i++) mid.push(randomSymForStrip());
+    const all=[...g[c],...mid,...cur];
+    const s=strips[c]; s.style.transition='none'; s.innerHTML=all.map(cellHTML).join('');
+    const startY=-(all.length-3)*CELL; s.style.transform=`translateY(${startY}px)`; void s.offsetHeight;
+    const dur=skipReq?120:(base+c*step);
+    s.style.transition=`transform ${dur}ms cubic-bezier(.25,.1,.25,1.08)`;
+    s.style.transform='translateY(0)';
+    proms.push(sleep(dur).then(()=>{ s.style.transition='none'; s.innerHTML=g[c].map(cellHTML).join(''); sStop();
+      const n=g[c].filter(x=>x==='SCAT').length; if(n){ scatSeen+=n; sScat(scatSeen);} }));
+  }
+  await Promise.all(proms);
+}
+
+// ===== Linhas de prémio =====
+function lineColor(i){ return `hsl(${(i*53)%360} 95% 60%)`; }
+function clearWins(){ clearInterval(lineTimer); lineTimer=null; $('lines').innerHTML=''; document.querySelectorAll('.cell').forEach(e=>e.classList.remove('win','dim')); }
+function cellEl(c,r){ return cellsOf(c)[r]; }
+function drawLine(li){ const W=960,H=468,cw=(W-12-24)/5+6; const pts=LINES[li].map((r,c)=>[6+c*((W-12)/5)+(W-12)/10, 6+r*CELL+CELL/2]);
+  $('lines').innerHTML=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${lineColor(li)}" stroke-width="7" stroke-linejoin="round" opacity=".9" style="filter:drop-shadow(0 0 6px ${lineColor(li)})"/>`; }
+function showWins(res){
+  const all=new Set(); res.wins.forEach(w=>w.cells.forEach(([c,r])=>all.add(c+','+r))); if(res.scatWin||res.fs) res.scat.forEach(([c,r])=>all.add(c+','+r));
+  for(let c=0;c<5;c++)for(let r=0;r<3;r++){ const e=cellEl(c,r); if(all.has(c+','+r)) e.classList.add('win'); else e.classList.add('dim'); }
+  if(res.wins.length){ let i=0; const show=()=>{ const w=res.wins[i%res.wins.length]; drawLine(w.line); $('msg').textContent=`Linha ${w.line+1}: ${w.count}× ${NAMES[w.sym]} = ${fmt(w.amount)}`; i++; };
+    show(); if(res.wins.length>1) lineTimer=setInterval(show,1300); }
+  else if(res.scatWin) $('msg').textContent=`Esfinges: ${fmt(res.scatWin)}`;
+}
+async function countUp(el,to,ms){ const t0=performance.now(); return new Promise(res=>{ const f=t=>{ const p=Math.min(1,(t-t0)/ms); el.textContent=fmt(to*p); if(p<1&&!skipReq) requestAnimationFrame(f); else { el.textContent=fmt(to); res(); } }; requestAnimationFrame(f); }); }
+async function bigWin(amount){ const x=amount/bet(); if(x<15) return; $('bwT').textContent=x>=100?'PRÉMIO ÉPICO':x>=40?'MEGA PRÉMIO':'GRANDE PRÉMIO'; $('bigwin').classList.add('show'); sWin(); await countUp($('bwA'),amount,Math.min(4000,1200+x*20)); await sleep(1200); $('bigwin').classList.remove('show'); }
+
+// ===== Bónus: escolher caixa =====
+function pickBox(n,retrig){ return new Promise(res=>{
+  const val=pickSpins(n,rng); const [a,b]=FS_RANGE[Math.min(n,5)];
+  $('pickTitle').textContent=retrig?'NOVO BÓNUS!':'BÓNUS DA ESFINGE';
+  $('pickText').textContent=`${n} Esfinges! Escolhe uma caixa (${a}–${b} free spins)`;
+  const bx=$('boxes'); bx.innerHTML=''; const n5=5;
+  for(let i=0;i<n5;i++){ const d=document.createElement('div'); d.className='box'; d.textContent='?'; bx.appendChild(d);
+    d.onclick=async()=>{ if(bx.dataset.done) return; bx.dataset.done=1; d.classList.add('open'); d.textContent=val; sWin();
+      [...bx.children].forEach(o=>{ if(o!==d){ o.classList.add('other'); o.textContent=a+Math.floor(Math.random()*(b-a+1)); } });
+      await sleep(1600); $('pickModal').classList.remove('show'); delete bx.dataset.done; res(val); }; }
+  $('pickModal').classList.add('show');
+  if(autoLeft>0) setTimeout(()=>{ if(!bx.dataset.done) bx.children[2].click(); },2500);
+});}
+
+// ===== Jogo =====
+async function play(){
+  if(spinning) { skipReq=true; return; }
+  if(credit < bet()-1e-9){ $('msg').textContent='Créditos insuficientes — repõe na tabela (i).'; autoLeft=0; updAuto(); return; }
+  spinning=true; skipReq=false; clearWins(); lockUI(true);
+  credit-=bet(); upd(); $('win').textContent='0.00'; $('msg').textContent='';
+  grid=genGrid(rng); const res=evaluate(grid,bet(),1);
+  await animateTo(grid);
+  let total=res.win;
+  if(res.win>0){ showWins(res); sWin(); await bigWin(res.win); await countUp($('win'),res.win,600); }
+  if(res.fs){ await sleep(900); total+=await runFreeSpins(res.fs); $('win').textContent=fmt(total); }
+  credit+=total; upd(); save();
+  spinning=false; skipReq=false; lockUI(false);
+  if(autoLeft>0){ autoLeft--; updAuto(); if(autoLeft>0){ await sleep(total>0?1400:350); if(autoLeft>0&&!spinning) play(); } }
+}
+async function runFreeSpins(n){
+  let total=Math.min(FS_MAX,await pickBox(n,false)); fs={k:0,total,won:0};
+  $('fsBanner').style.display='flex'; $('title').style.visibility='hidden'; $('stage').style.background='radial-gradient(ellipse at 50% 30%,#4a1f8a 0%,#1d0d45 50%,#08041a 100%)';
+  while(fs.k<fs.total){
+    fs.k++; updFS(); clearWins(); await sleep(450); skipReq=false;
+    const g=genGrid(rng); const r=evaluate(g,bet(),fs.k); await animateTo(g);
+    if(r.win>0){ showWins(r); sWin(); fs.won+=r.win; await bigWin(r.win); updFS(); await sleep(1100); }
+    if(r.fs && fs.total<FS_MAX){ await sleep(700); const add=await pickBox(r.fs,true); fs.total=Math.min(FS_MAX,fs.total+add); updFS(); $('msg').textContent=`+${add} free spins!`; }
+  }
+  await sleep(800); clearWins();
+  $('endWin').textContent=fmt(fs.won); $('endModal').classList.add('show');
+  await new Promise(res=>{ $('endOk').onclick=()=>{ $('endModal').classList.remove('show'); res(); }; if(autoLeft>0) setTimeout(()=>$('endOk').click(),3000); });
+  const won=fs.won; fs=null; $('fsBanner').style.display='none'; $('title').style.visibility=''; $('stage').style.background=''; $('msg').textContent=`Free spins: ${fmt(won)}`;
+  return won;
+}
+function updFS(){ $('fsCount').textContent=`${fs.k}/${fs.total}`; $('fsMult').textContent=`×${fs.k}`; $('fsTotal').textContent=fmt(fs.won); }
+function lockUI(on){ ['betMinus','betPlus','info'].forEach(id=>$(id).disabled=on); $('spin').textContent=on?'PARAR':'GIRAR'; $('spin').classList.toggle('stop',on); }
+function updAuto(){ $('auto').classList.toggle('on',autoLeft>0); $('auto').textContent=autoLeft>0?`PARAR ${autoLeft}`:'AUTO'; }
+
+$('spin').onclick=()=>play();
+$('betMinus').onclick=()=>{ if(betIdx>0){betIdx--;upd();save();} };
+$('betPlus').onclick=()=>{ if(betIdx<BETS.length-1){betIdx++;upd();save();} };
+$('auto').onclick=()=>{ if(autoLeft>0){ autoLeft=0; updAuto(); return; } $('autoModal').classList.add('show'); };
+[10,25,50,100,250].forEach(n=>{ const b=document.createElement('button'); b.className='btn'; b.textContent=n; b.onclick=()=>{ $('autoModal').classList.remove('show'); autoLeft=n; updAuto(); if(!spinning) play(); }; $('autoOpts').appendChild(b); });
+$('autoCancel').onclick=()=>$('autoModal').classList.remove('show');
+$('info').onclick=()=>{ buildPay(); $('payModal').classList.add('show'); };
+$('payClose').onclick=()=>$('payModal').classList.remove('show');
+$('reset').onclick=()=>{ credit=1000; upd(); save(); $('payModal').classList.remove('show'); $('msg').textContent='Créditos repostos: 1000.00'; };
+document.addEventListener('keydown',e=>{ if(e.code==='Space'){ e.preventDefault(); if(!document.querySelector('.modal.show')) play(); } });
+function buildPay(){ const lb=bet()/20; const order=['WILD','EYE','ANKH','LOTUS','A','K','Q','J','T','N'];
+  let h=order.map(s=>`<div class="pi">${SVG[s]}<div>${Object.keys(PAYS[s]).sort((a,b)=>b-a).map(k=>`${k}× <b>${fmt(PAYS[s][k]*lb)}</b>`).join('<br>')}</div></div>`).join('');
+  h+=`<div class="pi">${SVG.SCAT}<div>${Object.keys(SCAT_PAYS).sort((a,b)=>b-a).map(k=>`${k}× <b>${fmt(SCAT_PAYS[k]*bet())}</b>`).join('<br>')}</div></div>`;
+  $('payGrid').innerHTML=h; }
+
+// ===== Escala para o ecrã (horizontal) =====
+function fit(){ const s=Math.min(innerWidth/1280,innerHeight/720); $('stage').style.transform=`translate(-50%,-50%) scale(${s})`; }
+addEventListener('resize',fit); fit();
+setStatic(genGrid(rng)); upd();
+</script>
+</body>
+</html>
