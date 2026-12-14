@@ -46,7 +46,7 @@ Primeiro só o `sym_wild.png`, para o Sérgio aprovar o estilo; depois o resto.
 | caixa_fechada.png | 512×512 | Caixa do tesouro fechada (bónus) |
 | caixa_aberta.png | 512×512 | A mesma caixa aberta, com brilho dourado |
 
-### G02 — Interface e prémios · Estado: PENDENTE (4/11 aprovados: botões)
+### G02 — Interface e prémios · Estado: PENDENTE (7/11 aprovados; faltam banner_grande, banner_mega, banner_epico, tile_lobby)
 
 Mesmo estilo do G01 (ouro polido, lápis-lazúli, turquesa, rubi). PNG transparente; o tamanho pode ser o que for mais fácil, desde que a proporção seja a indicada. O Claude normaliza.
 
@@ -121,3 +121,12 @@ Mesmo estilo do G01 (ouro polido, lápis-lazúli, turquesa, rubi). PNG transpare
 - btn_auto.png — centro turquesa, moldura dourada com cobras (2:1).
 
 **Verificação do Claude:** recortados e normalizados (girar/parar 500×290 com a mesma caixa, para não saltarem ao trocar; redondo 270×270; auto 360×165). **Os 4 estão APROVADOS** e já estão no jogo: GIRAR/PARAR, AUTO, i, + e −, com o texto posto pelo jogo. Próximo grupo: painel_medidor, barra_inferior, placa_freespins.
+
+### G02 — ENTREGA GRUPO 2 (ChatGPT, 14/12/2026)
+- painel_medidor.png — pedra azul-escura, moldura dourada, centro livre para texto.
+- barra_inferior.png — faixa de pedra escura com friso dourado superior.
+- placa_freespins.png — centro roxo, moldura dourada, estátuas de Bastet e escaravelho alado.
+
+**Verificação do Claude:** recortados e normalizados (painel 480×192, placa 600×200, barra 1920×285). **Os 3 estão APROVADOS** e integrados: a barra cobre a parte de baixo do ecrã, os painéis mostram CRÉDITOS, APOSTA · 20 LINHAS e PRÉMIO (o medidor LINHAS passou para a etiqueta da aposta), e as três placas mostram GIRO, MULTIPLICADOR e TOTAL nos free spins. Próximo grupo: banners.
+
+**Nota para os banners:** vão aparecer por cima dos rolos com o valor do prémio por baixo (escrito pelo jogo); convém que o texto do banner seja grande e que a faixa não tenha espaço vazio por baixo.

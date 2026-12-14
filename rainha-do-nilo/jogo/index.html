@@ -94,6 +94,18 @@ html,body{width:100%;height:100%;overflow:hidden;background:#05070f;font-family:
 #bar #auto.on{background-image:var(--bAuto);color:#ffe0e0;filter:hue-rotate(150deg) saturate(1.4)}
 #bar #spin{width:230px;height:133px;background-image:var(--bGirar);font-size:34px;color:#fff;padding-bottom:34px;letter-spacing:2px}
 #bar #spin.stop{background-image:var(--bParar);color:#fff;padding-bottom:0}
+
+/* painéis com arte final (G02 grupo 2) */
+#bar{background:var(--bBar) center/100% 100% no-repeat !important;border-top:none !important;padding:22px 20px 0 !important;gap:10px !important}
+#bar .meter{width:208px;min-width:0 !important;height:88px;background:var(--bPanel) center/100% 100% no-repeat;border:none;border-radius:0;padding:31px 14px 0}
+#bar .meter .lbl{font-size:11px;font-weight:800;letter-spacing:1.5px;line-height:1;color:#ffd970;text-shadow:0 1px 2px #000}
+#bar .meter .val{font-size:23px;line-height:1.15}
+#bar #spin{width:210px;height:122px}
+#bar #auto{width:132px;height:61px;font-size:17px}
+#bar .small,#bar #info{width:62px;height:62px;font-size:30px}
+#msg{top:556px !important}
+#fsBanner{top:0 !important;left:150px !important;right:150px !important}
+#fsBanner div{width:300px;height:100px;background:var(--bPlaca) center/100% 100% no-repeat !important;border:none !important;border-radius:0 !important;display:flex;align-items:center;justify-content:center;padding-top:6px !important;font-size:21px !important;text-shadow:0 2px 3px #000}
 @keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
 @media (orientation:portrait) and (max-width:900px){#rotate{display:flex}}
 </style>
@@ -104,14 +116,14 @@ html,body{width:100%;height:100%;overflow:hidden;background:#05070f;font-family:
  <div id="title"><img id="logoImg" alt="Rainha do Nilo"></div>
  
  <div id="frame"><div id="reels"></div><svg id="lines" viewBox="0 0 900 400" preserveAspectRatio="none"></svg><div id="fimg"></div></div>
- <div id="fsBanner"><div>FREE SPINS <b id="fsCount">1/10</b></div><div>MULTIPLICADOR <b id="fsMult">×1</b></div><div>TOTAL <b id="fsTotal">0.00</b></div></div>
+ <div id="fsBanner"><div>GIRO&nbsp;<b id="fsCount">1/10</b></div><div>MULTIPL.&nbsp;<b id="fsMult">×1</b></div><div>TOTAL&nbsp;<b id="fsTotal">0.00</b></div></div>
  <div id="msg">Boa sorte!</div>
  <div id="bar">
   <button class="btn" id="info" title="Tabela de prémios">i</button>
   <div class="meter"><div class="lbl">CRÉDITOS</div><div class="val" id="credit">0.00</div></div>
-  <div class="meter" style="min-width:110px"><div class="lbl">LINHAS</div><div class="val">20</div></div>
+  
   <div id="betBox"><button class="btn small" id="betMinus">−</button>
-   <div class="meter" style="min-width:150px"><div class="lbl">APOSTA</div><div class="val" id="bet">1.00</div></div>
+   <div class="meter"><div class="lbl">APOSTA · 20 LINHAS</div><div class="val" id="bet">1.00</div></div>
    <button class="btn small" id="betPlus">+</button></div>
   <div class="meter" id="winMeter"><div class="lbl">PRÉMIO</div><div class="val" id="win">0.00</div></div>
   <button class="btn" id="auto">AUTO</button>
@@ -197,7 +209,7 @@ const SVG={}; for(const k in FILES){ SVG[k]=`<img src="${ART}${FILES[k]}.png" al
 ['bg_base.jpg','bg_freespins.jpg'].forEach(f=>{ const i=new Image(); i.src=ART+f; });
 document.documentElement.style.setProperty('--bgBase',`url("${ART}bg_base.jpg")`);
 document.documentElement.style.setProperty('--bgFs',`url("${ART}bg_freespins.jpg")`);
-['bRound:btn_redondo.png','bAuto:btn_auto.png','bGirar:btn_girar.png','bParar:btn_parar.png','frame:moldura_rolos.png','chestC:caixa_fechada.png','chestO:caixa_aberta.png'].forEach(s=>{ const [v,f]=s.split(':'); document.documentElement.style.setProperty('--'+v,`url("${ART}${f}")`); const i=new Image(); i.src=ART+f; });
+['bBar:barra_inferior.png','bPanel:painel_medidor.png','bPlaca:placa_freespins.png','bRound:btn_redondo.png','bAuto:btn_auto.png','bGirar:btn_girar.png','bParar:btn_parar.png','frame:moldura_rolos.png','chestC:caixa_fechada.png','chestO:caixa_aberta.png'].forEach(s=>{ const [v,f]=s.split(':'); document.documentElement.style.setProperty('--'+v,`url("${ART}${f}")`); const i=new Image(); i.src=ART+f; });
 document.getElementById('logoImg').src=ART+'logo.png';
 const NAMES={WILD:'Rainha (Wild)',SCAT:'Esfinge',EYE:'Olho',ANKH:'Ankh',LOTUS:'Lótus',A:'A',K:'K',Q:'Q',J:'J',T:'10',N:'9'};
 
