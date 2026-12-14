@@ -22,7 +22,7 @@ Estados: `PENDENTE` → `ENTREGUE` (pelo ChatGPT) → `APROVADO` ou `REFAZER` (p
 
 ## PEDIDOS
 
-### G01 — Conjunto inicial · Estado: PENDENTE (sym_wild.png entregue, à espera da aprovação do Sérgio)
+### G01 — Conjunto inicial · Estado: PENDENTE (sym_wild.png APROVADO; faltam os restantes)
 
 Primeiro só o `sym_wild.png`, para o Sérgio aprovar o estilo; depois o resto.
 
@@ -54,5 +54,7 @@ Primeiro só o `sym_wild.png`, para o Sérgio aprovar o estilo; depois o resto.
 - sym_wild.png — 512×512, PNG RGBA transparente, margem 6%. Casino premium, acabamento 3D, luz quente, contornos definidos. Cores: ouro polido, lápis-lazúli, turquesa, vermelho-rubi. Estado: AGUARDA APROVAÇÃO VISUAL.
 - Restantes gráficos do G01 pendentes até à aprovação do WILD.
 
-**Verificação do Claude:** 512×512 RGBA com fundo transparente, conteúdo entre x 38–478 e y 31–481 (margem ≈ 6–7%). Rainha original, sem semelhança com a arte da IGT. Tecnicamente OK; falta só o OK visual do Sérgio.
+**Verificação do Claude:** 512×512 RGBA com fundo transparente, conteúdo entre x 38–478 e y 31–481 (margem ≈ 6–7%). Rainha original, sem semelhança com a arte da IGT. Tecnicamente OK.
+
+**sym_wild.png — APROVADO** pelo Sérgio (14/12/2026). O estilo, a iluminação e a paleta deste símbolo são a referência para todos os outros gráficos.
 
