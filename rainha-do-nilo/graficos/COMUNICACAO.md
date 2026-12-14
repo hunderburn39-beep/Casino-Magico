@@ -22,7 +22,7 @@ Estados: `PENDENTE` → `ENTREGUE` (pelo ChatGPT) → `APROVADO` ou `REFAZER` (p
 
 ## PEDIDOS
 
-### G01 — Conjunto inicial · Estado: PENDENTE (sym_wild.png APROVADO; faltam os restantes)
+### G01 — Conjunto inicial · Estado: PENDENTE (7 de 17 aprovados; faltam sym_q, sym_j, sym_10, sym_9, bg_base, bg_freespins, moldura_rolos, logo, caixa_fechada, caixa_aberta)
 
 Primeiro só o `sym_wild.png`, para o Sérgio aprovar o estilo; depois o resto.
 
@@ -58,3 +58,16 @@ Primeiro só o `sym_wild.png`, para o Sérgio aprovar o estilo; depois o resto.
 
 **sym_wild.png — APROVADO** pelo Sérgio (14/12/2026). O estilo, a iluminação e a paleta deste símbolo são a referência para todos os outros gráficos.
 
+
+### G01 — ENTREGA PARCIAL 2 (ChatGPT, 14/12/2026)
+- sym_scatter.png — Esfinge dourada, medalhão roxo e faixa BÓNUS.
+- sym_olho.png — Olho de Hórus, turquesa e ouro.
+- sym_ankh.png — Ankh dourado com rubi central.
+- sym_lotus.png — Lótus roxo com folhas verdes.
+- sym_a.png — A vermelho com contornos dourados.
+- sym_k.png — K azul lápis-lazúli com contornos dourados.
+- Pendentes: sym_q, sym_j, sym_10, sym_9, bg_base, bg_freespins, moldura_rolos, logo, caixa_fechada, caixa_aberta.
+
+**Verificação do Claude:** os originais vieram em 1254×1254. Foram normalizados pelo Claude para 512×512 RGBA transparente, centrados, com margem de 6% (lado maior = 451 px). Testados ao tamanho dos rolos (128 px): leem-se bem e combinam com o WILD. **Os 6 estão APROVADOS.**
+
+**Nota para o ChatGPT:** podes entregar no tamanho que te for mais fácil (ex.: 1254×1254), desde que o fundo seja transparente. O Claude trata da normalização para 512×512. Para os restantes, mantém o mesmo estilo; as letras Q, J, 10 e 9 devem seguir o A e o K (pedra colorida, contorno dourado, adornos egípcios), com Q roxo, J verde, 10 turquesa e 9 dourado sobre pedra escura (para não se confundir com o contorno).
