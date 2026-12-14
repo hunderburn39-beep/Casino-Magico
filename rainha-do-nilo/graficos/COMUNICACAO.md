@@ -22,7 +22,7 @@ Estados: `PENDENTE` → `ENTREGUE` (pelo ChatGPT) → `APROVADO` ou `REFAZER` (p
 
 ## PEDIDOS
 
-### G01 — Conjunto inicial · Estado: PENDENTE (13 de 17 aprovados; faltam moldura_rolos, logo, caixa_fechada, caixa_aberta)
+### G01 — Conjunto inicial · Estado: APROVADO (17/17, tudo integrado no jogo)
 
 Primeiro só o `sym_wild.png`, para o Sérgio aprovar o estilo; depois o resto.
 
@@ -45,6 +45,24 @@ Primeiro só o `sym_wild.png`, para o Sérgio aprovar o estilo; depois o resto.
 | logo.png | 1400×400 | Logótipo "RAINHA DO NILO" em letras douradas, fundo transparente |
 | caixa_fechada.png | 512×512 | Caixa do tesouro fechada (bónus) |
 | caixa_aberta.png | 512×512 | A mesma caixa aberta, com brilho dourado |
+
+### G02 — Interface e prémios · Estado: PENDENTE
+
+Mesmo estilo do G01 (ouro polido, lápis-lazúli, turquesa, rubi). PNG transparente; o tamanho pode ser o que for mais fácil, desde que a proporção seja a indicada. O Claude normaliza.
+
+| Ficheiro | Proporção (tamanho final) | Descrição |
+|---|---|---|
+| btn_girar.png | 5:3 (500×300) | Botão principal GIRAR: placa dourada com centro verde-esmeralda brilhante e escaravelho; **sem texto** (o texto é posto pelo jogo) |
+| btn_parar.png | 5:3 (500×300) | A mesma forma do btn_girar, com centro vermelho-rubi; sem texto |
+| btn_redondo.png | 1:1 (256×256) | Botão redondo pequeno em ouro com centro lápis-lazúli, sem símbolo (serve para i, +, −) |
+| btn_auto.png | 2:1 (360×180) | Botão retangular em ouro com centro turquesa; sem texto |
+| painel_medidor.png | 2,4:1 (480×200) | Placa escura (pedra negra/azul) com moldura dourada fina, para CRÉDITOS, APOSTA e PRÉMIO; centro escuro e liso para o texto |
+| barra_inferior.png | 8:1 (1920×240) | Faixa de pedra esculpida com friso egípcio dourado em cima, mais escura no meio; sem texto |
+| banner_grande.png | 4:1 (1200×300) | Faixa de prémio com o texto "GRANDE PRÉMIO", no estilo do logótipo |
+| banner_mega.png | 4:1 (1200×300) | O mesmo, com "MEGA PRÉMIO", mais rico (mais pedras e brilho) |
+| banner_epico.png | 4:1 (1200×300) | O mesmo, com "PRÉMIO ÉPICO", o mais luxuoso dos três (asas abertas, raios de luz) |
+| placa_freespins.png | 4:1 (480×120) | Placa roxa e dourada para os contadores dos free spins (giro, multiplicador, total); sem texto |
+| tile_lobby.png | 1:1 (600×600) | Imagem do jogo para o lobby do Casino Mágico: a Rainha + logótipo "RAINHA DO NILO" + templo ao fundo; esta pode ter fundo (não transparente) |
 
 ---
 
@@ -86,3 +104,12 @@ Primeiro só o `sym_wild.png`, para o Sérgio aprovar o estilo; depois o resto.
 **Nota para o ChatGPT sobre o que falta:**
 - moldura_rolos.png: os rolos ficam sobre um painel azul-escuro semitransparente; a moldura deve ser dourada com detalhes em lápis-lazúli e turquesa, fina (não mais de ~5% da largura em cada lado) para não tapar os fundos com as colunas.
 - logo.png: letras douradas no estilo da faixa do WILD/BÓNUS; vai ficar no topo, sobre o céu do fundo.
+
+### G01 — ENTREGA FINAL (ChatGPT, 14/12/2026)
+- moldura_rolos.png — moldura dourada 5×3, lápis-lazúli e turquesa, rubi central, interior transparente.
+- logo.png — RAINHA DO NILO, letras douradas em relevo, placa azul profundo, detalhes vermelhos.
+- caixa_fechada.png — baú egípcio fechado.
+- caixa_aberta.png — baú aberto com moedas, pedras e raios de luz.
+- Notas: verificar a espessura lateral da moldura; transição luminosa entre caixa fechada e aberta.
+
+**Verificação do Claude:** moldura passada a 1600×800 (abertura interior medida e usada para encaixar os rolos certinhos), logótipo a 1400×458, caixas a 512×512. Integrado no jogo: logótipo no topo, moldura à volta dos rolos, caixas no Bónus da Esfinge com a transição luminosa sugerida (a caixa escolhida brilha e abre; as outras abrem a cinzento com o valor que tinham). **Os 4 estão APROVADOS. G01 fechado (17/17).** Novo pedido: G02.

@@ -19,24 +19,23 @@ html,body{width:100%;height:100%;overflow:hidden;background:#05070f;font-family:
 .pillar{position:absolute;top:70px;width:90px;height:470px;background:linear-gradient(90deg,#7a5414,#e9c766 30%,#fff0b3 50%,#d4a843 70%,#6b470f);border-radius:8px;box-shadow:0 0 25px rgba(0,0,0,.6)}
 .pillar:after{content:"";position:absolute;inset:18px 14px;background:repeating-linear-gradient(180deg,#1a3f7a 0 14px,#d4a843 14px 18px,#2aa3a0 18px 32px,#d4a843 32px 36px);border-radius:4px;opacity:.9}
 #pl{left:40px} #pr{right:40px}
-#title{position:absolute;top:10px;left:0;right:0;text-align:center;font-size:46px;font-weight:900;letter-spacing:6px;
- background:linear-gradient(180deg,#fff6c9,#f1c75a 45%,#9b6a14 55%,#f7d77a);-webkit-background-clip:text;background-clip:text;color:transparent;
- filter:drop-shadow(0 3px 0 #3b2606) drop-shadow(0 0 12px rgba(255,200,80,.45))}
+#title{position:absolute;top:2px;left:0;right:0;text-align:center;z-index:6;pointer-events:none}
+#title img{width:340px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
 /* caixa dos rolos */
-#frame{position:absolute;left:160px;top:72px;width:960px;height:468px;padding:12px;border-radius:14px;
- background:linear-gradient(180deg,#f7dc83,#a87418 50%,#f3d06e);box-shadow:0 0 0 3px #3b2606,0 10px 40px rgba(0,0,0,.7)}
-#reels{position:relative;width:100%;height:100%;display:flex;gap:6px;background:rgba(5,8,25,.7);border-radius:8px;overflow:hidden;padding:6px}
+#frame{position:absolute;left:190px;top:100px;width:900px;height:400px}
+#fimg{position:absolute;left:-65.8px;top:-67.5px;width:1032.7px;height:525.6px;background:var(--frame) 0 0/100% 100% no-repeat;pointer-events:none;z-index:4;filter:drop-shadow(0 8px 16px rgba(0,0,0,.6))}
+#reels{position:relative;width:100%;height:100%;display:flex;gap:6px;background:rgba(5,8,25,.7);overflow:hidden;padding:5px}
 .reel{flex:1;position:relative;overflow:hidden;border-radius:6px;background:linear-gradient(180deg,rgba(8,14,40,.88),rgba(20,32,80,.78) 50%,rgba(8,14,40,.88));box-shadow:inset 0 0 18px rgba(0,0,0,.7)}
 .strip{position:absolute;left:0;right:0;top:0;will-change:transform}
-.cell{height:144px;display:flex;align-items:center;justify-content:center;position:relative}
-.cell img{width:136px;height:136px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6));pointer-events:none}
+.cell{height:130px;display:flex;align-items:center;justify-content:center;position:relative}
+.cell img{width:124px;height:124px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6));pointer-events:none}
 .cell.win{animation:pulse .6s ease-in-out infinite alternate}
 .cell.win:before{content:"";position:absolute;inset:4px;border:4px solid #ffd54a;border-radius:10px;box-shadow:0 0 18px #ffcf3a,inset 0 0 18px rgba(255,207,58,.5)}
 .cell.dim{opacity:.3}
 @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.08)}}
-#lines{position:absolute;inset:0;pointer-events:none}
+#lines{position:absolute;inset:0;pointer-events:none;z-index:3}
 /* barra inferior estilo máquina */
-#bar{position:absolute;left:0;right:0;bottom:0;height:170px;background:linear-gradient(180deg,#2a1a05,#120b02);border-top:3px solid #d4a843;display:flex;align-items:center;padding:0 28px;gap:16px}
+#bar{position:absolute;left:0;right:0;bottom:0;height:160px;z-index:5;background:linear-gradient(180deg,#2a1a05,#120b02);border-top:3px solid #d4a843;display:flex;align-items:center;padding:0 28px;gap:16px}
 .meter{background:#000;border:2px solid #7a5a1a;border-radius:10px;padding:8px 14px;text-align:center;min-width:170px}
 .meter .lbl{font-size:15px;letter-spacing:2px;color:#d9b45a}
 .meter .val{font-size:30px;font-weight:800;color:#fff3c4;font-variant-numeric:tabular-nums}
@@ -53,8 +52,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:#05070f;font-family:
 #auto.on{background:linear-gradient(180deg,#ffd0d0,#e06060 50%,#8a2020);color:#fff}
 #info{width:60px;height:60px;border-radius:50%;font-size:30px;padding:0}
 /* mensagens */
-#msg{position:absolute;left:0;right:0;top:548px;text-align:center;font-size:24px;font-weight:800;color:#ffe9a0;text-shadow:0 2px 4px #000;height:30px}
-#fsBanner{position:absolute;left:160px;right:160px;top:12px;align-items:center;display:none;justify-content:space-between;pointer-events:none}
+#msg{position:absolute;left:0;right:250px;top:563px;z-index:6;text-align:center;font-size:20px;font-weight:800;color:#ffe9a0;text-shadow:0 2px 4px #000;height:30px}
+#fsBanner{position:absolute;left:190px;right:190px;top:14px;z-index:6;align-items:center;display:none;justify-content:space-between;pointer-events:none}
 #fsBanner div{white-space:nowrap;background:linear-gradient(180deg,#3a1fa0,#1a0a55);border:2px solid #ffd54a;border-radius:12px;padding:6px 18px;font-size:24px;font-weight:900;color:#fff}
 #fsBanner b{color:#ffd54a}
 /* modais */
@@ -64,11 +63,12 @@ html,body{width:100%;height:100%;overflow:hidden;background:#05070f;font-family:
 .panel h2{font-size:40px;color:#ffd54a;margin-bottom:10px;letter-spacing:2px}
 .panel p{font-size:22px;margin:6px 0}
 #boxes{display:flex;gap:26px;justify-content:center;margin:22px 0}
-.box{width:150px;height:150px;border-radius:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:900;color:#2b1a02;
- background:linear-gradient(135deg,#fff0b0,#d4a843 40%,#8a5e12);box-shadow:0 6px 0 #4b3006,0 0 20px rgba(255,210,90,.4);transition:transform .3s}
-.box:hover{transform:translateY(-4px)}
-.box.open{background:linear-gradient(135deg,#bfe9ff,#3a7bd5);color:#fff}
-.box.other{opacity:.45;background:linear-gradient(135deg,#888,#444);color:#ddd}
+.box{width:180px;height:180px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:66px;font-weight:900;color:#fff;
+ background:var(--chestC) center/contain no-repeat;text-shadow:0 0 14px #ffb300,0 4px 0 #3b2606,0 0 30px #ffd54a;transition:transform .3s,filter .3s;padding-bottom:30px}
+.box:hover{transform:translateY(-6px) scale(1.04)}
+.box.glow{filter:brightness(2.2) drop-shadow(0 0 30px #ffd54a);transform:scale(1.12)}
+.box.open{background-image:var(--chestO);animation:pulse .6s ease-in-out infinite alternate}
+.box.other{opacity:.55;background-image:var(--chestO);filter:grayscale(.7);font-size:44px}
 #autoOpts{display:flex;gap:14px;justify-content:center;margin-top:16px;flex-wrap:wrap}
 #pay{overflow:auto;max-height:600px;width:1060px}
 #payGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:12px 0}
@@ -90,9 +90,9 @@ html,body{width:100%;height:100%;overflow:hidden;background:#05070f;font-family:
 <body>
 <div id="rotate"><div>📱</div>Roda o aparelho para a horizontal para jogar a Rainha do Nilo.</div>
 <div id="wrap"><div id="stage">
- <div id="title">RAINHA DO NILO</div>
+ <div id="title"><img id="logoImg" alt="Rainha do Nilo"></div>
  
- <div id="frame"><div id="reels"></div><svg id="lines" viewBox="0 0 960 468" preserveAspectRatio="none"></svg></div>
+ <div id="frame"><div id="reels"></div><svg id="lines" viewBox="0 0 900 400" preserveAspectRatio="none"></svg><div id="fimg"></div></div>
  <div id="fsBanner"><div>FREE SPINS <b id="fsCount">1/10</b></div><div>MULTIPLICADOR <b id="fsMult">×1</b></div><div>TOTAL <b id="fsTotal">0.00</b></div></div>
  <div id="msg">Boa sorte!</div>
  <div id="bar">
@@ -186,11 +186,13 @@ const SVG={}; for(const k in FILES){ SVG[k]=`<img src="${ART}${FILES[k]}.png" al
 ['bg_base.jpg','bg_freespins.jpg'].forEach(f=>{ const i=new Image(); i.src=ART+f; });
 document.documentElement.style.setProperty('--bgBase',`url("${ART}bg_base.jpg")`);
 document.documentElement.style.setProperty('--bgFs',`url("${ART}bg_freespins.jpg")`);
+['frame:moldura_rolos.png','chestC:caixa_fechada.png','chestO:caixa_aberta.png'].forEach(s=>{ const [v,f]=s.split(':'); document.documentElement.style.setProperty('--'+v,`url("${ART}${f}")`); const i=new Image(); i.src=ART+f; });
+document.getElementById('logoImg').src=ART+'logo.png';
 const NAMES={WILD:'Rainha (Wild)',SCAT:'Esfinge',EYE:'Olho',ANKH:'Ankh',LOTUS:'Lótus',A:'A',K:'K',Q:'Q',J:'J',T:'10',N:'9'};
 
 // ===== Estado =====
 const BETS=[0.20,0.40,1,2,4,10,20,40,100];
-const CELL=144;
+const CELL=130;
 let credit=1000, betIdx=2, spinning=false, autoLeft=0, grid=null, skipReq=false, lineTimer=null;
 let fs=null; // {k,total,won}
 const $=id=>document.getElementById(id);
@@ -236,7 +238,7 @@ async function animateTo(g){
 function lineColor(i){ return `hsl(${(i*53)%360} 95% 60%)`; }
 function clearWins(){ clearInterval(lineTimer); lineTimer=null; $('lines').innerHTML=''; document.querySelectorAll('.cell').forEach(e=>e.classList.remove('win','dim')); }
 function cellEl(c,r){ return cellsOf(c)[r]; }
-function drawLine(li){ const W=960,H=468,cw=(W-12-24)/5+6; const pts=LINES[li].map((r,c)=>[6+c*((W-12)/5)+(W-12)/10, 6+r*CELL+CELL/2]);
+function drawLine(li){ const rw=(890-24)/5; const pts=LINES[li].map((r,c)=>[5+c*(rw+6)+rw/2, 5+r*CELL+CELL/2]);
   $('lines').innerHTML=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${lineColor(li)}" stroke-width="7" stroke-linejoin="round" opacity=".9" style="filter:drop-shadow(0 0 6px ${lineColor(li)})"/>`; }
 function showWins(res){
   const all=new Set(); res.wins.forEach(w=>w.cells.forEach(([c,r])=>all.add(c+','+r))); if(res.scatWin||res.fs) res.scat.forEach(([c,r])=>all.add(c+','+r));
@@ -254,8 +256,8 @@ function pickBox(n,retrig){ return new Promise(res=>{
   $('pickTitle').textContent=retrig?'NOVO BÓNUS!':'BÓNUS DA ESFINGE';
   $('pickText').textContent=`${n} Esfinges! Escolhe uma caixa (${a}–${b} free spins)`;
   const bx=$('boxes'); bx.innerHTML=''; const n5=5;
-  for(let i=0;i<n5;i++){ const d=document.createElement('div'); d.className='box'; d.textContent='?'; bx.appendChild(d);
-    d.onclick=async()=>{ if(bx.dataset.done) return; bx.dataset.done=1; d.classList.add('open'); d.textContent=val; sWin();
+  for(let i=0;i<n5;i++){ const d=document.createElement('div'); d.className='box'; bx.appendChild(d);
+    d.onclick=async()=>{ if(bx.dataset.done) return; bx.dataset.done=1; d.classList.add('glow'); await sleep(350); d.classList.remove('glow'); d.classList.add('open'); d.textContent=val; sWin();
       [...bx.children].forEach(o=>{ if(o!==d){ o.classList.add('other'); o.textContent=a+Math.floor(Math.random()*(b-a+1)); } });
       await sleep(1600); $('pickModal').classList.remove('show'); delete bx.dataset.done; res(val); }; }
   $('pickModal').classList.add('show');
@@ -281,7 +283,7 @@ async function runFreeSpins(n){
   let total=Math.min(FS_MAX,await pickBox(n,false)); fs={k:0,total,won:0};
   $('fsBanner').style.display='flex'; $('title').style.visibility='hidden'; $('stage').classList.add('fs');
   while(fs.k<fs.total){
-    fs.k++; updFS(); clearWins(); await sleep(450); skipReq=false;
+    fs.k++; updFS(); clearWins(); $('msg').textContent=''; await sleep(450); skipReq=false;
     const g=genGrid(rng); const r=evaluate(g,bet(),fs.k); await animateTo(g);
     if(r.win>0){ showWins(r); sWin(); fs.won+=r.win; await bigWin(r.win); updFS(); await sleep(1100); }
     if(r.fs && fs.total<FS_MAX){ await sleep(700); const add=await pickBox(r.fs,true); fs.total=Math.min(FS_MAX,fs.total+add); updFS(); $('msg').textContent=`+${add} free spins!`; }
