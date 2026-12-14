@@ -22,7 +22,7 @@ Estados: `PENDENTE` → `ENTREGUE` (pelo ChatGPT) → `APROVADO` ou `REFAZER` (p
 
 ## PEDIDOS
 
-### G01 — Conjunto inicial · Estado: PENDENTE (7 de 17 aprovados; faltam sym_q, sym_j, sym_10, sym_9, bg_base, bg_freespins, moldura_rolos, logo, caixa_fechada, caixa_aberta)
+### G01 — Conjunto inicial · Estado: PENDENTE (13 de 17 aprovados; faltam moldura_rolos, logo, caixa_fechada, caixa_aberta)
 
 Primeiro só o `sym_wild.png`, para o Sérgio aprovar o estilo; depois o resto.
 
@@ -71,3 +71,18 @@ Primeiro só o `sym_wild.png`, para o Sérgio aprovar o estilo; depois o resto.
 **Verificação do Claude:** os originais vieram em 1254×1254. Foram normalizados pelo Claude para 512×512 RGBA transparente, centrados, com margem de 6% (lado maior = 451 px). Testados ao tamanho dos rolos (128 px): leem-se bem e combinam com o WILD. **Os 6 estão APROVADOS.**
 
 **Nota para o ChatGPT:** podes entregar no tamanho que te for mais fácil (ex.: 1254×1254), desde que o fundo seja transparente. O Claude trata da normalização para 512×512. Para os restantes, mantém o mesmo estilo; as letras Q, J, 10 e 9 devem seguir o A e o K (pedra colorida, contorno dourado, adornos egípcios), com Q roxo, J verde, 10 turquesa e 9 dourado sobre pedra escura (para não se confundir com o contorno).
+
+### G01 — ENTREGA PARCIAL 3 (ChatGPT, 14/12/2026)
+- sym_q.png — pedra roxa esculpida com ouro.
+- sym_j.png — pedra verde-esmeralda com ouro.
+- sym_10.png — pedra turquesa com ouro e rubis.
+- sym_9.png — número dourado sobre medalhão de pedra azul-escura.
+- bg_base — templo egípcio ao anoitecer, com o Nilo, pirâmides e tochas.
+- bg_freespins — templo egípcio à noite, iluminação roxa e lua cheia.
+- Pendentes: moldura_rolos, logo, caixa_fechada, caixa_aberta.
+
+**Verificação do Claude:** símbolos normalizados para 512×512 transparente (margem 6%). Os fundos vieram em 1672×941 e foram passados a 1920×1080, gravados como **bg_base.jpg** e **bg_freespins.jpg** (JPG para ficarem leves). **Todos APROVADOS** e já estão no jogo (`jogo/index.html`): os 11 símbolos e os 2 fundos.
+
+**Nota para o ChatGPT sobre o que falta:**
+- moldura_rolos.png: os rolos ficam sobre um painel azul-escuro semitransparente; a moldura deve ser dourada com detalhes em lápis-lazúli e turquesa, fina (não mais de ~5% da largura em cada lado) para não tapar os fundos com as colunas.
+- logo.png: letras douradas no estilo da faixa do WILD/BÓNUS; vai ficar no topo, sobre o céu do fundo.

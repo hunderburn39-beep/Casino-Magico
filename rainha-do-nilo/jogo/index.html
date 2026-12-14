@@ -11,10 +11,10 @@
 html,body{width:100%;height:100%;overflow:hidden;background:#05070f;font-family:"Trebuchet MS",Arial,sans-serif;color:#f6e7b0}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 #stage{width:1280px;height:720px;position:absolute;left:50%;top:50%;transform-origin:center center;
- background:radial-gradient(ellipse at 50% 30%,#1b3a6b 0%,#0d1c3a 45%,#060b18 100%);overflow:hidden;border-radius:6px}
+ background:#0b0820 var(--bgBase) center/cover no-repeat;overflow:hidden;border-radius:6px}
+#stage.fs{background-image:var(--bgFs)}
 #stage:before{content:"";position:absolute;inset:0;background:
- repeating-linear-gradient(90deg,rgba(212,168,67,.05) 0 2px,transparent 2px 60px),
- linear-gradient(180deg,rgba(0,0,0,0) 60%,rgba(0,0,0,.5));pointer-events:none}
+ linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,0) 30%,rgba(0,0,0,.35));pointer-events:none}
 /* colunas laterais */
 .pillar{position:absolute;top:70px;width:90px;height:470px;background:linear-gradient(90deg,#7a5414,#e9c766 30%,#fff0b3 50%,#d4a843 70%,#6b470f);border-radius:8px;box-shadow:0 0 25px rgba(0,0,0,.6)}
 .pillar:after{content:"";position:absolute;inset:18px 14px;background:repeating-linear-gradient(180deg,#1a3f7a 0 14px,#d4a843 14px 18px,#2aa3a0 18px 32px,#d4a843 32px 36px);border-radius:4px;opacity:.9}
@@ -25,14 +25,14 @@ html,body{width:100%;height:100%;overflow:hidden;background:#05070f;font-family:
 /* caixa dos rolos */
 #frame{position:absolute;left:160px;top:72px;width:960px;height:468px;padding:12px;border-radius:14px;
  background:linear-gradient(180deg,#f7dc83,#a87418 50%,#f3d06e);box-shadow:0 0 0 3px #3b2606,0 10px 40px rgba(0,0,0,.7)}
-#reels{position:relative;width:100%;height:100%;display:flex;gap:6px;background:#0a1530;border-radius:8px;overflow:hidden;padding:6px}
-.reel{flex:1;position:relative;overflow:hidden;border-radius:6px;background:linear-gradient(180deg,#f3e6c4,#fff8e6 50%,#efdfb6)}
+#reels{position:relative;width:100%;height:100%;display:flex;gap:6px;background:rgba(5,8,25,.7);border-radius:8px;overflow:hidden;padding:6px}
+.reel{flex:1;position:relative;overflow:hidden;border-radius:6px;background:linear-gradient(180deg,rgba(8,14,40,.88),rgba(20,32,80,.78) 50%,rgba(8,14,40,.88));box-shadow:inset 0 0 18px rgba(0,0,0,.7)}
 .strip{position:absolute;left:0;right:0;top:0;will-change:transform}
 .cell{height:144px;display:flex;align-items:center;justify-content:center;position:relative}
-.cell svg{width:128px;height:128px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.cell img{width:136px;height:136px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6));pointer-events:none}
 .cell.win{animation:pulse .6s ease-in-out infinite alternate}
 .cell.win:before{content:"";position:absolute;inset:4px;border:4px solid #ffd54a;border-radius:10px;box-shadow:0 0 18px #ffcf3a,inset 0 0 18px rgba(255,207,58,.5)}
-.cell.dim{opacity:.35}
+.cell.dim{opacity:.3}
 @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.08)}}
 #lines{position:absolute;inset:0;pointer-events:none}
 /* barra inferior estilo máquina */
@@ -73,7 +73,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#05070f;font-family:
 #pay{overflow:auto;max-height:600px;width:1060px}
 #payGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:12px 0}
 .pi{background:rgba(0,0,0,.35);border:1px solid #6b5418;border-radius:10px;padding:8px;display:flex;align-items:center;gap:8px;text-align:left}
-.pi svg{width:70px;height:70px;flex:none}
+.pi img{width:76px;height:76px;flex:none}
 .pi div{font-size:18px;line-height:1.35}
 .pi b{color:#ffd54a}
 #bigwin{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:15;pointer-events:none;flex-direction:column}
@@ -91,7 +91,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#05070f;font-family:
 <div id="rotate"><div>📱</div>Roda o aparelho para a horizontal para jogar a Rainha do Nilo.</div>
 <div id="wrap"><div id="stage">
  <div id="title">RAINHA DO NILO</div>
- <div class="pillar" id="pl"></div><div class="pillar" id="pr"></div>
+ 
  <div id="frame"><div id="reels"></div><svg id="lines" viewBox="0 0 960 468" preserveAspectRatio="none"></svg></div>
  <div id="fsBanner"><div>FREE SPINS <b id="fsCount">1/10</b></div><div>MULTIPLICADOR <b id="fsMult">×1</b></div><div>TOTAL <b id="fsTotal">0.00</b></div></div>
  <div id="msg">Boa sorte!</div>
@@ -179,47 +179,13 @@ if(typeof module!=='undefined') module.exports={genGrid,evaluate,SYMS,PAYS,SCAT_
 
 </script>
 <script>
-// ===== Gráficos dos símbolos (SVG originais) =====
-const DEFS='<defs><linearGradient id="gG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b8"/><stop offset=".5" stop-color="#e0ad3c"/><stop offset="1" stop-color="#8a5c10"/></linearGradient><linearGradient id="gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f8ef0"/><stop offset="1" stop-color="#14306e"/></linearGradient><linearGradient id="gT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ff2df"/><stop offset="1" stop-color="#127a6c"/></linearGradient><linearGradient id="gR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8f80"/><stop offset="1" stop-color="#9e1a10"/></linearGradient><linearGradient id="gP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3a6ff"/><stop offset="1" stop-color="#5a1a8a"/></linearGradient><linearGradient id="gGr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b6ff8a"/><stop offset="1" stop-color="#2a7a14"/></linearGradient></defs>';
-const GOLD='';
-document.body.insertAdjacentHTML('afterbegin',`<svg width="0" height="0" style="position:absolute">${DEFS}</svg>`);
-const SVG={
-WILD:`<svg viewBox="0 0 100 100">${GOLD}<path d="M20 92 L26 40 Q30 14 50 12 Q70 14 74 40 L80 92 Z" fill="url(#gB)" stroke="#3b2606" stroke-width="2"/>
-<g stroke="#e0ad3c" stroke-width="3.2" fill="none"><path d="M25 52 L75 52"/><path d="M23 64 L77 64"/><path d="M22 76 L78 76"/><path d="M28 40 L72 40"/></g>
-<ellipse cx="50" cy="50" rx="17" ry="22" fill="#c98a5a" stroke="#3b2606" stroke-width="1.5"/>
-<path d="M33 30 Q50 18 67 30 L64 36 Q50 28 36 36 Z" fill="url(#gG)" stroke="#3b2606" stroke-width="1.2"/>
-<path d="M50 20 l-4 -8 l4 -5 l4 5 z" fill="url(#gG)" stroke="#3b2606"/>
-<path d="M38 46 q5 -4 10 0 q-5 3 -10 0z M52 46 q5 -4 10 0 q-5 3 -10 0z" fill="#fff" stroke="#111" stroke-width="1.4"/>
-<circle cx="43" cy="46" r="1.8" fill="#111"/><circle cx="57" cy="46" r="1.8" fill="#111"/>
-<path d="M36 44 q7 -5 13 -1 M51 43 q6 -4 13 1" stroke="#111" stroke-width="1.6" fill="none"/>
-<path d="M44 62 q6 4 12 0" stroke="#7a1a10" stroke-width="2.4" fill="none"/>
-<rect x="14" y="76" width="72" height="20" rx="6" fill="url(#gR)" stroke="#ffd54a" stroke-width="2"/>
-<text x="50" y="92" text-anchor="middle" font-size="17" font-weight="900" fill="#fff" font-family="Arial Black,Arial">WILD</text></svg>`,
-SCAT:`<svg viewBox="0 0 100 100">${GOLD}<circle cx="50" cy="50" r="46" fill="#2a1060" stroke="url(#gG)" stroke-width="5"/>
-<path d="M14 78 L86 78 L86 70 L58 70 L58 52 Q58 34 44 32 Q30 34 30 52 L30 70 L14 70 Z" fill="url(#gG)" stroke="#3b2606" stroke-width="1.5"/>
-<path d="M30 46 L26 66 L34 66 Z M58 46 L62 66 L54 66 Z" fill="url(#gB)" stroke="#3b2606"/>
-<path d="M33 38 Q44 28 55 38 L55 46 Q44 40 33 46 Z" fill="url(#gB)" stroke="#3b2606"/>
-<ellipse cx="44" cy="50" rx="8" ry="10" fill="#c99448" stroke="#3b2606"/><circle cx="41" cy="48" r="1.4"/><circle cx="47" cy="48" r="1.4"/>
-<rect x="62" y="60" width="22" height="10" rx="3" fill="#c99448" stroke="#3b2606"/>
-<text x="50" y="94" text-anchor="middle" font-size="12" font-weight="900" fill="#ffd54a" font-family="Arial Black,Arial">BÓNUS</text></svg>`,
-EYE:`<svg viewBox="0 0 100 100">${GOLD}<circle cx="50" cy="50" r="44" fill="url(#gT)" stroke="url(#gG)" stroke-width="5"/>
-<path d="M14 44 Q50 18 86 44 Q50 62 14 44 Z" fill="#fff" stroke="#111" stroke-width="4"/>
-<circle cx="50" cy="42" r="11" fill="#111"/><circle cx="46" cy="38" r="3" fill="#fff"/>
-<path d="M16 34 Q50 10 86 30" stroke="#111" stroke-width="5" fill="none"/>
-<path d="M44 56 L40 80 Q38 88 30 84" stroke="#111" stroke-width="5" fill="none"/>
-<path d="M58 54 Q72 66 66 80 Q62 86 56 80" stroke="#111" stroke-width="4.5" fill="none"/></svg>`,
-ANKH:`<svg viewBox="0 0 100 100">${GOLD}<path d="M50 8 C34 8 30 22 34 34 C37 42 43 46 46 48 L18 48 L18 60 L44 60 L44 94 L56 94 L56 60 L82 60 L82 48 L54 48 C57 46 63 42 66 34 C70 22 66 8 50 8 Z M50 18 C60 18 58 30 50 40 C42 30 40 18 50 18 Z" fill="url(#gG)" stroke="#3b2606" stroke-width="2" fill-rule="evenodd"/>
-<circle cx="50" cy="54" r="5" fill="url(#gR)" stroke="#3b2606"/></svg>`,
-LOTUS:`<svg viewBox="0 0 100 100">${GOLD}<path d="M50 14 Q62 36 50 66 Q38 36 50 14Z" fill="url(#gP)" stroke="#3b1060" stroke-width="1.5"/>
-<path d="M50 66 Q30 50 22 26 Q44 34 50 66Z" fill="url(#gP)" stroke="#3b1060" stroke-width="1.5"/>
-<path d="M50 66 Q70 50 78 26 Q56 34 50 66Z" fill="url(#gP)" stroke="#3b1060" stroke-width="1.5"/>
-<path d="M50 68 Q24 64 10 48 Q34 46 50 68Z M50 68 Q76 64 90 48 Q66 46 50 68Z" fill="#c77de8" stroke="#3b1060" stroke-width="1.5"/>
-<path d="M18 74 Q50 62 82 74 Q50 86 18 74Z" fill="url(#gGr)" stroke="#164a0a" stroke-width="1.5"/>
-<path d="M50 80 L50 96" stroke="#2a7a14" stroke-width="4"/></svg>`
-};
-function cardSVG(t,g,stroke){return `<svg viewBox="0 0 100 100">${GOLD}<text x="50" y="${t.length>1?74:76}" text-anchor="middle" font-size="${t.length>1?58:72}" font-weight="900" font-family="Georgia,Times,serif" fill="url(#${g})" stroke="${stroke}" stroke-width="3" paint-order="stroke">${t}</text><path d="M20 86 H80" stroke="url(#gG)" stroke-width="4"/></svg>`;}
-SVG.A=cardSVG('A','gR','#4a0a05');SVG.K=cardSVG('K','gB','#0a1a40');SVG.Q=cardSVG('Q','gP','#2a0a40');
-SVG.J=cardSVG('J','gGr','#0a2a05');SVG.T=cardSVG('10','gT','#04302a');SVG.N=cardSVG('9','gG','#3b2606');
+// ===== Gráficos dos símbolos (arte final em ../graficos) =====
+const ART=(window.NILO_ART||'../graficos/');
+const FILES={WILD:'sym_wild',SCAT:'sym_scatter',EYE:'sym_olho',ANKH:'sym_ankh',LOTUS:'sym_lotus',A:'sym_a',K:'sym_k',Q:'sym_q',J:'sym_j',T:'sym_10',N:'sym_9'};
+const SVG={}; for(const k in FILES){ SVG[k]=`<img src="${ART}${FILES[k]}.png" alt="" draggable="false">`; const i=new Image(); i.src=ART+FILES[k]+'.png'; }
+['bg_base.jpg','bg_freespins.jpg'].forEach(f=>{ const i=new Image(); i.src=ART+f; });
+document.documentElement.style.setProperty('--bgBase',`url("${ART}bg_base.jpg")`);
+document.documentElement.style.setProperty('--bgFs',`url("${ART}bg_freespins.jpg")`);
 const NAMES={WILD:'Rainha (Wild)',SCAT:'Esfinge',EYE:'Olho',ANKH:'Ankh',LOTUS:'Lótus',A:'A',K:'K',Q:'Q',J:'J',T:'10',N:'9'};
 
 // ===== Estado =====
@@ -313,7 +279,7 @@ async function play(){
 }
 async function runFreeSpins(n){
   let total=Math.min(FS_MAX,await pickBox(n,false)); fs={k:0,total,won:0};
-  $('fsBanner').style.display='flex'; $('title').style.visibility='hidden'; $('stage').style.background='radial-gradient(ellipse at 50% 30%,#4a1f8a 0%,#1d0d45 50%,#08041a 100%)';
+  $('fsBanner').style.display='flex'; $('title').style.visibility='hidden'; $('stage').classList.add('fs');
   while(fs.k<fs.total){
     fs.k++; updFS(); clearWins(); await sleep(450); skipReq=false;
     const g=genGrid(rng); const r=evaluate(g,bet(),fs.k); await animateTo(g);
@@ -323,7 +289,7 @@ async function runFreeSpins(n){
   await sleep(800); clearWins();
   $('endWin').textContent=fmt(fs.won); $('endModal').classList.add('show');
   await new Promise(res=>{ $('endOk').onclick=()=>{ $('endModal').classList.remove('show'); res(); }; if(autoLeft>0) setTimeout(()=>$('endOk').click(),3000); });
-  const won=fs.won; fs=null; $('fsBanner').style.display='none'; $('title').style.visibility=''; $('stage').style.background=''; $('msg').textContent=`Free spins: ${fmt(won)}`;
+  const won=fs.won; fs=null; $('fsBanner').style.display='none'; $('title').style.visibility=''; $('stage').classList.remove('fs'); $('msg').textContent=`Free spins: ${fmt(won)}`;
   return won;
 }
 function updFS(){ $('fsCount').textContent=`${fs.k}/${fs.total}`; $('fsMult').textContent=`×${fs.k}`; $('fsTotal').textContent=fmt(fs.won); }
