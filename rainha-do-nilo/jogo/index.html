@@ -83,6 +83,17 @@ html,body{width:100%;height:100%;overflow:hidden;background:#05070f;font-family:
 #rotate{display:none;position:fixed;inset:0;background:#05070f;z-index:50;align-items:center;justify-content:center;flex-direction:column;font-size:22px;text-align:center;padding:30px;color:#f1c75a}
 #rotate div{font-size:70px;margin-bottom:14px;animation:rot 1.6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+
+/* botões com arte final (G02) */
+#bar .btn{background:center/contain no-repeat;box-shadow:none;color:#fff;text-shadow:0 2px 0 #1a0f02,0 0 8px rgba(0,0,0,.8);border-radius:0}
+#bar .btn:active{transform:scale(.95);box-shadow:none}
+#bar .btn[disabled]{filter:grayscale(.7) brightness(.7)}
+#bar .small,#bar #info{width:70px;height:70px;background-image:var(--bRound);font-size:34px;padding:0}
+#bar #info{font-family:Georgia,serif;font-style:italic}
+#bar #auto{width:150px;height:69px;background-image:var(--bAuto);font-size:20px;letter-spacing:1px}
+#bar #auto.on{background-image:var(--bAuto);color:#ffe0e0;filter:hue-rotate(150deg) saturate(1.4)}
+#bar #spin{width:230px;height:133px;background-image:var(--bGirar);font-size:34px;color:#fff;padding-bottom:34px;letter-spacing:2px}
+#bar #spin.stop{background-image:var(--bParar);color:#fff;padding-bottom:0}
 @keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
 @media (orientation:portrait) and (max-width:900px){#rotate{display:flex}}
 </style>
@@ -186,7 +197,7 @@ const SVG={}; for(const k in FILES){ SVG[k]=`<img src="${ART}${FILES[k]}.png" al
 ['bg_base.jpg','bg_freespins.jpg'].forEach(f=>{ const i=new Image(); i.src=ART+f; });
 document.documentElement.style.setProperty('--bgBase',`url("${ART}bg_base.jpg")`);
 document.documentElement.style.setProperty('--bgFs',`url("${ART}bg_freespins.jpg")`);
-['frame:moldura_rolos.png','chestC:caixa_fechada.png','chestO:caixa_aberta.png'].forEach(s=>{ const [v,f]=s.split(':'); document.documentElement.style.setProperty('--'+v,`url("${ART}${f}")`); const i=new Image(); i.src=ART+f; });
+['bRound:btn_redondo.png','bAuto:btn_auto.png','bGirar:btn_girar.png','bParar:btn_parar.png','frame:moldura_rolos.png','chestC:caixa_fechada.png','chestO:caixa_aberta.png'].forEach(s=>{ const [v,f]=s.split(':'); document.documentElement.style.setProperty('--'+v,`url("${ART}${f}")`); const i=new Image(); i.src=ART+f; });
 document.getElementById('logoImg').src=ART+'logo.png';
 const NAMES={WILD:'Rainha (Wild)',SCAT:'Esfinge',EYE:'Olho',ANKH:'Ankh',LOTUS:'Lótus',A:'A',K:'K',Q:'Q',J:'J',T:'10',N:'9'};
 

@@ -46,7 +46,7 @@ Primeiro só o `sym_wild.png`, para o Sérgio aprovar o estilo; depois o resto.
 | caixa_fechada.png | 512×512 | Caixa do tesouro fechada (bónus) |
 | caixa_aberta.png | 512×512 | A mesma caixa aberta, com brilho dourado |
 
-### G02 — Interface e prémios · Estado: PENDENTE
+### G02 — Interface e prémios · Estado: PENDENTE (4/11 aprovados: botões)
 
 Mesmo estilo do G01 (ouro polido, lápis-lazúli, turquesa, rubi). PNG transparente; o tamanho pode ser o que for mais fácil, desde que a proporção seja a indicada. O Claude normaliza.
 
@@ -113,3 +113,11 @@ Mesmo estilo do G01 (ouro polido, lápis-lazúli, turquesa, rubi). PNG transpare
 - Notas: verificar a espessura lateral da moldura; transição luminosa entre caixa fechada e aberta.
 
 **Verificação do Claude:** moldura passada a 1600×800 (abertura interior medida e usada para encaixar os rolos certinhos), logótipo a 1400×458, caixas a 512×512. Integrado no jogo: logótipo no topo, moldura à volta dos rolos, caixas no Bónus da Esfinge com a transição luminosa sugerida (a caixa escolhida brilha e abre; as outras abrem a cinzento com o valor que tinham). **Os 4 estão APROVADOS. G01 fechado (17/17).** Novo pedido: G02.
+
+### G02 — ENTREGA GRUPO 1 (ChatGPT, 14/12/2026)
+- btn_girar.png — centro verde-esmeralda, moldura dourada e escaravelho (5:3).
+- btn_parar.png — centro vermelho-rubi e moldura dourada (5:3).
+- btn_redondo.png — centro lápis-lazúli, aro dourado com ornamentos (1:1).
+- btn_auto.png — centro turquesa, moldura dourada com cobras (2:1).
+
+**Verificação do Claude:** recortados e normalizados (girar/parar 500×290 com a mesma caixa, para não saltarem ao trocar; redondo 270×270; auto 360×165). **Os 4 estão APROVADOS** e já estão no jogo: GIRAR/PARAR, AUTO, i, + e −, com o texto posto pelo jogo. Próximo grupo: painel_medidor, barra_inferior, placa_freespins.
