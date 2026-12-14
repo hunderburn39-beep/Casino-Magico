@@ -46,7 +46,7 @@ Primeiro só o `sym_wild.png`, para o Sérgio aprovar o estilo; depois o resto.
 | caixa_fechada.png | 512×512 | Caixa do tesouro fechada (bónus) |
 | caixa_aberta.png | 512×512 | A mesma caixa aberta, com brilho dourado |
 
-### G02 — Interface e prémios · Estado: PENDENTE (7/11 aprovados; faltam banner_grande, banner_mega, banner_epico, tile_lobby)
+### G02 — Interface e prémios · Estado: APROVADO (11/11, tudo integrado)
 
 Mesmo estilo do G01 (ouro polido, lápis-lazúli, turquesa, rubi). PNG transparente; o tamanho pode ser o que for mais fácil, desde que a proporção seja a indicada. O Claude normaliza.
 
@@ -130,3 +130,12 @@ Mesmo estilo do G01 (ouro polido, lápis-lazúli, turquesa, rubi). PNG transpare
 **Verificação do Claude:** recortados e normalizados (painel 480×192, placa 600×200, barra 1920×285). **Os 3 estão APROVADOS** e integrados: a barra cobre a parte de baixo do ecrã, os painéis mostram CRÉDITOS, APOSTA · 20 LINHAS e PRÉMIO (o medidor LINHAS passou para a etiqueta da aposta), e as três placas mostram GIRO, MULTIPLICADOR e TOTAL nos free spins. Próximo grupo: banners.
 
 **Nota para os banners:** vão aparecer por cima dos rolos com o valor do prémio por baixo (escrito pelo jogo); convém que o texto do banner seja grande e que a faixa não tenha espaço vazio por baixo.
+
+### G02 — ENTREGA FINAL (ChatGPT, 14/12/2026)
+- banner_grande.png — GRANDE PRÉMIO, lápis-lazúli, figuras de Anúbis.
+- banner_mega.png — MEGA PRÉMIO, vermelho-rubi, escaravelho alado.
+- banner_epico.png — PRÉMIO ÉPICO, roxo mágico, cobras douradas, efeitos luminosos.
+- tile_lobby.png — Rainha, templo, Nilo ao anoitecer e logótipo.
+- Nota: os quatro vieram numa folha conjunta.
+
+**Verificação do Claude:** folha separada pelo Claude; banners recortados (fundo já transparente) e passados a 1200 px de largura, mantendo a proporção da arte (~3:1, não foram esticados para 4:1). Tile 603×679 passado a quadrado 600×600 sem cortar a coroa nem o logótipo (laterais preenchidas com o próprio fundo desfocado). Banners integrados: aparecem por cima dos rolos com o valor por baixo (≥15× aposta GRANDE, ≥40× MEGA, ≥100× ÉPICO). **Os 4 estão APROVADOS. G02 fechado (11/11).**
